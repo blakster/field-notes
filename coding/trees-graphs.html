@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#fbfbfb">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0c0d10">
+<meta name="color-scheme" content="light dark">
+<title>Trees and graphs · Field Notes</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+<link rel="stylesheet" href="../assets/notes.css">
+<script>try{var t=localStorage.getItem('field-notes-theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.setAttribute('data-theme','dark');if(localStorage.getItem('field-notes-reading-mode')==='true')document.documentElement.setAttribute('data-reading-mode','true');if(localStorage.getItem('field-notes-text-scale')==='large')document.documentElement.setAttribute('data-text-scale','large');}catch(e){}</script>
+</head>
+<body>
+<div class="frame">
+  <nav class="index" aria-label="All notes">
+    <p class="brand"><a href="../index.html">FIELD NOTES</a></p>
+    <h2>0. Start</h2>
+    <a href="../index.html">What to study, and where you are.</a>
+    <a href="../glossary.html">Glossary.</a>
+    <h2>1. Coding</h2>
+    <span class="soon">Complexity.</span>
+    <a href="arrays-hashing.html">Arrays and hashing.</a>
+    <a href="two-pointers-windows.html">Two pointers and windows.</a>
+    <a href="trees-graphs.html" aria-current="page">Trees and graphs.</a>
+    <a href="binary-search.html">Binary search.</a>
+    <a href="recursion-dp.html">Recursion and DP.</a>
+    <span class="soon">Explaining a solution out loud.</span>
+    <h2>2. Full-stack depth</h2>
+    <span class="soon">API design.</span>
+    <span class="soon">Data modeling and SQL.</span>
+    <span class="soon">Auth and access control.</span>
+    <span class="soon">React.</span>
+    <span class="soon">Backend services.</span>
+    <span class="soon">Testing before release.</span>
+    <h2>3. CS fundamentals</h2>
+    <span class="soon">OOP and Java.</span>
+    <span class="soon">Operating systems.</span>
+    <span class="soon">Networks.</span>
+    <span class="soon">DBMS.</span>
+    <h2>4. Resume and behaviour</h2>
+    <span class="soon">NatWest impact.</span>
+    <span class="soon">Project deep dives.</span>
+    <span class="soon">Failure and conflict.</span>
+    <span class="soon">Why this role.</span>
+  </nav>
+  <div class="main">
+    <div class="topbar">
+      <p class="crumb">
+        <span class="crumb-nav">
+          <a href="two-pointers-windows.html" aria-label="Previous chapter: Two pointers and windows">&lt;</a>
+          <a href="binary-search.html" aria-label="Next chapter: Binary search">&gt;</a>
+        </span>
+        Interview manual / Coding / <b>Trees and graphs</b>
+      </p>
+      <div class="topbar-right">
+        <p class="topbar-status">Level 2 / 5 · Recall due</p>
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false">Dark</button>
+      </div>
+    </div>
+    <article class="sheet">
+      <p class="meta"><b data-wordcount>Coding · Chapter 03</b> &nbsp;|&nbsp; Trees &amp; Graphs &nbsp;|&nbsp; Recall Due</p>
+      <h1>Trees and graphs.</h1>
+      <p class="deck">Why “visited” means two different things in a directed graph, and how three-state DFS separates shared DAG paths from true cycles in linear time.</p>
+      <div class="dot-rule" aria-hidden="true"></div>
+
+      <h2 id="why-visited-fails">Why one visited set fails</h2>
+      <p class="drop">In an undirected graph, seeing an already-visited neighbor other than your parent proves a cycle. In a <strong>directed</strong> graph, that rule breaks. Reaching a previously visited node only proves two paths converged on the same vertex—it does not prove you walked back onto an ancestor of your current path.</p>
+      <p>Test the <a class="gloss-ref" href="#g-diamond">diamond DAG<sup>1</sup></a>: <code>A → B → D</code> and <code>A → C → D</code>. If DFS explores <code>A → B → D</code> first and marks <code>D</code> in a single boolean <code>visited</code> set, then when DFS backtracks to <code>A</code> and walks <code>A → C → D</code>, it sees <code>D</code> is already visited and <strong>falsely reports a cycle</strong>. Conversely, resetting <code>D</code> back to unvisited on return avoids the false positive—but causes every shared subgraph downstream of <code>D</code> to be re-explored on every incoming path, blowing up runtime to exponential.</p>
+
+      <div class="plate" data-stepper>
+        <span class="cap l">Fig_001</span>
+        <span class="cap r">[ three-state dfs ]</span>
+
+        <div data-step data-note="Diamond DAG (no cycle): D already returned and is state 2 (FINISHED). When C inspects D, state[D] == 2 → safe cross/forward edge, skip in O(1).">
+          <svg viewBox="0 0 560 184" fill="none" stroke="#0d3dff" stroke-width="1.3" role="img" aria-label="Diamond DAG A to B and C, both to D, showing D as finished state 2 so C to D is not a cycle">
+            <text x="24" y="22" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="10">DIAMOND DAG · NO CYCLE   (C → D HITS FINISHED NODE)</text>
+
+            <!-- edges -->
+            <line x1="112" y1="90" x2="218" y2="54"/>
+            <line x1="112" y1="106" x2="218" y2="142"/>
+            <line x1="258" y1="54" x2="364" y2="90" stroke-opacity=".45"/>
+            <line x1="258" y1="142" x2="364" y2="106" stroke-dasharray="4 3" stroke-width="1.7"/>
+
+            <!-- nodes -->
+            <circle cx="92" cy="98" r="22" fill="#0d3dff" fill-opacity=".18" stroke-width="1.8"/>
+            <circle cx="238" cy="48" r="22" fill="#e9edfc"/>
+            <circle cx="238" cy="148" r="22" fill="#0d3dff" fill-opacity=".18" stroke-width="1.8"/>
+            <circle cx="384" cy="98" r="22" fill="#e9edfc"/>
+
+            <text x="87" y="102" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="12">A</text>
+            <text x="233" y="52" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="12">B</text>
+            <text x="233" y="152" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="12">C</text>
+            <text x="379" y="102" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="12">D</text>
+
+            <!-- state tags -->
+            <text x="58" y="136" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="9">1 · STACK</text>
+            <text x="270" y="48" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="9">2 · DONE</text>
+            <text x="270" y="156" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="9">1 · STACK</text>
+            <text x="416" y="102" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="10">2 · FINISHED</text>
+            <text x="416" y="118" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="10">→ SKIP (SAFE)</text>
+          </svg>
+        </div>
+
+        <div data-step data-note="Directed cycle (A → B → C → B): B is still on the active recursion stack (state 1). When C inspects B, state[B] == 1 → back-edge proves a cycle!">
+          <svg viewBox="0 0 560 184" fill="none" stroke="#0d3dff" stroke-width="1.3" role="img" aria-label="Directed cycle A to B to C back to B showing B in state 1 in-stack">
+            <text x="24" y="22" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="10">DIRECTED CYCLE · BACK-EDGE   (C → B HITS IN-STACK NODE)</text>
+
+            <!-- edges -->
+            <line x1="114" y1="98" x2="216" y2="98"/>
+            <path d="M210 93 L216 98 L210 103"/>
+            <line x1="260" y1="98" x2="362" y2="98"/>
+            <path d="M356 93 L362 98 L356 103"/>
+            <!-- back edge C -> B -->
+            <path d="M384 76 C384 36 238 36 238 74" stroke-width="2"/>
+            <path d="M233 68 L238 75 L243 68" stroke-width="2"/>
+
+            <!-- nodes -->
+            <circle cx="92" cy="98" r="22" fill="#0d3dff" fill-opacity=".18" stroke-width="1.8"/>
+            <circle cx="238" cy="98" r="22" fill="#0d3dff" fill-opacity=".28" stroke-width="2"/>
+            <circle cx="384" cy="98" r="22" fill="#0d3dff" fill-opacity=".18" stroke-width="1.8"/>
+
+            <text x="87" y="102" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="12">A</text>
+            <text x="233" y="102" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="12">B</text>
+            <text x="379" y="102" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="12">C</text>
+
+            <text x="64" y="138" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="9">1 · STACK</text>
+            <text x="210" y="138" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="9">1 · STACK</text>
+            <text x="356" y="138" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="9">1 · STACK</text>
+            <text x="252" y="42" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="10">STATE[B] == 1 → CYCLE!</text>
+          </svg>
+        </div>
+
+        <div class="plate-bar">
+          <p class="plate-note" data-step-note></p>
+          <div class="plate-actions">
+            <button type="button" class="btn btn-sm" data-step-jump aria-pressed="true">Diamond DAG</button>
+            <button type="button" class="btn btn-sm" data-step-jump aria-pressed="false">Back-edge cycle</button>
+          </div>
+        </div>
+      </div>
+
+      <h2 id="three-states">The three-state machine</h2>
+      <p>Split “visited” into two distinct states (<a class="gloss-ref" href="#g-three-state">three-state DFS<sup>3</sup></a>) so the algorithm knows both <em>whether a node is on the current active path</em> (a <a class="gloss-ref" href="#g-back-edge">back-edge<sup>2</sup></a>) and <em>whether its entire reachable subgraph has already been proven cycle-free</em>.</p>
+
+      <div class="matrix-wrap">
+        <table class="matrix">
+          <thead>
+            <tr>
+              <th>Method</th>
+              <th>Diamond DAG</th>
+              <th>Time</th>
+              <th>Extra output</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th>1-bit visited</th>
+              <td>False positive on <code>C → D</code></td>
+              <td><code>O(V + E)</code></td>
+              <td>Broken on directed graphs</td>
+            </tr>
+            <tr>
+              <th>3-state DFS</th>
+              <td>Safe (<code>state[D] == 2</code>)</td>
+              <td><code>O(V + E)</code></td>
+              <td>Exact cycle node / path</td>
+            </tr>
+            <tr>
+              <th>Kahn’s BFS (indegree)</th>
+              <td>Safe (queue drains all <code>V</code>)</td>
+              <td><code>O(V + E)</code></td>
+              <td>Topological order directly</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="plate-pair">
+        <div class="plate">
+          <span class="cap l">Fig_002a</span>
+          <span class="cap r">[ safe merge ]</span>
+          <svg viewBox="0 0 260 120" fill="none" stroke="#0d3dff" stroke-width="1.3" role="img" aria-label="Safe diamond merge hitting state 2 finished">
+            <line x1="56" y1="60" x2="128" y2="30"/><line x1="56" y1="60" x2="128" y2="90"/>
+            <line x1="128" y1="30" x2="200" y2="60" stroke-opacity=".45"/>
+            <line x1="128" y1="90" x2="200" y2="60" stroke-dasharray="3 3" stroke-width="1.6"/>
+            <circle cx="56" cy="60" r="14" fill="#0d3dff" fill-opacity=".16"/>
+            <circle cx="128" cy="30" r="14" fill="#e9edfc"/>
+            <circle cx="128" cy="90" r="14" fill="#0d3dff" fill-opacity=".16"/>
+            <circle cx="200" cy="60" r="14" fill="#e9edfc"/>
+            <text x="52" y="64" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="10">A</text>
+            <text x="124" y="34" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="10">B</text>
+            <text x="124" y="94" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="10">C</text>
+            <text x="196" y="64" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="10">D</text>
+            <text x="148" y="112" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="9">STATE[D]=2 · SKIP</text>
+          </svg>
+        </div>
+        <div class="plate">
+          <span class="cap l">Fig_002b</span>
+          <span class="cap r">[ back-edge ]</span>
+          <svg viewBox="0 0 260 120" fill="none" stroke="#0d3dff" stroke-width="1.3" role="img" aria-label="Directed cycle hitting state 1 in-stack">
+            <line x1="60" y1="68" x2="130" y2="68"/><line x1="130" y1="68" x2="200" y2="68"/>
+            <path d="M200 54 C200 18 130 18 130 52" stroke-width="1.8"/>
+            <circle cx="60" cy="68" r="14" fill="#0d3dff" fill-opacity=".16"/>
+            <circle cx="130" cy="68" r="14" fill="#0d3dff" fill-opacity=".28" stroke-width="1.8"/>
+            <circle cx="200" cy="68" r="14" fill="#0d3dff" fill-opacity=".16"/>
+            <text x="56" y="72" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="10">A</text>
+            <text x="126" y="72" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="10">B</text>
+            <text x="196" y="72" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="10">C</text>
+            <text x="118" y="112" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="9">STATE[B]=1 · CYCLE</text>
+          </svg>
+        </div>
+      </div>
+
+      <div class="spec">
+        <div class="spec-row"><span class="spec-k">0 · Unvisited</span><span class="spec-v">Never entered yet. Recurse into it.</span></div>
+        <div class="spec-row"><span class="spec-k">1 · In-stack</span><span class="spec-v">Currently an active ancestor on the DFS call stack. Seeing an edge to state <code>1</code> proves a directed cycle.</span></div>
+        <div class="spec-row"><span class="spec-k">2 · Finished</span><span class="spec-v">DFS entered and returned with no cycles reachable from it. Skip immediately—never reset back to <code>0</code>.</span></div>
+        <div class="spec-row"><span class="spec-k">Complexity</span><span class="spec-v"><code>O(V + E)</code> time (every vertex transitions <code>0 → 1 → 2</code> at most once; every edge checked once), <code>O(V)</code> space for <code>state</code> + recursion stack.</span></div>
+      </div>
+
+      <div class="code-block">
+        <div class="code-head">
+          <span class="code-label">C++ · Directed cycle detection (3-state DFS)</span>
+          <button type="button" class="btn btn-sm" data-copy>Copy</button>
+        </div>
+        <pre><code>// state: 0 = unvisited, 1 = in current recursion stack, 2 = finished
+bool hasCycleFrom(int u, const vector&lt;vector&lt;int&gt;&gt;&amp; graph, vector&lt;int&gt;&amp; state) {
+    state[u] = 1;
+
+    for (int v : graph[u]) {
+        if (state[v] == 1) return true;                          // back-edge → cycle
+        if (state[v] == 0 &amp;&amp; hasCycleFrom(v, graph, state))      // unvisited → explore
+            return true;
+        // state[v] == 2 → finished safe subgraph, skip
+    }
+
+    state[u] = 2;
+    return false;
+}
+
+bool hasAnyCycle(int n, const vector&lt;vector&lt;int&gt;&gt;&amp; graph) {
+    vector&lt;int&gt; state(n, 0);
+    for (int i = 0; i &lt; n; ++i) {
+        if (state[i] == 0 &amp;&amp; hasCycleFrom(i, graph, state))
+            return true;
+    }
+    return false;
+}</code></pre>
+      </div>
+
+      <h2 id="pitfalls">Common pitfalls</h2>
+      <div class="card">
+        <div class="in"><span class="k accent">Fault</span><span>Using one boolean <code>visited[]</code> array for directed cycle detection.</span></div>
+        <div class="out"><span class="k">Rule</span><p>A single set cannot tell whether a visited neighbor is an ancestor on the current path or a finished node from another branch. On a diamond DAG it triggers a false positive.</p></div>
+      </div>
+      <div class="card">
+        <div class="in"><span class="k accent">Fault</span><span>Resetting <code>state[u] = 0</code> instead of <code>state[u] = 2</code> when DFS returns.</span></div>
+        <div class="out"><span class="k">Rule</span><p>Marking <code>u</code> unvisited throws away the proof that <code>u</code>’s subgraph is cycle-free, causing exponential repeated traversals on DAGs with shared nodes.</p></div>
+      </div>
+      <div class="card">
+        <div class="in"><span class="k accent">Fault</span><span>Running DFS from node <code>0</code> only when checking an entire graph.</span></div>
+        <div class="out"><span class="k">Rule</span><p>Directed graphs may be disconnected or have components unreachable from node <code>0</code>. Loop over every node <code>0 .. n - 1</code> and start DFS whenever <code>state[i] == 0</code>.</p></div>
+      </div>
+
+      <h2 id="interview-script">Interview explanation</h2>
+      <div class="card">
+        <div class="in"><span class="k accent">Say</span><span>Three-state DFS script (under 45 seconds)</span></div>
+        <div class="out"><span class="k">Script</span><p>“A single visited set fails on a directed diamond graph because revisiting a finished node isn’t a cycle. I track three states per vertex: unvisited, in the current recursion stack, and finished. On entry I mark a node in-stack; if any outgoing edge hits an in-stack node, that’s a back-edge and proves a cycle. On exit I mark it finished so future paths skip it in constant time instead of re-exploring it. Total time is <code>O(V + E)</code> and space is <code>O(V)</code>.”</p></div>
+      </div>
+
+      <h2 id="open-practice">Active recall &amp; practice ladder</h2>
+      <div class="card">
+        <div class="in"><span class="k accent">Recall</span><span>Open spaced-recall check (current active question)</span></div>
+        <div class="out"><span class="k">Prompt</span><p>Without looking back above, explain why one global <code>visited</code> set produces a false positive in a directed graph, and write the three-state DFS from memory.</p></div>
+      </div>
+      <div class="spec">
+        <div class="spec-row"><span class="spec-k">Directed cycles</span><span class="spec-v">207 Course Schedule · 210 Course Schedule II (Kahn’s BFS &amp; 3-state DFS) · 802 Find Eventual Safe States</span></div>
+        <div class="spec-row"><span class="spec-k">Trees &amp; traversals</span><span class="spec-v">104 Max Depth · 102 Level Order · 236 Lowest Common Ancestor · 124 Max Path Sum</span></div>
+      </div>
+      <p class="links">
+        <a href="https://leetcode.com/discuss/post/655708/graph-for-beginners-problems-pattern-sam-06fb/">Reference: Graphs</a> ·
+        <a href="https://leetcode.com/discuss/post/937307/iterative-recursive-dfs-bfs-tree-travers-e1f4/">Trees</a>
+      </p>
+
+      <h2 id="glossary">Glossary</h2>
+      <p class="links"><a href="../glossary.html">Open full A–Z glossary &rarr;</a></p>
+      <dl class="gloss">
+        <div id="g-diamond"><dt>1 · Diamond DAG</dt><dd>An acyclic directed graph with two converging paths (<code>A → B → D</code>, <code>A → C → D</code>) that breaks single-visited cycle checks.</dd></div>
+        <div id="g-back-edge"><dt>2 · Back-edge</dt><dd>An outgoing edge into an ancestor currently on the active DFS recursion stack (<code>state == 1</code>), proving a cycle.</dd></div>
+        <div id="g-three-state"><dt>3 · Three-state DFS</dt><dd>Vertex coloring into <code>0</code> unvisited, <code>1</code> in-stack, and <code>2</code> finished for exact <code>O(V + E)</code> directed cycle detection.</dd></div>
+      </dl>
+
+      <nav class="pager" aria-label="Chapter navigation">
+        <a class="btn" href="two-pointers-windows.html">&larr; Two pointers and windows</a>
+        <a class="btn" href="binary-search.html">Binary search &rarr;</a>
+      </nav>
+      <p class="end">*** · end of plate · ***</p>
+    </article>
+  </div>
+</div>
+<aside class="rail" id="rail" aria-label="Page ruler">
+  <div class="track" id="track">
+    <div class="cursor" id="cursor">
+      <span class="cursor-line" aria-hidden="true"></span>
+      <span class="cursor-num" id="readout">0.00</span>
+    </div>
+  </div>
+</aside>
+<script src="../assets/rail.js"></script>
+</body>
+</html>

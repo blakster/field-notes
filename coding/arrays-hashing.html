@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#fbfbfb">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0c0d10">
+<meta name="color-scheme" content="light dark">
+<title>Arrays and hashing · Field Notes</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+<link rel="stylesheet" href="../assets/notes.css">
+<script>try{var t=localStorage.getItem('field-notes-theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.setAttribute('data-theme','dark');if(localStorage.getItem('field-notes-reading-mode')==='true')document.documentElement.setAttribute('data-reading-mode','true');if(localStorage.getItem('field-notes-text-scale')==='large')document.documentElement.setAttribute('data-text-scale','large');}catch(e){}</script>
+</head>
+<body>
+<div class="frame">
+  <nav class="index" aria-label="All notes">
+    <p class="brand"><a href="../index.html">FIELD NOTES</a></p>
+    <h2>0. Start</h2>
+    <a href="../index.html">What to study, and where you are.</a>
+    <a href="../glossary.html">Glossary.</a>
+    <h2>1. Coding</h2>
+    <span class="soon">Complexity.</span>
+    <a href="arrays-hashing.html" aria-current="page">Arrays and hashing.</a>
+    <a href="two-pointers-windows.html">Two pointers and windows.</a>
+    <a href="trees-graphs.html">Trees and graphs.</a>
+    <a href="binary-search.html">Binary search.</a>
+    <a href="recursion-dp.html">Recursion and DP.</a>
+    <span class="soon">Explaining a solution out loud.</span>
+    <h2>2. Full-stack depth</h2>
+    <span class="soon">API design.</span>
+    <span class="soon">Data modeling and SQL.</span>
+    <span class="soon">Auth and access control.</span>
+    <span class="soon">React.</span>
+    <span class="soon">Backend services.</span>
+    <span class="soon">Testing before release.</span>
+    <h2>3. CS fundamentals</h2>
+    <span class="soon">OOP and Java.</span>
+    <span class="soon">Operating systems.</span>
+    <span class="soon">Networks.</span>
+    <span class="soon">DBMS.</span>
+    <h2>4. Resume and behaviour</h2>
+    <span class="soon">NatWest impact.</span>
+    <span class="soon">Project deep dives.</span>
+    <span class="soon">Failure and conflict.</span>
+    <span class="soon">Why this role.</span>
+  </nav>
+  <div class="main">
+    <div class="topbar">
+      <p class="crumb">
+        <span class="crumb-nav">
+          <a href="../index.html" aria-label="Previous: Overview">&lt;</a>
+          <a href="two-pointers-windows.html" aria-label="Next chapter: Two pointers and windows">&gt;</a>
+        </span>
+        Interview manual / Coding / <b>Arrays and hashing</b>
+      </p>
+      <div class="topbar-right">
+        <p class="topbar-status">Level 3 / 5 · Placed</p>
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false">Dark</button>
+      </div>
+    </div>
+    <article class="sheet">
+      <p class="meta"><b data-wordcount>Coding · Chapter 01</b> &nbsp;|&nbsp; Arrays &amp; Hashing &nbsp;|&nbsp; Placed 3 / 5</p>
+      <h1>Arrays and hashing.</h1>
+      <p class="deck">Trading linear extra space for expected constant-time lookup, and why checking before inserting makes one pass both sufficient and safe.</p>
+      <div class="dot-rule" aria-hidden="true"></div>
+
+      <h2 id="mental-model">The mental model</h2>
+      <p class="drop">When an unsorted array hides a relationship between two elements—a <a class="gloss-ref" href="#g-complement">complement<sup>1</sup></a> sum, a duplicate, or a matching prefix—scanning backwards for every element costs <code>O(n²)</code>. A hash map replaces that backward scan with an expected <code>O(1)</code> memory table keyed by the value you want to find later.</p>
+      <p>The subtle rule is the <a class="gloss-ref" href="#g-one-pass">one-pass invariant<sup>2</sup></a>: at index <code>i</code>, the map stores only elements strictly to the left (<code>0 .. i - 1</code>). Because every valid pair <code>(a, b)</code> with <code>a &lt; b</code> has a second member <code>b</code>, inspecting the map when you reach <code>b</code> is guaranteed to find <code>a</code> already stored—while guaranteeing you can never pair <code>nums[i]</code> with itself.</p>
+
+      <div class="plate">
+        <span class="cap l">Fig_001</span>
+        <span class="cap r">[ one-pass invariant ]</span>
+        <svg viewBox="0 0 560 176" fill="none" stroke="#0d3dff" stroke-width="1.3" role="img" aria-label="One-pass two-sum trace on 3, 2, 4 with target 6 showing why checking before inserting prevents pairing index 0 with itself">
+          <text x="24" y="22" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="10">NUMS = [3, 2, 4]   TARGET = 6   CHECK SEEN BEFORE INSERT</text>
+
+          <!-- Step 1 -->
+          <rect x="24" y="34" width="160" height="122" fill="#ffffff"/>
+          <text x="36" y="54" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="10">I = 0 · VAL = 3</text>
+          <text x="36" y="74" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="10">NEED = 6 - 3 = 3</text>
+          <text x="36" y="94" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="10">SEEN = { }</text>
+          <line x1="36" y1="106" x2="172" y2="106" stroke-dasharray="3 3"/>
+          <text x="36" y="124" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="10">MISS → NO SELF-PAIR</text>
+          <text x="36" y="142" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="10">INSERT 3 → 0</text>
+
+          <path d="M184 95 H198"/>
+          <path d="M193 91 L198 95 L193 99"/>
+
+          <!-- Step 2 -->
+          <rect x="200" y="34" width="160" height="122" fill="#ffffff"/>
+          <text x="212" y="54" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="10">I = 1 · VAL = 2</text>
+          <text x="212" y="74" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="10">NEED = 6 - 2 = 4</text>
+          <text x="212" y="94" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="10">SEEN = { 3:0 }</text>
+          <line x1="212" y1="106" x2="348" y2="106" stroke-dasharray="3 3"/>
+          <text x="212" y="124" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="10">MISS → CONTINUE</text>
+          <text x="212" y="142" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="10">INSERT 2 → 1</text>
+
+          <path d="M360 95 H374"/>
+          <path d="M369 91 L374 95 L369 99"/>
+
+          <!-- Step 3 -->
+          <rect x="376" y="34" width="160" height="122" fill="#0d3dff" fill-opacity=".14" stroke-width="1.8"/>
+          <text x="388" y="54" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="10">I = 2 · VAL = 4</text>
+          <text x="388" y="74" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="10">NEED = 6 - 4 = 2</text>
+          <text x="388" y="94" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="10">SEEN = { 3:0, 2:1 }</text>
+          <line x1="388" y1="106" x2="524" y2="106" stroke-dasharray="3 3"/>
+          <text x="388" y="124" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="10">HIT: SEEN[2] = 1</text>
+          <text x="388" y="142" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="10">RETURN { 1, 2 }</text>
+        </svg>
+      </div>
+
+      <h2 id="two-sum">One-pass Two-Sum</h2>
+      <p>Consider <code>nums = [3, 2, 4]</code> with <code>target = 6</code>. If you pre-populate the entire map before checking complements, index <code>0</code> looks up <code>6 - 3 = 3</code> and finds itself unless you add an extra <code>seen[comp] != i</code> guard. Pre-populating also overwrites earlier indices when duplicates exist (for example <code>[3, 3]</code>).</p>
+      <p>Checking <em>before</em> inserting eliminates both traps at once: on <code>[3, 3]</code>, the first <code>3</code> is inserted at index <code>0</code>, and the second <code>3</code> finds index <code>0</code> before overwriting anything.</p>
+
+      <div class="spec">
+        <div class="spec-row"><span class="spec-k">Map contract</span><span class="spec-v"><code>key = value</code>, <code>value = index</code> of elements already scanned to the left of <code>i</code>.</span></div>
+        <div class="spec-row"><span class="spec-k">Loop order</span><span class="spec-v">1) Look up <code>target - nums[i]</code>. 2) If present, return <code>{seen[comp], i}</code>. 3) Insert <code>seen[nums[i]] = i</code>.</span></div>
+        <div class="spec-row"><span class="spec-k">Complexity</span><span class="spec-v"><code>O(n)</code> expected time (<code>O(n²)</code> adversarial hash worst-case), <code>O(n)</code> extra space.</span></div>
+      </div>
+
+      <div class="code-block">
+        <div class="code-head">
+          <span class="code-label">C++ · One-pass Two-Sum (LC 1)</span>
+          <button type="button" class="btn btn-sm" data-copy>Copy</button>
+        </div>
+        <pre><code>vector&lt;int&gt; twoSum(const vector&lt;int&gt;&amp; nums, int target) {
+    unordered_map&lt;int, int&gt; seen;
+    seen.reserve(nums.size());
+
+    for (int i = 0; i &lt; (int)nums.size(); ++i) {
+        int comp = target - nums[i];
+        auto it = seen.find(comp);
+        if (it != seen.end())
+            return {it-&gt;second, i};
+        seen[nums[i]] = i;
+    }
+    return {};
+}</code></pre>
+      </div>
+
+      <h2 id="pitfalls">Edge cases &amp; pitfalls</h2>
+      <div class="card">
+        <div class="in"><span class="k accent">Fault</span><span>Inserting <code>nums[i]</code> into the map before checking for <code>target - nums[i]</code>.</span></div>
+        <div class="out"><span class="k">Rule</span><p>Always query first, insert second. Otherwise <code>nums[i] * 2 == target</code> falsely pairs an element with itself.</p></div>
+      </div>
+      <div class="card">
+        <div class="in"><span class="k accent">Fault</span><span>Assuming keys are unique when duplicates can form the valid pair (e.g. <code>[3, 3], target = 6</code>).</span></div>
+        <div class="out"><span class="k">Rule</span><p>Check whether duplicate values are allowed before coding. One-pass query-then-insert naturally keeps the earlier index visible for the second copy.</p></div>
+      </div>
+      <div class="card">
+        <div class="in"><span class="k accent">Fault</span><span>Saying “hash map lookup is strictly <code>O(1)</code>” without qualifying.</span></div>
+        <div class="out"><span class="k">Rule</span><p>Say <strong>expected <code>O(1)</code></strong> (amortized). Mentioning hash collisions and <code>reserve()</code> signals practical systems awareness.</p></div>
+      </div>
+
+      <h2 id="interview-script">Interview explanation</h2>
+      <div class="card">
+        <div class="in"><span class="k accent">Say</span><span>One-pass hash map script (under 45 seconds)</span></div>
+        <div class="out"><span class="k">Script</span><p>“I maintain a hash map from each previously seen value to its index. Scanning left to right, I check if <code>target - nums[i]</code> is already in the map before inserting <code>nums[i]</code>. One pass is enough because when I arrive at the second element of the answer pair, the first element is already stored—and checking before inserting guarantees I never reuse the same index twice. Expected time is <code>O(n)</code> and extra space is <code>O(n)</code>.”</p></div>
+      </div>
+
+      <h2 id="practice-ladder">Next drills in this chapter</h2>
+      <p>Diagnostic placement is <code>3 / 5</code>. Upcoming drills expand from complement lookup into frequency maps and prefix-sum hashing.</p>
+      <div class="spec">
+        <div class="spec-row"><span class="spec-k">Complement</span><span class="spec-v">1 Two Sum · 217 Contains Duplicate · 242 Valid Anagram</span></div>
+        <div class="spec-row"><span class="spec-k">Grouping</span><span class="spec-v">49 Group Anagrams · 347 Top K Frequent Elements · 128 Longest Consecutive Sequence</span></div>
+        <div class="spec-row"><span class="spec-k">Prefix hash</span><span class="spec-v">560 Subarray Sum Equals K · 525 Contiguous Array</span></div>
+      </div>
+
+      <h2 id="glossary">Glossary</h2>
+      <p class="links"><a href="../glossary.html">Open full A–Z glossary &rarr;</a></p>
+      <dl class="gloss">
+        <div id="g-complement"><dt>1 · Complement</dt><dd>The partner value needed to satisfy a pair equation, such as <code>target - nums[i]</code>.</dd></div>
+        <div id="g-one-pass"><dt>2 · One-pass invariant</dt><dd>At index <code>i</code>, the table contains exactly indices <code>0 .. i - 1</code>—enough to catch any pair upon reaching its right element.</dd></div>
+      </dl>
+
+      <nav class="pager" aria-label="Chapter navigation">
+        <a class="btn" href="../index.html">&larr; Overview</a>
+        <a class="btn" href="two-pointers-windows.html">Two pointers and windows &rarr;</a>
+      </nav>
+      <p class="end">*** · end of plate · ***</p>
+    </article>
+  </div>
+</div>
+<aside class="rail" id="rail" aria-label="Page ruler">
+  <div class="track" id="track">
+    <div class="cursor" id="cursor">
+      <span class="cursor-line" aria-hidden="true"></span>
+      <span class="cursor-num" id="readout">0.00</span>
+    </div>
+  </div>
+</aside>
+<script src="../assets/rail.js"></script>
+</body>
+</html>

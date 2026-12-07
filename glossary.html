@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#fbfbfb">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0c0d10">
+<meta name="color-scheme" content="light dark">
+<title>Glossary · Field Notes</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+<link rel="stylesheet" href="assets/notes.css">
+<script>try{var t=localStorage.getItem('field-notes-theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.setAttribute('data-theme','dark');if(localStorage.getItem('field-notes-reading-mode')==='true')document.documentElement.setAttribute('data-reading-mode','true');if(localStorage.getItem('field-notes-text-scale')==='large')document.documentElement.setAttribute('data-text-scale','large');}catch(e){}</script>
+</head>
+<body id="top">
+<div class="frame">
+  <nav class="index" aria-label="All notes">
+    <p class="brand"><a href="index.html">FIELD NOTES</a></p>
+    <h2>0. Start</h2>
+    <a href="index.html">What to study, and where you are.</a>
+    <a href="glossary.html" aria-current="page">Glossary.</a>
+    <h2>1. Coding</h2>
+    <span class="soon">Complexity.</span>
+    <a href="coding/arrays-hashing.html">Arrays and hashing.</a>
+    <a href="coding/two-pointers-windows.html">Two pointers and windows.</a>
+    <a href="coding/trees-graphs.html">Trees and graphs.</a>
+    <a href="coding/binary-search.html">Binary search.</a>
+    <a href="coding/recursion-dp.html">Recursion and DP.</a>
+    <span class="soon">Explaining a solution out loud.</span>
+    <h2>2. Full-stack depth</h2>
+    <span class="soon">API design.</span>
+    <span class="soon">Data modeling and SQL.</span>
+    <span class="soon">Auth and access control.</span>
+    <span class="soon">React.</span>
+    <span class="soon">Backend services.</span>
+    <span class="soon">Testing before release.</span>
+    <h2>3. CS fundamentals</h2>
+    <span class="soon">OOP and Java.</span>
+    <span class="soon">Operating systems.</span>
+    <span class="soon">Networks.</span>
+    <span class="soon">DBMS.</span>
+    <h2>4. Resume and behaviour</h2>
+    <span class="soon">NatWest impact.</span>
+    <span class="soon">Project deep dives.</span>
+    <span class="soon">Failure and conflict.</span>
+    <span class="soon">Why this role.</span>
+  </nav>
+  <div class="main">
+    <div class="topbar">
+      <p class="crumb">
+        <span class="crumb-nav">
+          <a href="index.html" aria-label="Previous: Overview">&lt;</a>
+          <a href="coding/arrays-hashing.html" aria-label="Next: Arrays and hashing">&gt;</a>
+        </span>
+        Interview manual / <b>Glossary</b>
+      </p>
+      <div class="topbar-right">
+        <p class="topbar-status">A–Z Index</p>
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false">Dark</button>
+      </div>
+    </div>
+    <article class="sheet">
+      <p class="meta"><b data-wordcount>Glossary</b> &nbsp;|&nbsp; Global Reference</p>
+      <h1>Glossary.</h1>
+      <p class="deck">Every invariant, state machine, and complexity term used across the interview manual, unified and filterable.</p>
+      <div class="dot-rule" aria-hidden="true"></div>
+
+      <nav class="az-bar" aria-label="Jump to letter">
+        <a href="#L-A">A</a>
+        <a href="#L-B">B</a>
+        <a href="#L-C">C</a>
+        <a href="#L-D">D</a>
+        <span>E</span>
+        <a href="#L-F">F</a>
+        <span>G</span>
+        <span>H</span>
+        <a href="#L-I">I</a>
+        <span>J</span>
+        <span>K</span>
+        <a href="#L-L">L</a>
+        <a href="#L-M">M</a>
+        <span>N</span>
+        <a href="#L-O">O</a>
+        <a href="#L-P">P</a>
+        <span>Q</span>
+        <span>R</span>
+        <a href="#L-S">S</a>
+        <a href="#L-T">T</a>
+        <span>U</span>
+        <span>V</span>
+        <span>W</span>
+        <span>X</span>
+        <span>Y</span>
+        <span>Z</span>
+      </nav>
+
+      <div class="gloss-search-row">
+        <input type="search" id="gloss-filter" class="gloss-input" placeholder="Filter glossary terms, definitions, or chapters…" aria-label="Filter glossary terms" enterkeyhint="search" autocapitalize="none" autocorrect="off">
+        <span class="gloss-count" id="gloss-count">16 / 16 terms</span>
+      </div>
+
+      <p class="gloss-empty" id="gloss-empty" hidden>No matching terms. Clear the filter to show the full A–Z index.</p>
+
+      <section data-letter-group>
+        <h2 id="L-A">A</h2>
+        <dl class="gloss">
+          <div data-gloss-entry><dt>Answer space</dt><dd>The ordered range of candidate parameter values (such as speed, capacity, or divisor) binary-searched when the input array itself is unsorted.<br><a class="gloss-source" href="coding/binary-search.html#answer-space">Binary search &rarr;</a></dd></div>
+        </dl>
+      </section>
+
+      <section data-letter-group>
+        <h2 id="L-B">B</h2>
+        <dl class="gloss">
+          <div data-gloss-entry><dt>Back-edge</dt><dd>In directed DFS, an edge pointing to an ancestor currently on the active recursion stack (<code>state == 1</code>). Only a back-edge proves a directed cycle.<br><a class="gloss-source" href="coding/trees-graphs.html#three-states">Trees and graphs &rarr;</a></dd></div>
+          <div data-gloss-entry><dt>Boundary contract</dt><dd>A matched triple of loop condition, pointer updates, and return statement (such as <code>left &lt; right</code> + <code>right = mid</code> + <code>return left</code>) guaranteeing safety and termination.<br><a class="gloss-source" href="coding/binary-search.html#contracts">Binary search &rarr;</a></dd></div>
+        </dl>
+      </section>
+
+      <section data-letter-group>
+        <h2 id="L-C">C</h2>
+        <dl class="gloss">
+          <div data-gloss-entry><dt>Complement</dt><dd>The partner value needed to satisfy a pair equation, such as <code>target - nums[i]</code> in Two-Sum.<br><a class="gloss-source" href="coding/arrays-hashing.html#two-sum">Arrays and hashing &rarr;</a></dd></div>
+          <div data-gloss-entry><dt>Complexity</dt><dd>How runtime and extra memory scale with input size <code>n</code> and search-space span <code>R</code> (e.g. <code>O(n log R)</code> for answer-space binary search).<br><a class="gloss-source" href="coding/binary-search.html#complexity">Binary search &rarr;</a></dd></div>
+        </dl>
+      </section>
+
+      <section data-letter-group>
+        <h2 id="L-D">D</h2>
+        <dl class="gloss">
+          <div data-gloss-entry><dt>Diamond DAG</dt><dd>An acyclic directed graph where two branches diverge and reconverge (<code>A → B → D</code> and <code>A → C → D</code>). Classic counterexample proving why one global <code>visited</code> array gives false cycle positives.<br><a class="gloss-source" href="coding/trees-graphs.html#why-visited-fails">Trees and graphs &rarr;</a></dd></div>
+          <div data-gloss-entry><dt>Discard invariant</dt><dd>The proof that eliminating a pointer endpoint or array half cannot lose any valid answer.<br><a class="gloss-source" href="coding/two-pointers-windows.html#mental-model">Two pointers and windows &rarr;</a></dd></div>
+        </dl>
+      </section>
+
+      <section data-letter-group>
+        <h2 id="L-F">F</h2>
+        <dl class="gloss">
+          <div data-gloss-entry><dt>Feasibility predicate</dt><dd>A true/false test <code>condition(k)</code> that simulates the exact problem constraints at one candidate value.<br><a class="gloss-source" href="coding/binary-search.html#answer-space">Binary search &rarr;</a></dd></div>
+        </dl>
+      </section>
+
+      <section data-letter-group>
+        <h2 id="L-I">I</h2>
+        <dl class="gloss">
+          <div data-gloss-entry><dt>Invariant</dt><dd>A property preserved before and after every loop iteration—such as “if an answer exists, it lies inside <code>[left, right]</code>.”<br><a class="gloss-source" href="index.html#glossary">Overview &rarr;</a></dd></div>
+        </dl>
+      </section>
+
+      <section data-letter-group>
+        <h2 id="L-L">L</h2>
+        <dl class="gloss">
+          <div data-gloss-entry><dt>Level (0–5)</dt><dd>Mastery score per subskill. Moves only after two independent checks, including cold spaced recall later.<br><a class="gloss-source" href="index.html#progress">Overview &rarr;</a></dd></div>
+          <div data-gloss-entry><dt>Lower bound</dt><dd>The first index or parameter value where a monotonic predicate flips from <code>false</code> to <code>true</code>.<br><a class="gloss-source" href="coding/binary-search.html#lower-bound">Binary search &rarr;</a></dd></div>
+        </dl>
+      </section>
+
+      <section data-letter-group>
+        <h2 id="L-M">M</h2>
+        <dl class="gloss">
+          <div data-gloss-entry><dt>Memoization</dt><dd>Caching computed recursive subproblem results by state key so each distinct state executes at most once.<br><a class="gloss-source" href="coding/recursion-dp.html#climbing-stairs">Recursion and DP &rarr;</a></dd></div>
+          <div data-gloss-entry><dt>Monotonic predicate</dt><dd>A boolean test that changes value at most once across an ordered search space (<code>false…false, true…true</code>), enabling binary search.<br><a class="gloss-source" href="coding/binary-search.html#mental-model">Binary search &rarr;</a></dd></div>
+        </dl>
+      </section>
+
+      <section data-letter-group>
+        <h2 id="L-O">O</h2>
+        <dl class="gloss">
+          <div data-gloss-entry><dt>One-pass invariant</dt><dd>At index <code>i</code>, the hash map contains strictly indices <code>0 .. i - 1</code>. Querying before inserting prevents self-pairing and preserves duplicate indices.<br><a class="gloss-source" href="coding/arrays-hashing.html#mental-model">Arrays and hashing &rarr;</a></dd></div>
+          <div data-gloss-entry><dt>Overlapping subproblems</dt><dd>Repeated identical recursive states inside a recursion tree (e.g. <code>ways(3)</code> computed twice inside <code>ways(5)</code>). What separates dynamic programming from backtracking.<br><a class="gloss-source" href="coding/recursion-dp.html#mental-model">Recursion and DP &rarr;</a></dd></div>
+        </dl>
+      </section>
+
+      <section data-letter-group>
+        <h2 id="L-P">P</h2>
+        <dl class="gloss">
+          <div data-gloss-entry><dt>Prefix-sum hash</dt><dd>Storing running prefix sums in a hash map to find target subarrays when negative numbers break sliding-window monotonicity.<br><a class="gloss-source" href="coding/two-pointers-windows.html#pitfalls">Two pointers and windows &rarr;</a></dd></div>
+        </dl>
+      </section>
+
+      <section data-letter-group>
+        <h2 id="L-S">S</h2>
+        <dl class="gloss">
+          <div data-gloss-entry><dt>Search space</dt><dd>The complete ordered set of every valid output candidate. If a valid answer lies outside <code>[left, right]</code>, binary search can never return it.<br><a class="gloss-source" href="coding/binary-search.html#mental-model">Binary search &rarr;</a></dd></div>
+          <div data-gloss-entry><dt>State definition</dt><dd>A one-sentence plain-English specification of what <code>dp[i]</code> represents, written before any recurrence or base case.<br><a class="gloss-source" href="coding/recursion-dp.html#mental-model">Recursion and DP &rarr;</a></dd></div>
+        </dl>
+      </section>
+
+      <section data-letter-group>
+        <h2 id="L-T">T</h2>
+        <dl class="gloss">
+          <div data-gloss-entry><dt>Three-state DFS</dt><dd>Marking each vertex <code>0</code> (unvisited), <code>1</code> (in active stack), or <code>2</code> (finished) so directed cycle detection runs in <code>O(V + E)</code> without false positives.<br><a class="gloss-source" href="coding/trees-graphs.html#three-states">Trees and graphs &rarr;</a></dd></div>
+        </dl>
+      </section>
+
+      <nav class="pager" aria-label="Page navigation">
+        <a class="btn" href="index.html">&larr; Overview</a>
+        <a class="btn" href="#top">&uarr; Back to top</a>
+      </nav>
+      <p class="end">*** · end of glossary · ***</p>
+    </article>
+  </div>
+</div>
+<aside class="rail" id="rail" aria-label="Page ruler">
+  <div class="track" id="track">
+    <div class="cursor" id="cursor">
+      <span class="cursor-line" aria-hidden="true"></span>
+      <span class="cursor-num" id="readout">0.00</span>
+    </div>
+  </div>
+</aside>
+<script src="assets/rail.js"></script>
+</body>
+</html>

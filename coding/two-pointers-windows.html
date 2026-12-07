@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#fbfbfb">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0c0d10">
+<meta name="color-scheme" content="light dark">
+<title>Two pointers and windows · Field Notes</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+<link rel="stylesheet" href="../assets/notes.css">
+<script>try{var t=localStorage.getItem('field-notes-theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.setAttribute('data-theme','dark');if(localStorage.getItem('field-notes-reading-mode')==='true')document.documentElement.setAttribute('data-reading-mode','true');if(localStorage.getItem('field-notes-text-scale')==='large')document.documentElement.setAttribute('data-text-scale','large');}catch(e){}</script>
+</head>
+<body>
+<div class="frame">
+  <nav class="index" aria-label="All notes">
+    <p class="brand"><a href="../index.html">FIELD NOTES</a></p>
+    <h2>0. Start</h2>
+    <a href="../index.html">What to study, and where you are.</a>
+    <a href="../glossary.html">Glossary.</a>
+    <h2>1. Coding</h2>
+    <span class="soon">Complexity.</span>
+    <a href="arrays-hashing.html">Arrays and hashing.</a>
+    <a href="two-pointers-windows.html" aria-current="page">Two pointers and windows.</a>
+    <a href="trees-graphs.html">Trees and graphs.</a>
+    <a href="binary-search.html">Binary search.</a>
+    <a href="recursion-dp.html">Recursion and DP.</a>
+    <span class="soon">Explaining a solution out loud.</span>
+    <h2>2. Full-stack depth</h2>
+    <span class="soon">API design.</span>
+    <span class="soon">Data modeling and SQL.</span>
+    <span class="soon">Auth and access control.</span>
+    <span class="soon">React.</span>
+    <span class="soon">Backend services.</span>
+    <span class="soon">Testing before release.</span>
+    <h2>3. CS fundamentals</h2>
+    <span class="soon">OOP and Java.</span>
+    <span class="soon">Operating systems.</span>
+    <span class="soon">Networks.</span>
+    <span class="soon">DBMS.</span>
+    <h2>4. Resume and behaviour</h2>
+    <span class="soon">NatWest impact.</span>
+    <span class="soon">Project deep dives.</span>
+    <span class="soon">Failure and conflict.</span>
+    <span class="soon">Why this role.</span>
+  </nav>
+  <div class="main">
+    <div class="topbar">
+      <p class="crumb">
+        <span class="crumb-nav">
+          <a href="arrays-hashing.html" aria-label="Previous chapter: Arrays and hashing">&lt;</a>
+          <a href="trees-graphs.html" aria-label="Next chapter: Trees and graphs">&gt;</a>
+        </span>
+        Interview manual / Coding / <b>Two pointers and windows</b>
+      </p>
+      <div class="topbar-right">
+        <p class="topbar-status">Level 3 / 5 · Placed</p>
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false">Dark</button>
+      </div>
+    </div>
+    <article class="sheet">
+      <p class="meta"><b data-wordcount>Coding · Chapter 02</b> &nbsp;|&nbsp; Two Pointers &amp; Windows &nbsp;|&nbsp; Placed 3 / 5</p>
+      <h1>Two pointers and windows.</h1>
+      <p class="deck">Eliminating an entire row or column of candidate pairs in one pointer step—by proving why no discarded index can ever complete the answer.</p>
+      <div class="dot-rule" aria-hidden="true"></div>
+
+      <h2 id="mental-model">The discard invariant</h2>
+      <p class="drop">Two pointers works only when moving a pointer never retreats. If the input is sorted ascending, you can drop the hash map from Chapter 01 and solve Two-Sum in <code>O(1)</code> extra space—not just because pointers move toward the middle, but because sorting establishes a <a class="gloss-ref" href="#g-discard">discard invariant<sup>1</sup></a> that eliminates an entire set of impossible pairs at once.</p>
+      <p>Suppose <code>nums[left] + nums[right] &gt; target</code>. Why is it safe to discard <code>right</code> permanently? Because every remaining partner <code>i</code> inside <code>[left, right - 1]</code> satisfies <code>nums[i] &gt;= nums[left]</code>. Therefore <code>nums[i] + nums[right] &gt;= nums[left] + nums[right] &gt; target</code>. No remaining index can pair with <code>right</code>, so decrementing <code>right</code> preserves the invariant that any valid pair stays strictly inside <code>[left, right]</code>.</p>
+      <p><strong>Why negative numbers do not break the proof:</strong> the argument uses only non-decreasing order (<code>a &lt;= b</code>), never the sign of the numbers. Adding a larger number always increases the sum, whether the values are negative, zero, or positive.</p>
+
+      <div class="plate">
+        <span class="cap l">Fig_001</span>
+        <span class="cap r">[ safe contraction ]</span>
+        <svg viewBox="0 0 560 166" fill="none" stroke="#0d3dff" stroke-width="1.3" role="img" aria-label="Sorted array with left and right pointers showing why sum greater than target eliminates right against all remaining left indices">
+          <text x="26" y="22" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="10">SORTED INPUT: [-5, -1, 2, 4, 7, 11]   TARGET = 6</text>
+
+          <!-- Array boxes -->
+          <rect x="26" y="34" width="76" height="42" fill="#0d3dff" fill-opacity=".14" stroke-width="1.6"/>
+          <rect x="110" y="34" width="76" height="42" fill="#ffffff"/>
+          <rect x="194" y="34" width="76" height="42" fill="#ffffff"/>
+          <rect x="278" y="34" width="76" height="42" fill="#ffffff"/>
+          <rect x="362" y="34" width="76" height="42" fill="#ffffff"/>
+          <rect x="446" y="34" width="76" height="42" fill="#e9edfc" stroke-dasharray="4 3"/>
+
+          <text x="54" y="60" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="12">-5</text>
+          <text x="138" y="60" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="12">-1</text>
+          <text x="226" y="60" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="12">2</text>
+          <text x="310" y="60" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="12">4</text>
+          <text x="394" y="60" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="12">7</text>
+          <text x="476" y="60" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="12">11</text>
+
+          <!-- Pointer indicators -->
+          <path d="M64 86 V106"/>
+          <text x="48" y="122" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="10">LEFT</text>
+
+          <path d="M484 86 V106"/>
+          <text x="466" y="122" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="10">RIGHT</text>
+
+          <!-- Contraction note -->
+          <rect x="110" y="96" width="336" height="50" fill="#ffffff"/>
+          <text x="124" y="116" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="10">IF SUM &gt; TGT: RIGHT CANNOT PAIR WITH ANY I ≥ LEFT</text>
+          <text x="124" y="134" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="10">IF SUM &lt; TGT: LEFT CANNOT PAIR WITH ANY J ≤ RIGHT</text>
+        </svg>
+      </div>
+
+      <h2 id="sorted-two-sum">Sorted Two-Sum</h2>
+      <div class="spec">
+        <div class="spec-row"><span class="spec-k">Precondition</span><span class="spec-v">Input is sorted in non-decreasing order (negative numbers allowed).</span></div>
+        <div class="spec-row"><span class="spec-k">Loop guard</span><span class="spec-v"><code>while (left &lt; right)</code> — strict inequality guarantees two distinct indices.</span></div>
+        <div class="spec-row"><span class="spec-k">Complexity</span><span class="spec-v"><code>O(n)</code> time (each pointer moves monotonically at most <code>n</code> steps), <code>O(1)</code> extra space.</span></div>
+      </div>
+
+      <div class="code-block">
+        <div class="code-head">
+          <span class="code-label">C++ · Two Sum II — Sorted Array (LC 167)</span>
+          <button type="button" class="btn btn-sm" data-copy>Copy</button>
+        </div>
+        <pre><code>vector&lt;int&gt; twoSumSorted(const vector&lt;int&gt;&amp; nums, int target) {
+    int left = 0;
+    int right = (int)nums.size() - 1;
+
+    while (left &lt; right) {
+        long long sum = (long long)nums[left] + nums[right];
+        if (sum == target)
+            return {left, right};
+        if (sum &gt; target)
+            --right;    // right too large for every remaining left
+        else
+            ++left;     // left too small for every remaining right
+    }
+    return {};
+}</code></pre>
+      </div>
+
+      <h2 id="two-families">Opposite ends vs. sliding windows</h2>
+      <p>Both patterns achieve linear time because neither pointer ever moves backward, but they rely on different monotonic properties.</p>
+      <div class="compare">
+        <div class="compare-col">
+          <h3>Opposite-ends pointers</h3>
+          <p><code>left</code> starts at <code>0</code>, <code>right</code> at <code>n - 1</code>. Used on sorted arrays or symmetric structures (Two-Sum II, 3Sum, Container With Most Water).</p>
+          <p>Each step proves one endpoint cannot improve the objective.</p>
+        </div>
+        <div class="compare-col">
+          <h3>Same-direction window</h3>
+          <p><code>right</code> expands a contiguous subarray <code>[left, right]</code>; <code>left</code> shrinks it while a window invariant is violated (Longest Substring Without Repeats, Min Window Substring).</p>
+          <p>Requires window feasibility to be monotonic under expansion/shrinking.</p>
+        </div>
+      </div>
+
+      <div class="matrix-wrap">
+        <table class="matrix">
+          <thead>
+            <tr>
+              <th>Constraint</th>
+              <th>Hash map</th>
+              <th>Opposite pointers</th>
+              <th>Sliding window</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th>Requires sorted?</th>
+              <td>No</td>
+              <td>Yes (for pair sum)</td>
+              <td>No (contiguous)</td>
+            </tr>
+            <tr>
+              <th>Negative numbers?</th>
+              <td>Yes</td>
+              <td>Yes (order only)</td>
+              <td>Breaks sum monotonicity</td>
+            </tr>
+            <tr>
+              <th>Extra space</th>
+              <td><code>O(n)</code></td>
+              <td><code>O(1)</code></td>
+              <td><code>O(k)</code> alphabet / map</td>
+            </tr>
+            <tr>
+              <th>Fallback</th>
+              <td>Sort + 2 pointers if O(1) space</td>
+              <td>Hash map if unsorted</td>
+              <td><a class="gloss-ref" href="#g-prefix">Prefix-sum hash<sup>2</sup></a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="pitfalls">Common pitfalls</h2>
+      <div class="card">
+        <div class="in"><span class="k accent">Fault</span><span>Writing <code>for (int i = 0; i &lt; n; ++i)</code> instead of <code>while (left &lt; right)</code>.</span></div>
+        <div class="out"><span class="k">Rule</span><p>A fixed <code>n</code>-step <code>for</code> loop can let <code>left</code> and <code>right</code> cross or collide at <code>left == right</code> (pairing an element with itself). Guard directly with <code>left &lt; right</code>.</p></div>
+      </div>
+      <div class="card">
+        <div class="in"><span class="k accent">Fault</span><span>Using a sliding window on arrays with negative numbers for target subarray sum.</span></div>
+        <div class="out"><span class="k">Rule</span><p>Negative numbers break window monotonicity (shrinking <code>left</code> can increase the sum). For arbitrary integers, switch to prefix sums + hash map (LC 560).</p></div>
+      </div>
+
+      <h2 id="interview-script">Interview explanation</h2>
+      <div class="card">
+        <div class="in"><span class="k accent">Say</span><span>Opposite-ends invariant script (under 45 seconds)</span></div>
+        <div class="out"><span class="k">Script</span><p>“Because the array is sorted ascending, I place <code>left</code> at the start and <code>right</code> at the end. If the sum exceeds the target, <code>nums[right]</code> cannot pair with <code>nums[left]</code> or any larger index to its right, so discarding <code>right</code> cannot lose the answer. Symmetrically, if the sum is too small, I advance <code>left</code>. This holds for negative numbers too because it depends only on order, not sign. Each step shrinks the range by one, giving <code>O(n)</code> time and <code>O(1)</code> space.”</p></div>
+      </div>
+
+      <h2 id="practice-ladder">Next drills in this chapter</h2>
+      <p>Diagnostic placement is <code>3 / 5</code>. Upcoming drills cover duplicate skipping in 3Sum and variable-size sliding windows.</p>
+      <div class="spec">
+        <div class="spec-row"><span class="spec-k">Opposite ends</span><span class="spec-v">167 Two Sum II · 15 3Sum · 11 Container With Most Water · 42 Trapping Rain Water</span></div>
+        <div class="spec-row"><span class="spec-k">Sliding window</span><span class="spec-v">3 Longest Substring Without Repeating · 424 Longest Repeating Character Replacement · 76 Minimum Window Substring</span></div>
+      </div>
+      <p class="links">
+        <a href="https://leetcode.com/discuss/post/1688903/solved-all-two-pointers-problems-in-100-z56cn/">Reference: Two pointers</a> ·
+        <a href="https://leetcode.com/problems/frequency-of-the-most-frequent-element/solutions/1175088/C++-Maximum-Sliding-Window-Cheatsheet-Template/">Sliding window template</a>
+      </p>
+
+      <h2 id="glossary">Glossary</h2>
+      <p class="links"><a href="../glossary.html">Open full A–Z glossary &rarr;</a></p>
+      <dl class="gloss">
+        <div id="g-discard"><dt>1 · Discard invariant</dt><dd>Proof that moving an endpoint inward eliminates only pairs guaranteed to stay too large or too small—never the valid answer.</dd></div>
+        <div id="g-prefix"><dt>2 · Prefix-sum hash</dt><dd>Running cumulative sums stored in a hash map; handles negative numbers where sliding windows lose monotonicity.</dd></div>
+      </dl>
+
+      <nav class="pager" aria-label="Chapter navigation">
+        <a class="btn" href="arrays-hashing.html">&larr; Arrays and hashing</a>
+        <a class="btn" href="trees-graphs.html">Trees and graphs &rarr;</a>
+      </nav>
+      <p class="end">*** · end of plate · ***</p>
+    </article>
+  </div>
+</div>
+<aside class="rail" id="rail" aria-label="Page ruler">
+  <div class="track" id="track">
+    <div class="cursor" id="cursor">
+      <span class="cursor-line" aria-hidden="true"></span>
+      <span class="cursor-num" id="readout">0.00</span>
+    </div>
+  </div>
+</aside>
+<script src="../assets/rail.js"></script>
+</body>
+</html>

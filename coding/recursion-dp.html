@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#fbfbfb">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0c0d10">
+<meta name="color-scheme" content="light dark">
+<title>Recursion and DP · Field Notes</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+<link rel="stylesheet" href="../assets/notes.css">
+<script>try{var t=localStorage.getItem('field-notes-theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.setAttribute('data-theme','dark');if(localStorage.getItem('field-notes-reading-mode')==='true')document.documentElement.setAttribute('data-reading-mode','true');if(localStorage.getItem('field-notes-text-scale')==='large')document.documentElement.setAttribute('data-text-scale','large');}catch(e){}</script>
+</head>
+<body>
+<div class="frame">
+  <nav class="index" aria-label="All notes">
+    <p class="brand"><a href="../index.html">FIELD NOTES</a></p>
+    <h2>0. Start</h2>
+    <a href="../index.html">What to study, and where you are.</a>
+    <a href="../glossary.html">Glossary.</a>
+    <h2>1. Coding</h2>
+    <span class="soon">Complexity.</span>
+    <a href="arrays-hashing.html">Arrays and hashing.</a>
+    <a href="two-pointers-windows.html">Two pointers and windows.</a>
+    <a href="trees-graphs.html">Trees and graphs.</a>
+    <a href="binary-search.html">Binary search.</a>
+    <a href="recursion-dp.html" aria-current="page">Recursion and DP.</a>
+    <span class="soon">Explaining a solution out loud.</span>
+    <h2>2. Full-stack depth</h2>
+    <span class="soon">API design.</span>
+    <span class="soon">Data modeling and SQL.</span>
+    <span class="soon">Auth and access control.</span>
+    <span class="soon">React.</span>
+    <span class="soon">Backend services.</span>
+    <span class="soon">Testing before release.</span>
+    <h2>3. CS fundamentals</h2>
+    <span class="soon">OOP and Java.</span>
+    <span class="soon">Operating systems.</span>
+    <span class="soon">Networks.</span>
+    <span class="soon">DBMS.</span>
+    <h2>4. Resume and behaviour</h2>
+    <span class="soon">NatWest impact.</span>
+    <span class="soon">Project deep dives.</span>
+    <span class="soon">Failure and conflict.</span>
+    <span class="soon">Why this role.</span>
+  </nav>
+  <div class="main">
+    <div class="topbar">
+      <p class="crumb">
+        <span class="crumb-nav">
+          <a href="binary-search.html" aria-label="Previous chapter: Binary search">&lt;</a>
+          <span aria-hidden="true">&gt;</span>
+        </span>
+        Interview manual / Coding / <b>Recursion and DP</b>
+      </p>
+      <div class="topbar-right">
+        <p class="topbar-status">Level 3 / 5 · Placed</p>
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false">Dark</button>
+      </div>
+    </div>
+    <article class="sheet">
+      <p class="meta"><b data-wordcount>Coding · Chapter 05</b> &nbsp;|&nbsp; Recursion &amp; DP &nbsp;|&nbsp; Placed 3 / 5</p>
+      <h1>Recursion and DP.</h1>
+      <p class="deck">Separating backtracking from dynamic programming, naming the exact meaning of a state before writing transitions, and collapsing repeated subtrees.</p>
+      <div class="dot-rule" aria-hidden="true"></div>
+
+      <h2 id="mental-model">When recursion becomes DP</h2>
+      <p class="drop">Having many branches in a recursion tree does not by itself make a problem dynamic programming—that is just backtracking or exhaustive search. Dynamic programming applies when two properties hold together: <strong>optimal / compositional substructure</strong> (the answer for state <code>i</code> can be built from smaller states) and <a class="gloss-ref" href="#g-overlap">overlapping subproblems<sup>1</sup></a> (the exact same state is reached repeatedly along different branches).</p>
+      <p>Before writing a single transition, write a crisp <a class="gloss-ref" href="#g-state-def">state definition<sup>2</sup></a> for <code>dp[i]</code> in one sentence. A vague state produces a vague recurrence and off-by-one base cases.</p>
+
+      <div class="plate">
+        <span class="cap l">Fig_001</span>
+        <span class="cap r">[ overlapping subtrees ]</span>
+        <svg viewBox="0 0 560 192" fill="none" stroke="#0d3dff" stroke-width="1.3" role="img" aria-label="Recursion tree for ways(5) showing ways(3) and ways(2) repeated across branches and collapsed by caching">
+          <text x="24" y="20" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="10">WAYS(5) RECURSION TREE · HIGHLIGHTED STATES COMPUTED ONCE WITH CACHE</text>
+
+          <!-- Tree edges -->
+          <line x1="250" y1="48" x2="150" y2="86"/>
+          <line x1="250" y1="48" x2="350" y2="86"/>
+          <line x1="150" y1="86" x2="96" y2="132"/>
+          <line x1="150" y1="86" x2="204" y2="132"/>
+          <line x1="350" y1="86" x2="310" y2="132" stroke-dasharray="3 3" stroke-opacity=".55"/>
+          <line x1="350" y1="86" x2="394" y2="132" stroke-dasharray="3 3" stroke-opacity=".55"/>
+
+          <!-- Nodes -->
+          <rect x="218" y="32" width="64" height="28" fill="#ffffff"/>
+          <text x="235" y="50" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11">w(5)</text>
+
+          <rect x="118" y="72" width="64" height="28" fill="#ffffff"/>
+          <text x="135" y="90" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11">w(4)</text>
+
+          <rect x="318" y="72" width="64" height="28" fill="#0d3dff" fill-opacity=".2" stroke-width="1.8"/>
+          <text x="335" y="90" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11">w(3)*</text>
+
+          <rect x="64" y="120" width="64" height="28" fill="#0d3dff" fill-opacity=".2" stroke-width="1.8"/>
+          <text x="81" y="138" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11">w(3)*</text>
+
+          <rect x="172" y="120" width="64" height="28" fill="#e9edfc"/>
+          <text x="189" y="138" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11">w(2)</text>
+
+          <rect x="278" y="120" width="64" height="28" fill="#e9edfc" stroke-dasharray="3 3"/>
+          <text x="295" y="138" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11">w(2)</text>
+
+          <rect x="362" y="120" width="64" height="28" fill="#ffffff" stroke-dasharray="3 3"/>
+          <text x="379" y="138" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11">w(1)</text>
+
+          <!-- Cache callout -->
+          <rect x="444" y="54" width="94" height="94" fill="#ffffff"/>
+          <text x="454" y="74" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="10">DP CACHE</text>
+          <line x1="454" y1="82" x2="528" y2="82"/>
+          <text x="454" y="99" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="10">dp[1] = 1</text>
+          <text x="454" y="116" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="10">dp[2] = 2</text>
+          <text x="454" y="133" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="10">dp[3] = 3</text>
+
+          <text x="24" y="176" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="10">NAIVE TREE: O(2^N) REPEATED CALLS   →   CACHED DP: O(N) UNIQUE STATES</text>
+        </svg>
+      </div>
+
+      <h2 id="climbing-stairs">Climbing Stairs (LC 70)</h2>
+      <p>You can climb either one or two steps at a time. Inside <code>ways(5)</code>, <code>ways(3)</code> is computed twice without caching (once from <code>5 → 4 → 3</code>, and again from <code>5 → 3</code>). <a class="gloss-ref" href="#g-memo">Memoization<sup>3</sup></a> stores <code>dp[3]</code> the first time so every later arrival returns in <code>O(1)</code> instead of re-expanding the entire subtree.</p>
+
+      <div class="spec">
+        <div class="spec-row"><span class="spec-k">State</span><span class="spec-v"><code>dp[i]</code> = total distinct ways to reach stair <code>i</code>.</span></div>
+        <div class="spec-row"><span class="spec-k">Transition</span><span class="spec-v"><code>dp[i] = dp[i - 1] + dp[i - 2]</code> (arrive by a 1-step from <code>i - 1</code> or a 2-step from <code>i - 2</code>).</span></div>
+        <div class="spec-row"><span class="spec-k">Base cases</span><span class="spec-v"><code>dp[0] = 1</code> (one way to stand at ground), <code>dp[1] = 1</code>.</span></div>
+        <div class="spec-row"><span class="spec-k">Complexity</span><span class="spec-v"><code>O(n)</code> time; <code>O(n)</code> space with table/memo, reducible to <code>O(1)</code> space by keeping only the last two values.</span></div>
+      </div>
+
+      <div class="code-block">
+        <div class="code-head">
+          <span class="code-label">C++ · Top-down memoization vs. bottom-up O(1) space</span>
+          <button type="button" class="btn btn-sm" data-copy>Copy</button>
+        </div>
+        <pre><code>// Top-down memoization: O(n) time, O(n) space
+int solve(int i, vector&lt;int&gt;&amp; memo) {
+    if (i &lt;= 1) return 1;
+    if (memo[i] != -1) return memo[i];
+    return memo[i] = solve(i - 1, memo) + solve(i - 2, memo);
+}
+
+// Bottom-up rolling variables: O(n) time, O(1) space
+int climbStairs(int n) {
+    if (n &lt;= 1) return 1;
+    int prev2 = 1, prev1 = 1;
+    for (int i = 2; i &lt;= n; ++i) {
+        int curr = prev1 + prev2;
+        prev2 = prev1;
+        prev1 = curr;
+    }
+    return prev1;
+}</code></pre>
+      </div>
+
+      <h2 id="pitfalls">Common pitfalls</h2>
+      <div class="card">
+        <div class="in"><span class="k accent">Fault</span><span>Calling any problem with a branching recursion tree “dynamic programming.”</span></div>
+        <div class="out"><span class="k">Rule</span><p>Name the exact repeated state (such as <code>ways(3)</code> inside <code>ways(5)</code>). Without overlapping subproblems, a cache does nothing.</p></div>
+      </div>
+      <div class="card">
+        <div class="in"><span class="k accent">Fault</span><span>Jumping straight to an array formula without defining what <code>dp[i]</code> represents.</span></div>
+        <div class="out"><span class="k">Rule</span><p>Write the state definition in plain English first, verify base cases against it, then derive the transition and topological evaluation order.</p></div>
+      </div>
+
+      <h2 id="interview-script">Interview explanation</h2>
+      <div class="card">
+        <div class="in"><span class="k accent">Say</span><span>DP framing script (under 45 seconds)</span></div>
+        <div class="out"><span class="k">Script</span><p>“I define <code>dp[i]</code> as the number of ways to reach stair <code>i</code>. To land on <code>i</code>, the last move came either from <code>i - 1</code> or <code>i - 2</code>, so <code>dp[i] = dp[i - 1] + dp[i - 2]</code>. Naive recursion recomputes the same states—like <code>ways(3)</code> inside <code>ways(5)</code>—taking <code>O(2^n)</code> time. Caching each unique state cuts it to <code>O(n)</code> time, and since each state depends only on the previous two, bottom-up uses <code>O(1)</code> space.”</p></div>
+      </div>
+
+      <h2 id="practice-ladder">Next drills in this chapter</h2>
+      <p>Diagnostic placement is <code>3 / 5</code>. Upcoming drills cover 1D choice DP, 2D grids, and subsequence/knapsack states.</p>
+      <div class="spec">
+        <div class="spec-row"><span class="spec-k">1D states</span><span class="spec-v">70 Climbing Stairs · 198 House Robber · 322 Coin Change · 300 Longest Increasing Subsequence</span></div>
+        <div class="spec-row"><span class="spec-k">2D states</span><span class="spec-v">62 Unique Paths · 1143 Longest Common Subsequence · 416 Partition Equal Subset Sum</span></div>
+      </div>
+      <p class="links">
+        <a href="https://leetcode.com/discuss/post/458695/dynamic-programming-patterns-by-aatalyk-pmgr/">Reference: DP I</a> ·
+        <a href="https://leetcode.com/discuss/post/1437879/dynamic-programming-patterns-by-badgujja-lh0i/">DP II</a> ·
+        <a href="https://leetcode.com/problems/permutations/solutions/18239/A-general-approach-to-backtracking-questions-in-Java-(Subsets-Permutations-Combination-Sum-Palindrome-Partioning)/">Backtracking</a>
+      </p>
+
+      <h2 id="glossary">Glossary</h2>
+      <p class="links"><a href="../glossary.html">Open full A–Z glossary &rarr;</a></p>
+      <dl class="gloss">
+        <div id="g-overlap"><dt>1 · Overlapping subproblems</dt><dd>Identical smaller recursive calls repeated across branches (like <code>ways(3)</code> inside <code>ways(5)</code>), making caching effective.</dd></div>
+        <div id="g-state-def"><dt>2 · State definition</dt><dd>A single plain-English sentence naming what <code>dp[i]</code> represents before deriving transitions or base cases.</dd></div>
+        <div id="g-memo"><dt>3 · Memoization</dt><dd>Top-down caching of computed recursive states so each unique state executes at most once.</dd></div>
+      </dl>
+
+      <nav class="pager" aria-label="Chapter navigation">
+        <a class="btn" href="binary-search.html">&larr; Binary search</a>
+        <a class="btn" href="../index.html">Back to overview &rarr;</a>
+      </nav>
+      <p class="end">*** · end of plate · ***</p>
+    </article>
+  </div>
+</div>
+<aside class="rail" id="rail" aria-label="Page ruler">
+  <div class="track" id="track">
+    <div class="cursor" id="cursor">
+      <span class="cursor-line" aria-hidden="true"></span>
+      <span class="cursor-num" id="readout">0.00</span>
+    </div>
+  </div>
+</aside>
+<script src="../assets/rail.js"></script>
+</body>
+</html>

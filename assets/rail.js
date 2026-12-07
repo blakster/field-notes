@@ -1,0 +1,830 @@
+(function () {
+  var THEME_KEY = 'field-notes-theme'
+  var READING_KEY = 'field-notes-reading-mode'
+  var SCALE_KEY = 'field-notes-text-scale'
+  var TOC_VIEW_KEY = 'field-notes-toc-view'
+  var EASE_OUT = 'cubic-bezier(0.23, 1, 0.32, 1)'
+  var EASE_DRAWER = 'cubic-bezier(0.32, 0.72, 0, 1)'
+  var root = document.documentElement
+
+  function prefersReducedMotion() {
+    return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  }
+
+  function storeGet(key) {
+    try { return localStorage.getItem(key) } catch (e) { return null }
+  }
+  function storeSet(key, val) {
+    try { localStorage.setItem(key, val) } catch (e) {}
+  }
+
+  /* Restore persisted reading preferences */
+  if (storeGet(READING_KEY) === 'true') root.setAttribute('data-reading-mode', 'true')
+  if (storeGet(SCALE_KEY) === 'large') root.setAttribute('data-text-scale', 'large')
+
+  /* Theme persistence & topbar toggle (Light paper <-> Dark obsidian cyanotype) */
+  function currentTheme() {
+    return root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'
+  }
+
+  function syncThemeMeta(mode) {
+    var color = mode === 'dark' ? '#0c0d10' : '#fbfbfb'
+    var meta = document.querySelector('meta[name="theme-color"][data-dynamic-theme]')
+    if (!meta) {
+      meta = document.createElement('meta')
+      meta.setAttribute('name', 'theme-color')
+      meta.setAttribute('data-dynamic-theme', 'true')
+      document.head.appendChild(meta)
+    }
+    meta.setAttribute('content', color)
+  }
+
+  function applyTheme(mode, persist, animateIcon) {
+    if (mode === 'dark') root.setAttribute('data-theme', 'dark')
+    else root.removeAttribute('data-theme')
+    if (persist) storeSet(THEME_KEY, mode)
+    syncThemeMeta(mode)
+    paintToggle(animateIcon)
+  }
+
+  function paintToggle(animateIcon) {
+    var btn = document.getElementById('theme-toggle')
+    if (!btn) return
+    var isDark = currentTheme() === 'dark'
+    btn.setAttribute('aria-pressed', String(isDark))
+    btn.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode')
+    btn.innerHTML = isDark
+      ? '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="8" cy="8" r="2.8"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M12.6 3.4l-1.4 1.4M4.8 11.2l-1.4 1.4"/></svg><span>Light</span>'
+      : '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M12.8 9.8A5.2 5.2 0 0 1 6.2 3.2a5.4 5.4 0 1 0 6.6 6.6Z"/></svg><span>Dark</span>'
+
+    if (animateIcon) {
+      var icon = btn.querySelector('svg')
+      if (icon && icon.animate) {
+        var keyframes = prefersReducedMotion()
+          ? [{ opacity: 0 }, { opacity: 1 }]
+          : [
+              { opacity: 0, transform: 'rotate(-25deg) scale(0.88)' },
+              { opacity: 1, transform: 'rotate(0deg) scale(1)' }
+            ]
+        icon.animate(keyframes, { duration: 200, easing: EASE_OUT })
+      }
+    }
+  }
+
+  var toggleBtn = document.getElementById('theme-toggle')
+  syncThemeMeta(currentTheme())
+  if (toggleBtn) {
+    toggleBtn.addEventListener('click', function () {
+      applyTheme(currentTheme() === 'dark' ? 'light' : 'dark', true, true)
+    })
+    paintToggle(false)
+  }
+
+  /* Mobile slide-over chapter index drawer (Making Software mobile nav) */
+  var topbarEl = document.querySelector('.topbar')
+  var indexNav = document.querySelector('nav.index')
+  var topbarProgress = null
+  if (topbarEl) {
+    topbarProgress = document.createElement('div')
+    topbarProgress.className = 'topbar-progress'
+    topbarProgress.setAttribute('aria-hidden', 'true')
+    topbarEl.appendChild(topbarProgress)
+  }
+  if (topbarEl && indexNav) {
+    if (!indexNav.id) indexNav.id = 'site-index'
+    var navToggle = document.createElement('button')
+    navToggle.type = 'button'
+    navToggle.className = 'tool-btn nav-toggle'
+    navToggle.setAttribute('aria-label', 'Open chapters menu')
+    navToggle.setAttribute('aria-expanded', 'false')
+    navToggle.setAttribute('aria-controls', indexNav.id)
+    navToggle.title = 'Chapters'
+    navToggle.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2.5 4.25h11M2.5 8h11M2.5 11.75h11"/></svg>'
+    topbarEl.insertBefore(navToggle, topbarEl.firstChild)
+
+    var brandEl = indexNav.querySelector('.brand')
+    var indexHead = document.createElement('div')
+    indexHead.className = 'index-head'
+    var indexClose = document.createElement('button')
+    indexClose.type = 'button'
+    indexClose.className = 'tool-btn index-close'
+    indexClose.setAttribute('aria-label', 'Close chapters menu')
+    indexClose.title = 'Close chapters'
+    indexClose.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>'
+    if (brandEl) {
+      indexNav.insertBefore(indexHead, brandEl)
+      indexHead.appendChild(brandEl)
+    } else {
+      indexNav.insertBefore(indexHead, indexNav.firstChild)
+    }
+    indexHead.appendChild(indexClose)
+
+    var navBackdrop = document.createElement('div')
+    navBackdrop.className = 'nav-backdrop'
+    navBackdrop.setAttribute('aria-hidden', 'true')
+    document.body.appendChild(navBackdrop)
+
+    function openNavDrawer(fromKeyboard) {
+      root.setAttribute('data-nav-open', 'true')
+      navToggle.setAttribute('aria-expanded', 'true')
+      if (fromKeyboard) indexClose.focus()
+    }
+    function closeNavDrawer(restoreFocus) {
+      if (root.getAttribute('data-nav-open') !== 'true') return
+      root.removeAttribute('data-nav-open')
+      navToggle.setAttribute('aria-expanded', 'false')
+      if (restoreFocus) navToggle.focus()
+    }
+
+    navToggle.addEventListener('click', function (e) {
+      if (root.getAttribute('data-nav-open') === 'true') closeNavDrawer(e.detail === 0)
+      else openNavDrawer(e.detail === 0)
+    })
+    indexClose.addEventListener('click', function (e) { closeNavDrawer(e.detail === 0) })
+    navBackdrop.addEventListener('click', function () { closeNavDrawer(false) })
+    indexNav.addEventListener('click', function (e) {
+      if (e.target.closest('a')) closeNavDrawer(false)
+    })
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && root.getAttribute('data-nav-open') === 'true') {
+        closeNavDrawer(true)
+      }
+    })
+    if (window.matchMedia) {
+      var desktopMQ = window.matchMedia('(min-width: 861px)')
+      var handleMQ = function (ev) { if (ev.matches) closeNavDrawer(false) }
+      if (desktopMQ.addEventListener) desktopMQ.addEventListener('change', handleMQ)
+      else if (desktopMQ.addListener) desktopMQ.addListener(handleMQ)
+    }
+  }
+
+  window.addEventListener('storage', function (e) {
+    if (e.key === THEME_KEY && (e.newValue === 'dark' || e.newValue === 'light')) {
+      applyTheme(e.newValue, false, false)
+    }
+  })
+
+  /* Collapsible Topbar Reader Controls (Focus mode, Text scale, Recall mask, Sound) */
+  var topRight = document.querySelector('.topbar-right')
+  if (topRight) {
+    var wrap = document.createElement('div')
+    wrap.className = 'reader-tools'
+
+    var openBtn = document.createElement('button')
+    openBtn.type = 'button'
+    openBtn.className = 'tool-btn'
+    openBtn.setAttribute('aria-label', 'Open reader controls')
+    openBtn.setAttribute('aria-expanded', 'false')
+    openBtn.title = 'Reader controls'
+    openBtn.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true"><line x1="2" y1="4.5" x2="14" y2="4.5"/><circle cx="5.5" cy="4.5" r="1.5" fill="currentColor"/><line x1="2" y1="11.5" x2="14" y2="11.5"/><circle cx="10.5" cy="11.5" r="1.5" fill="currentColor"/></svg>'
+
+    var tray = document.createElement('div')
+    tray.className = 'reader-tray'
+    tray.hidden = true
+
+    /* Focus / Reading mode (glasses) */
+    var focusBtn = document.createElement('button')
+    focusBtn.type = 'button'
+    focusBtn.className = 'tool-btn tool-focus'
+    focusBtn.title = 'Focus reading mode'
+    focusBtn.setAttribute('aria-label', 'Toggle focus reading mode')
+    focusBtn.setAttribute('aria-pressed', String(root.getAttribute('data-reading-mode') === 'true'))
+    focusBtn.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><rect x="1.5" y="6" width="5" height="4" rx="1.5"/><rect x="9.5" y="6" width="5" height="4" rx="1.5"/><path d="M6.5 7.6h3"/></svg>'
+    var readingTimer = 0
+    focusBtn.addEventListener('click', function () {
+      var next = root.getAttribute('data-reading-mode') !== 'true'
+      clearTimeout(readingTimer)
+      root.setAttribute('data-reading-transition', 'true')
+      if (next) root.setAttribute('data-reading-mode', 'true')
+      else root.removeAttribute('data-reading-mode')
+      storeSet(READING_KEY, String(next))
+      focusBtn.setAttribute('aria-pressed', String(next))
+      readingTimer = setTimeout(function () {
+        root.removeAttribute('data-reading-transition')
+      }, 280)
+      setTimeout(function () { build(); paint() }, 60)
+    })
+
+    /* Whole-app text scale (Ab) */
+    var scaleBtn = document.createElement('button')
+    scaleBtn.type = 'button'
+    scaleBtn.className = 'tool-btn'
+    scaleBtn.title = 'Toggle whole-app text size'
+    scaleBtn.setAttribute('aria-label', 'Toggle larger app text size')
+    scaleBtn.setAttribute('aria-pressed', String(root.getAttribute('data-text-scale') === 'large'))
+    scaleBtn.textContent = 'Ab'
+    scaleBtn.addEventListener('click', function () {
+      var next = root.getAttribute('data-text-scale') !== 'large'
+      if (next) root.setAttribute('data-text-scale', 'large')
+      else root.removeAttribute('data-text-scale')
+      storeSet(SCALE_KEY, next ? 'large' : 'default')
+      scaleBtn.setAttribute('aria-pressed', String(next))
+      setTimeout(function () { build(); paint() }, 230)
+    })
+
+    /* Cold-Recall Mask (blur code, rules, scripts until clicked) */
+    var maskBtn = document.createElement('button')
+    maskBtn.type = 'button'
+    maskBtn.className = 'tool-btn'
+    maskBtn.title = 'Cold-recall quiz mask (blur answers until clicked)'
+    maskBtn.setAttribute('aria-label', 'Toggle cold-recall quiz mask')
+    maskBtn.setAttribute('aria-pressed', 'false')
+    maskBtn.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M2 8s2.2-3.5 6-3.5S14 8 14 8s-2.2 3.5-6 3.5S2 8 2 8Z"/><circle cx="8" cy="8" r="1.4"/><line x1="3" y1="13" x2="13" y2="3"/></svg>'
+    maskBtn.addEventListener('click', function () {
+      var next = root.getAttribute('data-recall-mask') !== 'true'
+      if (next) {
+        root.setAttribute('data-recall-mask', 'true')
+        document.querySelectorAll('[data-unmasked]').forEach(function (el) { el.removeAttribute('data-unmasked') })
+      } else {
+        root.removeAttribute('data-recall-mask')
+      }
+      maskBtn.setAttribute('aria-pressed', String(next))
+    })
+
+    /* Close tray button */
+    var closeBtn = document.createElement('button')
+    closeBtn.type = 'button'
+    closeBtn.className = 'tool-btn'
+    closeBtn.title = 'Close reader controls'
+    closeBtn.setAttribute('aria-label', 'Close reader controls')
+    closeBtn.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>'
+
+    var topbar = topRight.closest('.topbar')
+    var trayAnims = []
+    var trayClosing = false
+    function cancelTrayAnims() {
+      trayAnims.forEach(function (a) { a.cancel() })
+      trayAnims = []
+    }
+    openBtn.addEventListener('click', function (e) {
+      trayClosing = false
+      cancelTrayAnims()
+      if (topbar) topbar.setAttribute('data-tray-open', 'true')
+      openBtn.hidden = true
+      openBtn.setAttribute('aria-expanded', 'true')
+      tray.hidden = false
+      var reduced = prefersReducedMotion()
+      var items = [].slice.call(tray.children)
+      items.forEach(function (btn, idx) {
+        if (!btn.animate) return
+        var kf = reduced
+          ? [{ opacity: 0 }, { opacity: 1 }]
+          : [
+              { opacity: 0, transform: 'translateX(8px) scale(0.92)' },
+              { opacity: 1, transform: 'translateX(0) scale(1)' }
+            ]
+        trayAnims.push(btn.animate(kf, {
+          duration: 180,
+          delay: reduced ? 0 : idx * 18,
+          easing: EASE_DRAWER,
+          fill: 'backwards'
+        }))
+      })
+      if (e.detail === 0) {
+        var firstVisible = focusBtn.offsetParent !== null ? focusBtn : scaleBtn
+        firstVisible.focus()
+      }
+    })
+    closeBtn.addEventListener('click', function (e) {
+      if (trayClosing) return
+      trayClosing = true
+      cancelTrayAnims()
+      var fromKeyboard = e.detail === 0
+      function finishTrayClose() {
+        trayClosing = false
+        cancelTrayAnims()
+        if (topbar) topbar.removeAttribute('data-tray-open')
+        tray.hidden = true
+        openBtn.hidden = false
+        openBtn.setAttribute('aria-expanded', 'false')
+        if (fromKeyboard) openBtn.focus()
+      }
+      if (tray.animate) {
+        var reduced = prefersReducedMotion()
+        var kf = reduced
+          ? [{ opacity: 1 }, { opacity: 0 }]
+          : [
+              { opacity: 1, transform: 'translateX(0) scale(1)' },
+              { opacity: 0, transform: 'translateX(6px) scale(0.96)' }
+            ]
+        var anim = tray.animate(kf, { duration: 130, easing: EASE_OUT, fill: 'forwards' })
+        trayAnims.push(anim)
+        anim.onfinish = finishTrayClose
+      } else {
+        finishTrayClose()
+      }
+    })
+
+    tray.appendChild(focusBtn)
+    tray.appendChild(scaleBtn)
+    tray.appendChild(maskBtn)
+    tray.appendChild(closeBtn)
+    wrap.appendChild(openBtn)
+    wrap.appendChild(tray)
+    topRight.appendChild(wrap)
+  }
+
+  /* Click any blurred element under Cold-Recall Mask to reveal/hide individually */
+  document.addEventListener('click', function (e) {
+    if (root.getAttribute('data-recall-mask') !== 'true') return
+    var target = e.target.closest('.code-block pre, .card .out, .spec-v')
+    if (!target || e.target.closest('a, button')) return
+    if (target.getAttribute('data-unmasked') === 'true') target.removeAttribute('data-unmasked')
+    else target.setAttribute('data-unmasked', 'true')
+  })
+
+  /* Automatic word count in chapter .meta */
+  var sheet = document.querySelector('.sheet')
+  var wordBadge = document.querySelector('[data-wordcount]')
+  if (sheet && wordBadge) {
+    var rawText = (sheet.innerText || '').trim()
+    var words = rawText ? rawText.split(/\s+/).length : 0
+    wordBadge.textContent = words.toLocaleString() + ' words'
+  }
+
+  /* Clickable h2[id] section anchors */
+  document.querySelectorAll('.sheet h2[id]').forEach(function (h2) {
+    if (h2.querySelector('a.h-anchor')) return
+    var a = document.createElement('a')
+    a.className = 'h-anchor'
+    a.href = '#' + h2.id
+    a.textContent = h2.textContent
+    h2.textContent = ''
+    h2.appendChild(a)
+  })
+
+  /* Right-edge scroll ruler */
+  var rail = document.getElementById('rail')
+  var track = document.getElementById('track')
+  var cursor = document.getElementById('cursor')
+  var readout = document.getElementById('readout')
+  var heads = [].slice.call(document.querySelectorAll('.sheet h2[id]'))
+  var marks = []
+  var headTops = []
+  var trackH = 1
+  var maxY = 1
+  var rafId = 0
+
+  function build() {
+    if (!track) return
+    track.querySelectorAll('.tick, .sec-tick, .mark').forEach(function (n) { n.remove() })
+    marks = []
+    headTops = []
+    trackH = track.clientHeight || 1
+    maxY = Math.max(1, document.documentElement.scrollHeight - window.innerHeight)
+    var doc = Math.max(document.documentElement.scrollHeight, 1)
+    var i
+    for (i = 0; i <= trackH; i += 10) {
+      var tick = document.createElement('button')
+      tick.type = 'button'
+      tick.className = 'tick'
+      tick.style.top = i + 'px'
+      tick.dataset.y = String(i)
+      tick.setAttribute('aria-label', 'Jump to ' + Math.round((i / trackH) * 100) + '%')
+      track.appendChild(tick)
+    }
+
+    var minGap = 20
+    var lastY = -minGap
+    heads.forEach(function (el) {
+      var top = el.getBoundingClientRect().top + window.scrollY
+      headTops.push(top)
+      var rawY = Math.round(Math.min(trackH - 12, Math.max(8, (top / doc) * trackH)) / 10) * 10
+      var y = Math.max(rawY, lastY + minGap)
+      y = Math.min(trackH - 10, y)
+      lastY = y
+
+      var line = document.createElement('div')
+      line.className = 'sec-tick'
+      line.style.top = rawY + 'px'
+      track.appendChild(line)
+
+      var a = document.createElement('a')
+      a.className = 'mark'
+      a.href = '#' + el.id
+      a.style.top = y + 'px'
+      a.textContent = el.textContent.replace(/^\d+\.\s*/, '').replace(/:$/, '').trim()
+      track.appendChild(a)
+      marks.push(a)
+    })
+  }
+
+  function paint() {
+    rafId = 0
+    var scrollY = window.scrollY
+    var ratio = Math.min(1, Math.max(0, scrollY / maxY))
+    if (topbarProgress) {
+      topbarProgress.style.transform = 'scaleX(' + ratio.toFixed(4) + ')'
+    }
+    if (!track || !cursor || !readout) return
+    cursor.style.transform = 'translateY(' + (ratio * trackH) + 'px)'
+    readout.textContent = ratio.toFixed(2)
+
+    var activeIdx = 0
+    for (var i = 0; i < headTops.length; i++) {
+      if (headTops[i] - scrollY < 140) activeIdx = i
+    }
+    marks.forEach(function (a, idx) {
+      if (idx === activeIdx) a.setAttribute('aria-current', 'true')
+      else a.removeAttribute('aria-current')
+    })
+  }
+
+  function schedulePaint() {
+    if (!rafId) rafId = window.requestAnimationFrame(paint)
+  }
+
+  if (track) {
+    track.addEventListener('click', function (e) {
+      var tick = e.target.closest('.tick')
+      if (!tick) return
+      var ratio = Number(tick.dataset.y) / trackH
+      window.scrollTo({
+        top: ratio * maxY,
+        behavior: prefersReducedMotion() ? 'auto' : 'smooth'
+      })
+    })
+
+    window.addEventListener('scroll', schedulePaint, { passive: true })
+    window.addEventListener('resize', function () { build(); paint() })
+    build()
+    paint()
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(function () { build(); paint() })
+    }
+  }
+
+  /* Inline numbered glossary links -> right-margin tooltip (fades ruler out on hover/focus) */
+  if (rail) {
+    var tip = document.createElement('div')
+    tip.className = 'gloss-tip'
+    tip.setAttribute('role', 'tooltip')
+    tip.innerHTML = '<p class="gloss-tip-k"></p><p class="gloss-tip-body"></p>'
+    rail.appendChild(tip)
+    var tipK = tip.querySelector('.gloss-tip-k')
+    var tipBody = tip.querySelector('.gloss-tip-body')
+    var showTimer = 0
+    var hideTimer = 0
+    var warmUntil = 0
+
+    function paintGlossaryTip(refEl) {
+      var href = refEl.getAttribute('href') || ''
+      if (href.charAt(0) !== '#') return
+      var defBox = document.getElementById(href.slice(1))
+      if (!defBox) return
+      var dt = defBox.querySelector('dt')
+      var dd = defBox.querySelector('dd')
+      if (!dt || !dd) return
+      tipK.textContent = dt.textContent
+      tipBody.textContent = dd.textContent
+      rail.setAttribute('data-glossary-tooltip-visible', 'true')
+      warmUntil = Date.now() + 600
+    }
+
+    function showGlossaryTip(refEl, immediate) {
+      clearTimeout(hideTimer)
+      clearTimeout(showTimer)
+      var isWarm = immediate || rail.getAttribute('data-glossary-tooltip-visible') === 'true' || Date.now() < warmUntil
+      if (isWarm) paintGlossaryTip(refEl)
+      else showTimer = setTimeout(function () { paintGlossaryTip(refEl) }, 120)
+    }
+
+    function hideGlossaryTip() {
+      clearTimeout(showTimer)
+      hideTimer = setTimeout(function () {
+        rail.removeAttribute('data-glossary-tooltip-visible')
+        warmUntil = Date.now() + 500
+      }, 120)
+    }
+
+    document.querySelectorAll('a.gloss-ref').forEach(function (refEl) {
+      refEl.addEventListener('mouseenter', function () { showGlossaryTip(refEl, false) })
+      refEl.addEventListener('mouseleave', hideGlossaryTip)
+      refEl.addEventListener('focus', function () { showGlossaryTip(refEl, true) })
+      refEl.addEventListener('blur', hideGlossaryTip)
+      refEl.addEventListener('click', function () {
+        var href = refEl.getAttribute('href') || ''
+        var defBox = href.charAt(0) === '#' ? document.getElementById(href.slice(1)) : null
+        if (!defBox) return
+        clearTimeout(defBox._flashTimer)
+        defBox.classList.add('is-flash')
+        defBox._flashTimer = setTimeout(function () { defBox.classList.remove('is-flash') }, 1200)
+      })
+    })
+  }
+
+  /* Click-to-zoom Figure Lightbox on all blueprint .plate SVGs */
+  var plateSvgs = [].slice.call(document.querySelectorAll('.plate svg'))
+  if (plateSvgs.length) {
+    var lb = document.createElement('div')
+    lb.className = 'lightbox'
+    lb.hidden = true
+    lb.setAttribute('role', 'dialog')
+    lb.setAttribute('aria-modal', 'true')
+    lb.setAttribute('aria-label', 'Enlarged figure')
+    lb.innerHTML = '<div class="lightbox-panel"><div class="lightbox-head"><p class="lightbox-title"></p><button type="button" class="btn btn-sm" data-lb-close>Close (Esc)</button></div><div class="lightbox-stage"></div></div>'
+    document.body.appendChild(lb)
+
+    var lbPanel = lb.querySelector('.lightbox-panel')
+    var lbTitle = lb.querySelector('.lightbox-title')
+    var lbStage = lb.querySelector('.lightbox-stage')
+    var lbClose = lb.querySelector('[data-lb-close]')
+    var lastTrigger = null
+    var openedByKeyboard = false
+    var lbBackdropAnim = null
+    var lbPanelAnim = null
+    var isClosing = false
+
+    function cancelLightboxAnims() {
+      if (lbBackdropAnim) { lbBackdropAnim.cancel(); lbBackdropAnim = null }
+      if (lbPanelAnim) { lbPanelAnim.cancel(); lbPanelAnim = null }
+    }
+
+    function closeLightbox() {
+      if (lb.hidden || isClosing) return
+      isClosing = true
+      cancelLightboxAnims()
+      var restoreEl = lastTrigger
+      var shouldRestoreFocus = openedByKeyboard
+
+      function finishClose() {
+        isClosing = false
+        lb.hidden = true
+        root.removeAttribute('data-lightbox-open')
+        lbStage.innerHTML = ''
+        if (shouldRestoreFocus && restoreEl && restoreEl.focus) {
+          restoreEl.focus()
+        } else if (document.activeElement && document.activeElement.blur) {
+          document.activeElement.blur()
+        }
+      }
+
+      if (lb.animate && lbPanel.animate) {
+        var reduced = prefersReducedMotion()
+        var panelKf = reduced
+          ? [{ opacity: 1 }, { opacity: 0 }]
+          : [{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(0.97)' }]
+        lbBackdropAnim = lb.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, easing: EASE_OUT, fill: 'forwards' })
+        lbPanelAnim = lbPanel.animate(panelKf, { duration: 140, easing: EASE_OUT, fill: 'forwards' })
+        lbPanelAnim.onfinish = function () {
+          cancelLightboxAnims()
+          finishClose()
+        }
+      } else {
+        finishClose()
+      }
+    }
+
+    function openLightbox(svg, fromKeyboard) {
+      isClosing = false
+      cancelLightboxAnims()
+      lastTrigger = svg
+      openedByKeyboard = Boolean(fromKeyboard)
+      if (!openedByKeyboard && svg.blur) svg.blur()
+      var plate = svg.closest('.plate')
+      var capL = plate ? plate.querySelector('.cap.l') : null
+      var capR = plate ? plate.querySelector('.cap.r') : null
+      lbTitle.textContent = [capL ? capL.textContent : 'Figure', capR ? capR.textContent : ''].filter(Boolean).join(' · ')
+      lbStage.innerHTML = ''
+      var clone = svg.cloneNode(true)
+      clone.removeAttribute('tabindex')
+      clone.removeAttribute('role')
+      clone.classList.remove('plate-zoomable')
+      lbStage.appendChild(clone)
+      lb.hidden = false
+      root.setAttribute('data-lightbox-open', 'true')
+      if (lb.animate && lbPanel.animate) {
+        var reduced = prefersReducedMotion()
+        var panelKf = reduced
+          ? [{ opacity: 0 }, { opacity: 1 }]
+          : [{ opacity: 0, transform: 'scale(0.96)' }, { opacity: 1, transform: 'scale(1)' }]
+        lbBackdropAnim = lb.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: EASE_OUT })
+        lbPanelAnim = lbPanel.animate(panelKf, { duration: 180, easing: EASE_OUT })
+      }
+      if (openedByKeyboard) lbClose.focus()
+    }
+
+    lbClose.addEventListener('click', closeLightbox)
+    lb.addEventListener('click', function (e) {
+      if (e.target === lb) closeLightbox()
+    })
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !lb.hidden) closeLightbox()
+    })
+
+    plateSvgs.forEach(function (svg) {
+      svg.classList.add('plate-zoomable')
+      svg.setAttribute('tabindex', '0')
+      svg.setAttribute('title', 'Click to enlarge figure')
+      svg.addEventListener('click', function () { openLightbox(svg, false) })
+      svg.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault()
+          openLightbox(svg, true)
+        }
+      })
+    })
+  }
+
+  /* Editorial duotone syntax highlighting for code blocks */
+  var CODE_TOKEN_RE = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|\b(while|for|if|else|return|break|continue|switch|case|default|const|auto|bool|int|long|short|char|void|double|float|struct|class|typename|template|using|namespace|true|false|nullptr|size_t)\b|([{}()[\];,])/g
+  document.querySelectorAll('.code-block pre code').forEach(function (codeEl) {
+    if (codeEl.dataset.highlighted === 'true') return
+    var src = codeEl.textContent
+    var frag = document.createDocumentFragment()
+    var last = 0
+    var m
+    CODE_TOKEN_RE.lastIndex = 0
+    while ((m = CODE_TOKEN_RE.exec(src)) !== null) {
+      if (m.index > last) frag.appendChild(document.createTextNode(src.slice(last, m.index)))
+      var span = document.createElement('span')
+      if (m[1]) span.className = 'tok-cm'
+      else if (m[2]) span.className = 'tok-str'
+      else if (m[3]) span.className = 'tok-kw'
+      else if (m[4]) span.className = 'tok-punc'
+      span.textContent = m[0]
+      frag.appendChild(span)
+      last = CODE_TOKEN_RE.lastIndex
+    }
+    if (last < src.length) frag.appendChild(document.createTextNode(src.slice(last)))
+    codeEl.textContent = ''
+    codeEl.appendChild(frag)
+    codeEl.dataset.highlighted = 'true'
+  })
+
+  /* Copy buttons for code blocks */
+  document.querySelectorAll('[data-copy]').forEach(function (btn) {
+    var timer = 0
+    btn.addEventListener('click', function () {
+      var block = btn.closest('.code-block')
+      var code = block ? block.querySelector('pre code') : null
+      if (!code) return
+      var text = code.textContent
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          clearTimeout(timer)
+          btn.textContent = 'Copied'
+          btn.setAttribute('data-copied', 'true')
+          timer = setTimeout(function () {
+            btn.textContent = 'Copy'
+            btn.removeAttribute('data-copied')
+          }, 1400)
+        }).catch(function () {
+          btn.textContent = 'Select'
+        })
+      }
+    })
+  })
+
+  /* Interactive blueprint steppers (data-stepper plates) */
+  document.querySelectorAll('[data-stepper]').forEach(function (plate) {
+    var steps = [].slice.call(plate.querySelectorAll('[data-step]'))
+    var noteEl = plate.querySelector('[data-step-note]')
+    var prevBtn = plate.querySelector('[data-step-prev]')
+    var nextBtn = plate.querySelector('[data-step-next]')
+    var modeBtns = [].slice.call(plate.querySelectorAll('[data-step-jump]'))
+    if (!steps.length) return
+    var idx = -1
+    var activeAnim = null
+
+    function render(nextIdx, animate) {
+      var target = (nextIdx + steps.length) % steps.length
+      if (target === idx) return
+      idx = target
+
+      if (activeAnim) {
+        activeAnim.cancel()
+        activeAnim = null
+      }
+
+      steps.forEach(function (s, i) {
+        s.style.display = i === idx ? '' : 'none'
+      })
+
+      if (animate) {
+        var el = steps[idx]
+        if (el && el.animate) {
+          var keyframes = prefersReducedMotion()
+            ? [{ opacity: 0 }, { opacity: 1 }]
+            : [
+                { opacity: 0, transform: 'scale(0.985)' },
+                { opacity: 1, transform: 'scale(1)' }
+              ]
+          activeAnim = el.animate(keyframes, { duration: 180, easing: EASE_OUT })
+        }
+      }
+
+      if (noteEl) {
+        noteEl.textContent = steps[idx].getAttribute('data-note') || ''
+      }
+      modeBtns.forEach(function (b, i) {
+        b.setAttribute('aria-pressed', i === idx ? 'true' : 'false')
+      })
+    }
+
+    if (prevBtn) prevBtn.addEventListener('click', function () { render(idx - 1, true) })
+    if (nextBtn) nextBtn.addEventListener('click', function () { render(idx + 1, true) })
+    modeBtns.forEach(function (b, i) {
+      b.addEventListener('click', function () { render(i, true) })
+    })
+    render(0, false)
+  })
+
+  /* Table of Contents LIST / GRID view toggle (notes/index.html) */
+  var tocList = document.getElementById('toc-list')
+  var tocGrid = document.getElementById('toc-grid')
+  var viewBtns = [].slice.call(document.querySelectorAll('[data-toc-view]'))
+  if (tocList && tocGrid && viewBtns.length) {
+    var tocAnims = []
+    var activeTocMode = null
+    function cancelTocAnims() {
+      tocAnims.forEach(function (a) { a.cancel() })
+      tocAnims = []
+    }
+    function setTocView(mode, persist, animate) {
+      var changed = mode !== activeTocMode
+      activeTocMode = mode
+      cancelTocAnims()
+      var isGrid = mode === 'grid'
+      tocList.hidden = isGrid
+      tocGrid.hidden = !isGrid
+      viewBtns.forEach(function (b) {
+        b.setAttribute('aria-pressed', String(b.getAttribute('data-toc-view') === mode))
+      })
+      if (animate && changed) {
+        var reduced = prefersReducedMotion()
+        if (isGrid) {
+          var cards = [].slice.call(tocGrid.querySelectorAll('.cover-card'))
+          cards.forEach(function (card, idx) {
+            if (!card.animate) return
+            var kf = reduced
+              ? [{ opacity: 0 }, { opacity: 1 }]
+              : [
+                  { opacity: 0, transform: 'translateY(6px) scale(0.985)' },
+                  { opacity: 1, transform: 'translateY(0) scale(1)' }
+                ]
+            tocAnims.push(card.animate(kf, {
+              duration: 220,
+              delay: reduced ? 0 : idx * 24,
+              easing: EASE_OUT,
+              fill: 'backwards'
+            }))
+          })
+        } else if (tocList.animate) {
+          var kf = reduced
+            ? [{ opacity: 0 }, { opacity: 1 }]
+            : [{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'translateY(0)' }]
+          tocAnims.push(tocList.animate(kf, { duration: 180, easing: EASE_OUT }))
+        }
+      }
+      if (persist) storeSet(TOC_VIEW_KEY, mode)
+      build()
+      paint()
+    }
+    viewBtns.forEach(function (b) {
+      b.addEventListener('click', function () {
+        setTocView(b.getAttribute('data-toc-view'), true, true)
+      })
+    })
+    setTocView(storeGet(TOC_VIEW_KEY) === 'grid' ? 'grid' : 'list', false, false)
+  }
+
+  /* Global A-Z Glossary live filter (notes/glossary.html) */
+  var glossInput = document.getElementById('gloss-filter')
+  var glossCount = document.getElementById('gloss-count')
+  var glossEmpty = document.getElementById('gloss-empty')
+  if (glossInput) {
+    var groups = [].slice.call(document.querySelectorAll('[data-letter-group]'))
+    var totalEntries = document.querySelectorAll('[data-gloss-entry]').length
+
+    function filterGlossary() {
+      var q = glossInput.value.trim().toLowerCase()
+      var shown = 0
+      groups.forEach(function (group) {
+        var entries = [].slice.call(group.querySelectorAll('[data-gloss-entry]'))
+        var groupVisible = 0
+        entries.forEach(function (row) {
+          var hay = (row.textContent || '').toLowerCase()
+          var match = !q || hay.indexOf(q) !== -1
+          row.style.display = match ? '' : 'none'
+          if (match) {
+            groupVisible++
+            shown++
+          }
+        })
+        group.style.display = groupVisible ? '' : 'none'
+      })
+      if (glossCount) {
+        glossCount.textContent = shown + ' / ' + totalEntries + ' terms'
+      }
+      if (glossEmpty) {
+        glossEmpty.hidden = shown > 0
+      }
+      build()
+      paint()
+    }
+
+    glossInput.addEventListener('input', filterGlossary)
+    filterGlossary()
+  }
+})()

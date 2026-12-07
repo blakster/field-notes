@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#fbfbfb">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0c0d10">
+<meta name="color-scheme" content="light dark">
+<title>Field Notes · Interview Manual</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+<link rel="stylesheet" href="assets/notes.css">
+<script>try{var t=localStorage.getItem('field-notes-theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.setAttribute('data-theme','dark');if(localStorage.getItem('field-notes-reading-mode')==='true')document.documentElement.setAttribute('data-reading-mode','true');if(localStorage.getItem('field-notes-text-scale')==='large')document.documentElement.setAttribute('data-text-scale','large');}catch(e){}</script>
+</head>
+<body>
+<div class="frame">
+  <nav class="index" aria-label="All notes">
+    <p class="brand"><a href="index.html">FIELD NOTES</a></p>
+    <h2>0. Start</h2>
+    <a href="index.html" aria-current="page">What to study, and where you are.</a>
+    <a href="glossary.html">Glossary.</a>
+    <h2>1. Coding</h2>
+    <span class="soon">Complexity.</span>
+    <a href="coding/arrays-hashing.html">Arrays and hashing.</a>
+    <a href="coding/two-pointers-windows.html">Two pointers and windows.</a>
+    <a href="coding/trees-graphs.html">Trees and graphs.</a>
+    <a href="coding/binary-search.html">Binary search.</a>
+    <a href="coding/recursion-dp.html">Recursion and DP.</a>
+    <span class="soon">Explaining a solution out loud.</span>
+    <h2>2. Full-stack depth</h2>
+    <span class="soon">API design.</span>
+    <span class="soon">Data modeling and SQL.</span>
+    <span class="soon">Auth and access control.</span>
+    <span class="soon">React.</span>
+    <span class="soon">Backend services.</span>
+    <span class="soon">Testing before release.</span>
+    <h2>3. CS fundamentals</h2>
+    <span class="soon">OOP and Java.</span>
+    <span class="soon">Operating systems.</span>
+    <span class="soon">Networks.</span>
+    <span class="soon">DBMS.</span>
+    <h2>4. Resume and behaviour</h2>
+    <span class="soon">NatWest impact.</span>
+    <span class="soon">Project deep dives.</span>
+    <span class="soon">Failure and conflict.</span>
+    <span class="soon">Why this role.</span>
+  </nav>
+  <div class="main">
+    <div class="topbar">
+      <p class="crumb">
+        <span class="crumb-nav">
+          <span aria-hidden="true">&lt;</span>
+          <a href="coding/arrays-hashing.html" aria-label="Next chapter: Arrays and hashing">&gt;</a>
+        </span>
+        Interview manual / <b>Overview</b>
+      </p>
+      <div class="topbar-right">
+        <p class="topbar-status">Plate 01 · Coding</p>
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false">Dark</button>
+      </div>
+    </div>
+    <article class="sheet">
+      <p class="meta"><b data-wordcount>Interview Manual</b> &nbsp;|&nbsp; Early-Career SWE &nbsp;|&nbsp; 5 Chapters Open</p>
+      <h1>What to study, and where you are.</h1>
+      <p class="deck">A working manual for early-career full-stack and SWE loops. Built beside the checks, not as a transcript of them.</p>
+      <div class="dot-rule" aria-hidden="true"></div>
+
+      <p class="drop">Interview readiness is not measured by how many problems you have solved in the past. You already have volume—over 670 problems, Codeforces Pupil, and a GRiD semi-final. The gap this manual closes is deriving the <a class="gloss-ref" href="#g-invariant">invariant<sup>2</sup></a> cleanly, catching edge cases before writing code, and defending <a class="gloss-ref" href="#g-cost">complexity<sup>6</sup></a> out loud without hints.</p>
+      <p>Each skill sits on a <a class="gloss-ref" href="#g-level">level<sup>1</sup></a> from <code>0</code> to <code>5</code>: unaware, heard of it, can follow, can do with help, can do alone, and can teach the edge cases. A level moves only after two separate passes, including cold recall later. Wrong answers get a narrower question, not a spoiler.</p>
+
+      <div class="head">
+        <h2 id="progress">Current progress</h2>
+        <div class="bar" aria-label="Overall coding progress 51 percent, four of eight segments filled">
+          <i></i><i></i><i></i><i></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i>
+        </div>
+      </div>
+      <hr>
+      <div class="stats">
+        <span>Placed skills</span><b>7 / 7</b>
+        <span>Open plate</span><b>1 · Coding</b>
+        <span>Coding score</span><b>18 / 35 (51%)</b>
+        <span>Problems worked</span><b>12</b>
+        <span>Target level</span><b>4 / 5</b>
+        <span>Next check</span><b>Directed cycle recall</b>
+      </div>
+
+      <div class="view-head">
+        <h2 id="contents">Table of contents · Coding</h2>
+        <div class="view-toggle" role="group" aria-label="Table of contents view">
+          <button type="button" data-toc-view="list" aria-pressed="true">List</button>
+          <button type="button" data-toc-view="grid" aria-pressed="false">Grid</button>
+        </div>
+      </div>
+      <p>Five chapters are now written as standalone reference plates. Binary search has the deepest workout so far (<a class="gloss-ref" href="#g-monotonic">monotonic predicates<sup>3</sup></a>, answer-space transfer, and rotated search); trees and graphs holds the active <a class="gloss-ref" href="#g-state">three-state DFS<sup>4</sup></a> spaced-recall check.</p>
+      <div class="toc" id="toc-list">
+        <div class="toc-row">
+          <span class="toc-name">Complexity analysis</span>
+          <span class="toc-dots" aria-hidden="true"></span>
+          <span class="toc-meter">
+            <span class="toc-meta">2 / 5 · placed</span>
+            <span class="bar sm" aria-hidden="true"><i></i><i></i><i class="off"></i><i class="off"></i><i class="off"></i></span>
+          </span>
+        </div>
+        <a class="toc-row" href="coding/arrays-hashing.html">
+          <span class="toc-name">Arrays and hashing</span>
+          <span class="toc-dots" aria-hidden="true"></span>
+          <span class="toc-meter">
+            <span class="toc-meta">3 / 5 · placed</span>
+            <span class="bar sm" aria-hidden="true"><i></i><i></i><i></i><i class="off"></i><i class="off"></i></span>
+          </span>
+        </a>
+        <a class="toc-row" href="coding/two-pointers-windows.html">
+          <span class="toc-name">Two pointers and windows</span>
+          <span class="toc-dots" aria-hidden="true"></span>
+          <span class="toc-meter">
+            <span class="toc-meta">3 / 5 · placed</span>
+            <span class="bar sm" aria-hidden="true"><i></i><i></i><i></i><i class="off"></i><i class="off"></i></span>
+          </span>
+        </a>
+        <a class="toc-row" href="coding/trees-graphs.html">
+          <span class="toc-name">Trees and graphs</span>
+          <span class="toc-dots" aria-hidden="true"></span>
+          <span class="toc-meter">
+            <span class="toc-meta active">2 / 5 · recall due</span>
+            <span class="bar sm" aria-hidden="true"><i></i><i></i><i class="off"></i><i class="off"></i><i class="off"></i></span>
+          </span>
+        </a>
+        <a class="toc-row" href="coding/binary-search.html">
+          <span class="toc-name">Binary search</span>
+          <span class="toc-dots" aria-hidden="true"></span>
+          <span class="toc-meter">
+            <span class="toc-meta active">3 / 5 · drilled</span>
+            <span class="bar sm" aria-hidden="true"><i></i><i></i><i></i><i class="off"></i><i class="off"></i></span>
+          </span>
+        </a>
+        <a class="toc-row" href="coding/recursion-dp.html">
+          <span class="toc-name">Recursion and DP</span>
+          <span class="toc-dots" aria-hidden="true"></span>
+          <span class="toc-meter">
+            <span class="toc-meta">3 / 5 · placed</span>
+            <span class="bar sm" aria-hidden="true"><i></i><i></i><i></i><i class="off"></i><i class="off"></i></span>
+          </span>
+        </a>
+        <div class="toc-row">
+          <span class="toc-name">Explaining a solution aloud</span>
+          <span class="toc-dots" aria-hidden="true"></span>
+          <span class="toc-meter">
+            <span class="toc-meta">2 / 5 · in drill</span>
+            <span class="bar sm" aria-hidden="true"><i></i><i></i><i class="off"></i><i class="off"></i><i class="off"></i></span>
+          </span>
+        </div>
+      </div>
+
+      <div class="toc-grid" id="toc-grid" hidden>
+        <a class="cover-card" href="coding/arrays-hashing.html">
+          <div class="cover-art">
+            <svg viewBox="0 0 180 76" fill="none" stroke="#0d3dff" stroke-width="1.2" aria-hidden="true">
+              <rect x="16" y="24" width="38" height="28" fill="#ffffff"/>
+              <rect x="71" y="24" width="38" height="28" fill="#e9edfc"/>
+              <rect x="126" y="24" width="38" height="28" fill="#0d3dff" fill-opacity=".16"/>
+              <path d="M145 22 C145 8 90 8 90 22" stroke-dasharray="3 2"/>
+              <text x="31" y="42" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="10">3</text>
+              <text x="86" y="42" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="10">2</text>
+              <text x="141" y="42" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="10">4</text>
+            </svg>
+          </div>
+          <div class="cover-body">
+            <p class="cover-title">Arrays and hashing.</p>
+            <p class="cover-meta">3 / 5 · Placed</p>
+          </div>
+        </a>
+        <a class="cover-card" href="coding/two-pointers-windows.html">
+          <div class="cover-art">
+            <svg viewBox="0 0 180 76" fill="none" stroke="#0d3dff" stroke-width="1.2" aria-hidden="true">
+              <rect x="16" y="22" width="148" height="24" fill="#ffffff"/>
+              <rect x="16" y="22" width="28" height="24" fill="#0d3dff" fill-opacity=".15"/>
+              <rect x="136" y="22" width="28" height="24" fill="#e9edfc"/>
+              <path d="M30 56 H70"/><path d="M65 52 L70 56 L65 60"/>
+              <path d="M150 56 H110"/><path d="M115 52 L110 56 L115 60"/>
+            </svg>
+          </div>
+          <div class="cover-body">
+            <p class="cover-title">Two pointers &amp; windows.</p>
+            <p class="cover-meta">3 / 5 · Placed</p>
+          </div>
+        </a>
+        <a class="cover-card" href="coding/trees-graphs.html">
+          <div class="cover-art">
+            <svg viewBox="0 0 180 76" fill="none" stroke="#0d3dff" stroke-width="1.2" aria-hidden="true">
+              <line x1="42" y1="38" x2="90" y2="18"/><line x1="42" y1="38" x2="90" y2="58"/>
+              <line x1="90" y1="18" x2="138" y2="38"/><line x1="90" y1="58" x2="138" y2="38" stroke-dasharray="3 2"/>
+              <circle cx="42" cy="38" r="10" fill="#0d3dff" fill-opacity=".16"/>
+              <circle cx="90" cy="18" r="10" fill="#e9edfc"/>
+              <circle cx="90" cy="58" r="10" fill="#0d3dff" fill-opacity=".16"/>
+              <circle cx="138" cy="38" r="10" fill="#e9edfc"/>
+            </svg>
+          </div>
+          <div class="cover-body">
+            <p class="cover-title">Trees and graphs.</p>
+            <p class="cover-meta active">2 / 5 · Recall due</p>
+          </div>
+        </a>
+        <a class="cover-card" href="coding/binary-search.html">
+          <div class="cover-art">
+            <svg viewBox="0 0 180 76" fill="none" stroke="#0d3dff" stroke-width="1.2" aria-hidden="true">
+              <rect x="14" y="24" width="24" height="24" fill="#ffffff"/>
+              <rect x="42" y="24" width="24" height="24" fill="#ffffff"/>
+              <rect x="70" y="24" width="24" height="24" fill="#ffffff"/>
+              <rect x="102" y="24" width="24" height="24" fill="#0d3dff" fill-opacity=".2" stroke-width="1.6"/>
+              <rect x="130" y="24" width="24" height="24" fill="#e9edfc"/>
+              <line x1="98" y1="12" x2="98" y2="62" stroke-dasharray="3 2"/>
+            </svg>
+          </div>
+          <div class="cover-body">
+            <p class="cover-title">Binary search.</p>
+            <p class="cover-meta active">3 / 5 · Drilled</p>
+          </div>
+        </a>
+        <a class="cover-card" href="coding/recursion-dp.html">
+          <div class="cover-art">
+            <svg viewBox="0 0 180 76" fill="none" stroke="#0d3dff" stroke-width="1.2" aria-hidden="true">
+              <line x1="90" y1="16" x2="54" y2="40"/><line x1="90" y1="16" x2="126" y2="40"/>
+              <line x1="54" y1="40" x2="36" y2="60"/><line x1="54" y1="40" x2="72" y2="60"/>
+              <rect x="78" y="8" width="24" height="14" fill="#ffffff"/>
+              <rect x="42" y="34" width="24" height="14" fill="#ffffff"/>
+              <rect x="114" y="34" width="24" height="14" fill="#0d3dff" fill-opacity=".2"/>
+              <rect x="24" y="54" width="24" height="14" fill="#0d3dff" fill-opacity=".2"/>
+              <rect x="60" y="54" width="24" height="14" fill="#e9edfc"/>
+            </svg>
+          </div>
+          <div class="cover-body">
+            <p class="cover-title">Recursion and DP.</p>
+            <p class="cover-meta">3 / 5 · Placed</p>
+          </div>
+        </a>
+        <a class="cover-card" href="glossary.html">
+          <div class="cover-art">
+            <svg viewBox="0 0 180 76" fill="none" stroke="#0d3dff" stroke-width="1.2" aria-hidden="true">
+              <text x="26" y="44" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="18">A – Z</text>
+              <line x1="26" y1="54" x2="154" y2="54" stroke-dasharray="3 2"/>
+            </svg>
+          </div>
+          <div class="cover-body">
+            <p class="cover-title">Global glossary.</p>
+            <p class="cover-meta">16 terms · Filterable</p>
+          </div>
+        </a>
+      </div>
+
+      <h2 id="plates">The four plates</h2>
+      <p>Work proceeds one plate at a time so fundamentals hold under pressure. Coding goes first because it gates every later interview stage.</p>
+      <div class="plate">
+        <span class="cap l">Fig_001</span>
+        <span class="cap r">[ order of work ]</span>
+        <svg viewBox="0 0 560 198" fill="none" stroke="#0d3dff" stroke-width="1.3" role="img" aria-label="Four stacked interview plates: Coding on top as active, followed by Full-Stack Depth, CS Fundamentals, and Resume and Behaviour">
+          <line x1="280" y1="16" x2="280" y2="184" stroke-dasharray="3 3" stroke-opacity=".4"/>
+          <rect x="150" y="18" width="260" height="32" fill="#0d3dff" fill-opacity=".14"/>
+          <rect x="120" y="62" width="320" height="32" fill="#ffffff"/>
+          <rect x="90" y="106" width="380" height="32" fill="#e9edfc"/>
+          <rect x="60" y="150" width="440" height="32" fill="#ffffff"/>
+
+          <text x="166" y="38" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11">01  CODING ROUNDS</text>
+          <text x="342" y="38" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="10">[ ACTIVE ]</text>
+
+          <text x="136" y="82" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11">02  FULL-STACK DEPTH</text>
+          <text x="374" y="82" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="10">QUEUED</text>
+
+          <text x="106" y="126" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11">03  CS FUNDAMENTALS</text>
+          <text x="404" y="126" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="10">QUEUED</text>
+
+          <text x="76" y="170" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11">04  RESUME &amp; BEHAVIOUR</text>
+          <text x="434" y="170" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="10">QUEUED</text>
+        </svg>
+      </div>
+
+      <div class="spec">
+        <div class="spec-row">
+          <span class="spec-k">01 · Coding</span>
+          <span class="spec-v">Diagnostic placed all seven skills. Deep binary-search pass finished (lower bound, Koko, Ship Capacity, Smallest Divisor, Rotated Search). Interleaving directed-cycle graph recall next.</span>
+        </div>
+        <div class="spec-row">
+          <span class="spec-k">02 · Full-stack</span>
+          <span class="spec-v">Not started. API design, SQL modeling, auth, React, backend services, and pre-release testing. Side projects (React, TypeScript, FastAPI, Node, SQL, Docker) will be drilled for real trade-offs.</span>
+        </div>
+        <div class="spec-row">
+          <span class="spec-k">03 · CS core</span>
+          <span class="spec-v">Not started. OOP and Java, operating systems, computer networks, and DBMS internals. Opens once coding reaches steady independent recall.</span>
+        </div>
+        <div class="spec-row">
+          <span class="spec-k">04 · Behaviour</span>
+          <span class="spec-v">Not started. Defensible impact stories from the Java 8 to 21 migration and UAT at NatWest, the health-record project, conflict/failure, and why you are moving five months in.</span>
+        </div>
+      </div>
+
+      <h2 id="completed">What we have built so far</h2>
+      <p>Every topic touched in session is now distilled into its own chapter with invariants, blueprint figures, C++ templates, pitfalls, and a spoken interview script.</p>
+      <div class="card">
+        <div class="in"><span class="k accent">Active</span><span>Next spaced-recall check: directed-cycle DFS</span></div>
+        <div class="out"><span class="k">Prompt</span><p>Without looking back at <a href="coding/trees-graphs.html">Trees and graphs</a>, explain why one global <code>visited</code> array causes a false positive on a diamond DAG, and write the three-state DFS in C++.</p></div>
+      </div>
+
+      <h2 id="resources">Resource shelf</h2>
+      <p>Saved from your Arc folder. Treat these as secondary reference spines—derive the invariant first, then compare.</p>
+      <p class="links">
+        <a href="https://leetcode.com/discuss/post/786126/python-powerful-ultimate-binary-search-t-rwv8/">Binary search</a> ·
+        <a href="https://leetcode.com/discuss/post/1688903/solved-all-two-pointers-problems-in-100-z56cn/">Two pointers</a> ·
+        <a href="https://leetcode.com/problems/frequency-of-the-most-frequent-element/solutions/1175088/C++-Maximum-Sliding-Window-Cheatsheet-Template/">Sliding window</a> ·
+        <a href="https://leetcode.com/problems/minimum-window-substring/solutions/26808/Here-is-a-10-line-template-that-can-solve-most-'substring'-problems/">Substring</a> ·
+        <a href="https://leetcode.com/discuss/post/458695/dynamic-programming-patterns-by-aatalyk-pmgr/">DP I</a> ·
+        <a href="https://leetcode.com/discuss/post/1437879/dynamic-programming-patterns-by-badgujja-lh0i/">DP II</a> ·
+        <a href="https://leetcode.com/problems/permutations/solutions/18239/A-general-approach-to-backtracking-questions-in-Java-(Subsets-Permutations-Combination-Sum-Palindrome-Partioning)/">Backtracking</a> ·
+        <a href="https://leetcode.com/discuss/post/937307/iterative-recursive-dfs-bfs-tree-travers-e1f4/">Trees</a> ·
+        <a href="https://leetcode.com/discuss/post/655708/graph-for-beginners-problems-pattern-sam-06fb/">Graphs</a> ·
+        <a href="https://leetcode.com/discuss/post/669996/greedy-for-beginners-problems-sample-sol-rf7c/">Greedy</a>
+      </p>
+
+      <h2 id="glossary">Core glossary</h2>
+      <p class="links"><a href="glossary.html">Open full searchable A–Z glossary &rarr;</a></p>
+      <dl class="gloss">
+        <div id="g-level"><dt>1 · Level (0–5)</dt><dd>A mastery mark on one subskill. Earned only by solving cleanly twice, including later cold recall.</dd></div>
+        <div id="g-invariant"><dt>2 · Invariant</dt><dd>A condition preserved across every loop step. It is the proof that discarding candidates cannot lose the answer.</dd></div>
+        <div id="g-monotonic"><dt>3 · Monotonic predicate</dt><dd>A true/false test that flips at most once across an ordered search space, enabling binary search.</dd></div>
+        <div id="g-state"><dt>4 · Three-state DFS</dt><dd>Unvisited, in-stack, or finished. Separating active recursion paths from completed subgraphs prevents false cycle reports.</dd></div>
+        <div id="g-overlap"><dt>5 · Overlapping subproblems</dt><dd>Repeated identical recursive calls inside a recursion tree. Caching them turns exponential search into dynamic programming.</dd></div>
+        <div id="g-cost"><dt>6 · Complexity</dt><dd>Step count and extra memory as a function of input size and search-space range—stated explicitly before and after coding.</dd></div>
+      </dl>
+
+      <nav class="pager" aria-label="Chapter navigation">
+        <span></span>
+        <a class="btn" href="coding/arrays-hashing.html">Chapter 01 · Arrays and hashing &rarr;</a>
+      </nav>
+      <p class="end">*** · end of plate · ***</p>
+    </article>
+  </div>
+</div>
+<aside class="rail" id="rail" aria-label="Page ruler">
+  <div class="track" id="track">
+    <div class="cursor" id="cursor">
+      <span class="cursor-line" aria-hidden="true"></span>
+      <span class="cursor-num" id="readout">0.00</span>
+    </div>
+  </div>
+</aside>
+<script src="assets/rail.js"></script>
+</body>
+</html>

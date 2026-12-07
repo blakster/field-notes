@@ -39,45 +39,39 @@
     meta.setAttribute('content', color)
   }
 
-  function applyTheme(mode, persist, animateIcon) {
+  function applyTheme(mode, persist) {
     if (mode === 'dark') root.setAttribute('data-theme', 'dark')
     else root.removeAttribute('data-theme')
     if (persist) storeSet(THEME_KEY, mode)
     syncThemeMeta(mode)
-    paintToggle(animateIcon)
+    paintToggle()
   }
 
-  function paintToggle(animateIcon) {
+  function paintToggle() {
     var btn = document.getElementById('theme-toggle')
     if (!btn) return
     var isDark = currentTheme() === 'dark'
+    if (!btn.querySelector('.theme-icon')) {
+      btn.innerHTML =
+        '<span class="theme-icon" aria-hidden="true">' +
+          '<svg class="icon-sun" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="2.8"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M12.6 3.4l-1.4 1.4M4.8 11.2l-1.4 1.4"/></svg>' +
+          '<svg class="icon-moon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12.8 9.8A5.2 5.2 0 0 1 6.2 3.2a5.4 5.4 0 1 0 6.6 6.6Z"/></svg>' +
+        '</span>' +
+        '<span class="theme-label"></span>'
+    }
     btn.setAttribute('aria-pressed', String(isDark))
     btn.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode')
-    btn.innerHTML = isDark
-      ? '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="8" cy="8" r="2.8"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M12.6 3.4l-1.4 1.4M4.8 11.2l-1.4 1.4"/></svg><span>Light</span>'
-      : '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M12.8 9.8A5.2 5.2 0 0 1 6.2 3.2a5.4 5.4 0 1 0 6.6 6.6Z"/></svg><span>Dark</span>'
-
-    if (animateIcon) {
-      var icon = btn.querySelector('svg')
-      if (icon && icon.animate) {
-        var keyframes = prefersReducedMotion()
-          ? [{ opacity: 0 }, { opacity: 1 }]
-          : [
-              { opacity: 0, transform: 'rotate(-25deg) scale(0.88)' },
-              { opacity: 1, transform: 'rotate(0deg) scale(1)' }
-            ]
-        icon.animate(keyframes, { duration: 200, easing: EASE_OUT })
-      }
-    }
+    var label = btn.querySelector('.theme-label')
+    if (label) label.textContent = isDark ? 'Light' : 'Dark'
   }
 
   var toggleBtn = document.getElementById('theme-toggle')
   syncThemeMeta(currentTheme())
   if (toggleBtn) {
     toggleBtn.addEventListener('click', function () {
-      applyTheme(currentTheme() === 'dark' ? 'light' : 'dark', true, true)
+      applyTheme(currentTheme() === 'dark' ? 'light' : 'dark', true)
     })
-    paintToggle(false)
+    paintToggle()
   }
 
   /* Mobile slide-over chapter index drawer (Making Software mobile nav) */
@@ -99,7 +93,7 @@
     navToggle.setAttribute('aria-expanded', 'false')
     navToggle.setAttribute('aria-controls', indexNav.id)
     navToggle.title = 'Chapters'
-    navToggle.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2.5 4.25h11M2.5 8h11M2.5 11.75h11"/></svg>'
+    navToggle.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.25h11M2.5 8h11M2.5 11.75h11"/></svg>'
     topbarEl.insertBefore(navToggle, topbarEl.firstChild)
 
     var brandEl = indexNav.querySelector('.brand')
@@ -110,7 +104,7 @@
     indexClose.className = 'tool-btn index-close'
     indexClose.setAttribute('aria-label', 'Close chapters menu')
     indexClose.title = 'Close chapters'
-    indexClose.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>'
+    indexClose.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>'
     if (brandEl) {
       indexNav.insertBefore(indexHead, brandEl)
       indexHead.appendChild(brandEl)
@@ -160,7 +154,7 @@
 
   window.addEventListener('storage', function (e) {
     if (e.key === THEME_KEY && (e.newValue === 'dark' || e.newValue === 'light')) {
-      applyTheme(e.newValue, false, false)
+      applyTheme(e.newValue, false)
     }
   })
 
@@ -176,7 +170,7 @@
     openBtn.setAttribute('aria-label', 'Open reader controls')
     openBtn.setAttribute('aria-expanded', 'false')
     openBtn.title = 'Reader controls'
-    openBtn.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true"><line x1="2" y1="4.5" x2="14" y2="4.5"/><circle cx="5.5" cy="4.5" r="1.5" fill="currentColor"/><line x1="2" y1="11.5" x2="14" y2="11.5"/><circle cx="10.5" cy="11.5" r="1.5" fill="currentColor"/></svg>'
+    openBtn.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="2" y1="4.5" x2="14" y2="4.5"/><circle cx="5.5" cy="4.5" r="1.5" fill="currentColor"/><line x1="2" y1="11.5" x2="14" y2="11.5"/><circle cx="10.5" cy="11.5" r="1.5" fill="currentColor"/></svg>'
 
     var tray = document.createElement('div')
     tray.className = 'reader-tray'
@@ -189,7 +183,7 @@
     focusBtn.title = 'Focus reading mode'
     focusBtn.setAttribute('aria-label', 'Toggle focus reading mode')
     focusBtn.setAttribute('aria-pressed', String(root.getAttribute('data-reading-mode') === 'true'))
-    focusBtn.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><rect x="1.5" y="6" width="5" height="4" rx="1.5"/><rect x="9.5" y="6" width="5" height="4" rx="1.5"/><path d="M6.5 7.6h3"/></svg>'
+    focusBtn.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="6" width="5" height="4" rx="1.5"/><rect x="9.5" y="6" width="5" height="4" rx="1.5"/><path d="M6.5 7.6h3"/></svg>'
     var readingTimer = 0
     focusBtn.addEventListener('click', function () {
       var next = root.getAttribute('data-reading-mode') !== 'true'
@@ -229,7 +223,7 @@
     maskBtn.title = 'Cold-recall quiz mask (blur answers until clicked)'
     maskBtn.setAttribute('aria-label', 'Toggle cold-recall quiz mask')
     maskBtn.setAttribute('aria-pressed', 'false')
-    maskBtn.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M2 8s2.2-3.5 6-3.5S14 8 14 8s-2.2 3.5-6 3.5S2 8 2 8Z"/><circle cx="8" cy="8" r="1.4"/><line x1="3" y1="13" x2="13" y2="3"/></svg>'
+    maskBtn.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8s2.2-3.5 6-3.5S14 8 14 8s-2.2 3.5-6 3.5S2 8 2 8Z"/><circle cx="8" cy="8" r="1.4"/><line x1="3" y1="13" x2="13" y2="3"/></svg>'
     maskBtn.addEventListener('click', function () {
       var next = root.getAttribute('data-recall-mask') !== 'true'
       if (next) {
@@ -247,7 +241,7 @@
     closeBtn.className = 'tool-btn'
     closeBtn.title = 'Close reader controls'
     closeBtn.setAttribute('aria-label', 'Close reader controls')
-    closeBtn.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>'
+    closeBtn.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>'
 
     var topbar = topRight.closest('.topbar')
     var trayAnims = []

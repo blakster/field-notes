@@ -17,32 +17,43 @@
   function storeSet(key, val) {
     try { localStorage.setItem(key, val) } catch (e) {}
   }
+  function storeRemove(key) {
+    try { localStorage.removeItem(key) } catch (e) {}
+  }
 
   /* Restore persisted reading preferences */
   if (storeGet(READING_KEY) === 'true') root.setAttribute('data-reading-mode', 'true')
   if (storeGet(SCALE_KEY) === 'large') root.setAttribute('data-text-scale', 'large')
 
-  /* Theme persistence & topbar toggle (Light paper <-> Dark obsidian cyanotype) */
+  /* Theme: follows device prefers-color-scheme by default, with live OS sync & manual toggle */
+  var systemThemeMQ = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null
+  function osTheme() {
+    return systemThemeMQ && systemThemeMQ.matches ? 'dark' : 'light'
+  }
   function currentTheme() {
     return root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'
   }
 
   function syncThemeMeta(mode) {
     var color = mode === 'dark' ? '#0c0d10' : '#fbfbfb'
-    var meta = document.querySelector('meta[name="theme-color"][data-dynamic-theme]')
-    if (!meta) {
-      meta = document.createElement('meta')
+    var metas = document.querySelectorAll('meta[name="theme-color"]')
+    if (metas.length) {
+      metas.forEach(function (m) { m.setAttribute('content', color) })
+    } else {
+      var meta = document.createElement('meta')
       meta.setAttribute('name', 'theme-color')
-      meta.setAttribute('data-dynamic-theme', 'true')
+      meta.setAttribute('content', color)
       document.head.appendChild(meta)
     }
-    meta.setAttribute('content', color)
   }
 
   function applyTheme(mode, persist) {
     if (mode === 'dark') root.setAttribute('data-theme', 'dark')
     else root.removeAttribute('data-theme')
-    if (persist) storeSet(THEME_KEY, mode)
+    if (persist) {
+      if (mode === osTheme()) storeRemove(THEME_KEY)
+      else storeSet(THEME_KEY, mode)
+    }
     syncThemeMeta(mode)
     paintToggle()
   }
@@ -72,6 +83,15 @@
       applyTheme(currentTheme() === 'dark' ? 'light' : 'dark', true)
     })
     paintToggle()
+  }
+
+  if (systemThemeMQ) {
+    var handleSystemTheme = function (ev) {
+      storeRemove(THEME_KEY)
+      applyTheme(ev.matches ? 'dark' : 'light', false)
+    }
+    if (systemThemeMQ.addEventListener) systemThemeMQ.addEventListener('change', handleSystemTheme)
+    else if (systemThemeMQ.addListener) systemThemeMQ.addListener(handleSystemTheme)
   }
 
   /* Mobile slide-over chapter index drawer (Making Software mobile nav) */
@@ -153,8 +173,8 @@
   }
 
   window.addEventListener('storage', function (e) {
-    if (e.key === THEME_KEY && (e.newValue === 'dark' || e.newValue === 'light')) {
-      applyTheme(e.newValue, false)
+    if (e.key === THEME_KEY) {
+      applyTheme(e.newValue === 'dark' || e.newValue === 'light' ? e.newValue : osTheme(), false)
     }
   })
 

@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#fbfbfb">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0c0d10">
+<meta name="color-scheme" content="light dark">
+<title>C++ for interviews · Field Notes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&family=Silkscreen&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+<link rel="stylesheet" href="../assets/notes.css?v=2">
+<script>try{var t=sessionStorage.getItem('field-notes-theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.setAttribute('data-theme','dark');if(localStorage.getItem('field-notes-reading-mode')==='true')document.documentElement.setAttribute('data-reading-mode','true');if(localStorage.getItem('field-notes-text-scale')==='large')document.documentElement.setAttribute('data-text-scale','large');}catch(e){}</script>
+</head>
+<body>
+<div class="frame">
+  <nav class="index" aria-label="All notes">
+    <p class="brand"><a href="../index.html">FIELD NOTES</a></p>
+    <h2>0. Start</h2>
+    <a href="../index.html">What to study, and where you are.</a>
+    <a href="../glossary.html">Glossary.</a>
+    <h2>1. Coding</h2>
+    <span class="soon">Complexity.</span>
+    <a href="cpp.html" aria-current="page">C++ for interviews.</a>
+    <a href="arrays-hashing.html">Arrays and hashing.</a>
+    <a href="two-pointers-windows.html">Two pointers and windows.</a>
+    <a href="trees-graphs.html">Trees and graphs.</a>
+    <a href="binary-search.html">Binary search.</a>
+    <a href="recursion-dp.html">Recursion and DP.</a>
+    <span class="soon">Explaining a solution out loud.</span>
+    <h2>2. Full-stack depth</h2>
+    <span class="soon">API design.</span>
+    <span class="soon">Data modeling and SQL.</span>
+    <span class="soon">Auth and access control.</span>
+    <span class="soon">React.</span>
+    <span class="soon">Backend services.</span>
+    <span class="soon">Testing before release.</span>
+    <h2>3. CS fundamentals</h2>
+    <span class="soon">OOP and Java.</span>
+    <span class="soon">Operating systems.</span>
+    <span class="soon">Networks.</span>
+    <span class="soon">DBMS.</span>
+    <h2>4. Resume and behaviour</h2>
+    <span class="soon">NatWest impact.</span>
+    <span class="soon">Project deep dives.</span>
+    <span class="soon">Failure and conflict.</span>
+    <span class="soon">Why this role.</span>
+  </nav>
+  <div class="main">
+    <div class="topbar">
+      <p class="crumb">
+        <span class="crumb-nav">
+          <a href="../index.html" aria-label="Previous: Overview">&lt;</a>
+          <a href="arrays-hashing.html" aria-label="Next chapter: Arrays and hashing">&gt;</a>
+        </span>
+        Interview manual / Coding / <b>C++ for interviews</b>
+      </p>
+      <div class="topbar-right">
+        <p class="topbar-status">Reference · expanding</p>
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false">Dark</button>
+      </div>
+    </div>
+    <article class="sheet">
+      <p class="meta"><b data-wordcount>Coding · Reference</b> &nbsp;|&nbsp; C++ &nbsp;|&nbsp; Basics to Advanced</p>
+      <h1>C++ for interviews.</h1>
+      <p class="deck">These notes cover the language rules, STL tools, memory model, and modern C++ features needed for interview code.</p>
+      <div class="dot-rule" aria-hidden="true"></div>
+
+      <h2 id="mental-model">The mental model</h2>
+      <p class="drop">C++ is a statically typed language built around value semantics and deterministic destruction. Objects have exact types, copies are real copies unless you use references or pointers, and local objects are destroyed when their scope ends. The STL gives generic containers and algorithms with documented complexity.</p>
+      <p>For interviews, the order of work is simple. First make ownership and mutation explicit. Then choose the smallest STL container that models the problem. Finally state the complexity of the container operations you use.</p>
+
+      <div class="plate">
+        <span class="cap l">Fig_001</span>
+        <span class="cap r">[ value or reference ]</span>
+        <svg viewBox="0 0 560 176" fill="none" stroke="#0d3dff" stroke-width="1.3" role="img" aria-label="Value parameter copies state while reference parameter shares state with the caller">
+          <text x="28" y="22" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="10">PASS BY VALUE</text>
+          <rect x="28" y="34" width="142" height="42" fill="#ffffff"/>
+          <rect x="210" y="34" width="142" height="42" fill="#e9edfc"/>
+          <text x="44" y="60" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="10">CALLER STATE</text>
+          <text x="226" y="60" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="10">COPIED STATE</text>
+          <line x1="170" y1="55" x2="210" y2="55" stroke-dasharray="4 3"/>
+          <text x="382" y="60" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="10">CALLER DOES NOT CHANGE</text>
+
+          <text x="28" y="110" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="10">PASS BY REFERENCE</text>
+          <rect x="28" y="122" width="142" height="42" fill="#0d3dff" fill-opacity=".15"/>
+          <rect x="210" y="122" width="142" height="42" fill="#ffffff"/>
+          <text x="44" y="148" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="10">CALLER STATE</text>
+          <text x="226" y="148" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="10">SHARED ACCESS</text>
+          <line x1="170" y1="143" x2="210" y2="143"/>
+          <text x="382" y="148" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="10">MUTATION IS VISIBLE</text>
+        </svg>
+      </div>
+
+      <h2 id="types-values">Types, values, and conversion</h2>
+      <div class="spec">
+        <div class="spec-row"><span class="spec-k"><code>int</code></span><span class="spec-v">Use for indexes and small counts. Usually 32 bits. Do not use it for sums that can exceed about 2.1 billion.</span></div>
+        <div class="spec-row"><span class="spec-k"><code>long long</code></span><span class="spec-v">Use for large sums, products, weights, and answer spaces. At least 64 bits.</span></div>
+        <div class="spec-row"><span class="spec-k"><code>size_t</code></span><span class="spec-v">Unsigned size type returned by <code>.size()</code>. Avoid subtracting from it unless you know the value stays positive.</span></div>
+        <div class="spec-row"><span class="spec-k"><code>double</code></span><span class="spec-v">Use for real-valued division. Convert at least one operand before dividing.</span></div>
+        <div class="spec-row"><span class="spec-k"><code>bool</code></span><span class="spec-v">Represents <code>true</code> or <code>false</code>. In arithmetic it converts to <code>1</code> or <code>0</code>, which is why chained comparisons are dangerous.</span></div>
+      </div>
+
+      <div class="code-block">
+        <div class="code-head">
+          <span class="code-label">C++ · numeric interview rules</span>
+          <button type="button" class="btn btn-sm" data-copy>Copy</button>
+        </div>
+        <pre><code>long long total = accumulate(piles.begin(), piles.end(), 0LL);
+
+// Ceiling division for positive integers.
+long long groups = (total + capacity - 1) / capacity;
+
+// Real division, not integer division.
+double ratio = static_cast&lt;double&gt;(passed) / total;
+
+// Avoid overflow in midpoint calculations.
+int mid = left + (right - left) / 2;</code></pre>
+      </div>
+
+      <h2 id="compile-model">Compile model and headers</h2>
+      <p>C++ source is preprocessed, compiled into object files, and linked into an executable. A header usually declares types and functions. A source file defines them. Including a header copies its text into the current translation unit, so include guards or <code>#pragma once</code> prevent duplicate text inside one file.</p>
+      <div class="spec">
+        <div class="spec-row"><span class="spec-k"><code>&lt;vector&gt;</code></span><span class="spec-v">Dynamic arrays and adjacency lists.</span></div>
+        <div class="spec-row"><span class="spec-k"><code>&lt;algorithm&gt;</code></span><span class="spec-v"><code>sort</code>, <code>lower_bound</code>, <code>max_element</code>, and range algorithms.</span></div>
+        <div class="spec-row"><span class="spec-k"><code>&lt;numeric&gt;</code></span><span class="spec-v"><code>accumulate</code>, partial sums, and numeric reductions.</span></div>
+        <div class="spec-row"><span class="spec-k"><code>&lt;unordered_map&gt;</code></span><span class="spec-v">Hash tables for frequency counts and membership checks.</span></div>
+        <div class="spec-row"><span class="spec-k"><code>&lt;queue&gt;</code></span><span class="spec-v"><code>queue</code> and <code>priority_queue</code>.</span></div>
+      </div>
+      <p><code>#include &lt;bits/stdc++.h&gt;</code> is common in competitive programming because it imports many standard headers at once. It is not portable standard C++. In production code, include only the headers you use.</p>
+
+      <h2 id="references">References and parameter passing</h2>
+      <p>A reference is an alias for an existing object. It is not a copy and it cannot be reseated to name a different object. In interview code, parameter type is a contract about cost and mutation.</p>
+      <div class="matrix-wrap">
+        <table class="matrix">
+          <thead>
+            <tr>
+              <th>Parameter form</th>
+              <th>Meaning</th>
+              <th>Use when</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th><code>T x</code></th>
+              <td>Copy the object</td>
+              <td>Small values or when the function needs its own copy</td>
+            </tr>
+            <tr>
+              <th><code>const T&amp; x</code></th>
+              <td>Read the caller's object without copying</td>
+              <td>Large input data that must not change</td>
+            </tr>
+            <tr>
+              <th><code>T&amp; x</code></th>
+              <td>Mutate the caller's object</td>
+              <td>DFS state, memo tables, output parameters, in-place algorithms</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="code-block">
+        <div class="code-head">
+          <span class="code-label">C++ · correct DFS state passing</span>
+          <button type="button" class="btn btn-sm" data-copy>Copy</button>
+        </div>
+        <pre><code>bool dfs(const vector&lt;vector&lt;int&gt;&gt;&amp; graph,
+         vector&lt;int&gt;&amp; state,
+         int curr) {
+    state[curr] = 1;
+
+    for (int next : graph[curr]) {
+        if (state[next] == 1) return true;
+        if (state[next] == 0 &amp;&amp; dfs(graph, state, next)) return true;
+    }
+
+    state[curr] = 2;
+    return false;
+}</code></pre>
+      </div>
+      <p>The graph is a read-only reference. The state vector is a mutable reference. The recursive result is returned upward. These three choices are part of the algorithm, not syntax decoration.</p>
+
+      <h2 id="const-pointers">Const correctness and pointers</h2>
+      <p><code>const</code> is a promise about mutation. Read pointer declarations from the variable name outward. <code>const int* p</code> means the pointed-to integer is read-only through <code>p</code>. <code>int* const p</code> means the pointer itself cannot be reseated. <code>const int* const p</code> combines both restrictions.</p>
+      <div class="matrix-wrap">
+        <table class="matrix">
+          <thead>
+            <tr>
+              <th>Declaration</th>
+              <th>Can change pointer?</th>
+              <th>Can change pointee?</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th><code>int* p</code></th><td>Yes</td><td>Yes</td></tr>
+            <tr><th><code>const int* p</code></th><td>Yes</td><td>No</td></tr>
+            <tr><th><code>int* const p</code></th><td>No</td><td>Yes</td></tr>
+            <tr><th><code>const int* const p</code></th><td>No</td><td>No</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>A raw pointer can be null, reseated, or dangling. A reference must be bound when created and normally names a valid object for its whole use. Prefer references for required objects in function parameters. Use pointers when absence, reseating, or ownership needs to be explicit.</p>
+
+      <h2 id="scope-lifetime">Scope, lifetime, and RAII</h2>
+      <p>Scope is the textual region where a name is visible. Lifetime is the period when the object exists. A local object is constructed when execution reaches its definition and destroyed when control leaves its block. Resource acquisition is initialization, or RAII, uses that destruction rule to release memory, files, locks, and sockets automatically.</p>
+      <div class="card">
+        <div class="in"><span class="k accent">Rule</span><span>Never return a reference to a local object.</span></div>
+        <div class="out"><span class="k">Why</span><p>The local object is destroyed when the function returns. The caller then holds a dangling reference, and reading it is undefined behavior.</p></div>
+      </div>
+
+      <h2 id="classes">Classes and structs</h2>
+      <p>A <code>struct</code> and a <code>class</code> are almost the same type of object. The difference is default access: struct members are public, while class members are private. Constructors initialize objects. Destructors run when objects are destroyed. Member functions marked <code>const</code> promise not to mutate observable object state.</p>
+      <div class="code-block">
+        <div class="code-head">
+          <span class="code-label">C++ · small value type</span>
+          <button type="button" class="btn btn-sm" data-copy>Copy</button>
+        </div>
+        <pre><code>struct Point {
+    int x;
+    int y;
+
+    long long squaredDistance() const {
+        return 1LL * x * x + 1LL * y * y;
+    }
+};</code></pre>
+      </div>
+
+      <h2 id="stl-map">STL container map</h2>
+      <div class="matrix-wrap">
+        <table class="matrix">
+          <thead>
+            <tr>
+              <th>Container</th>
+              <th>Model</th>
+              <th>Key operations</th>
+              <th>Use for</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th><code>vector&lt;T&gt;</code></th>
+              <td>Dynamic contiguous array</td>
+              <td><code>push_back</code> amortized <code>O(1)</code>, random access <code>O(1)</code></td>
+              <td>Arrays, adjacency lists, DP tables</td>
+            </tr>
+            <tr>
+              <th><code>string</code></th>
+              <td>Mutable character sequence</td>
+              <td>Index <code>O(1)</code>, append amortized <code>O(1)</code></td>
+              <td>Text processing and parsing</td>
+            </tr>
+            <tr>
+              <th><code>deque&lt;T&gt;</code></th>
+              <td>Double-ended sequence</td>
+              <td>Push and pop at both ends <code>O(1)</code></td>
+              <td>Sliding windows and BFS variants</td>
+            </tr>
+            <tr>
+              <th><code>queue&lt;T&gt;</code></th>
+              <td>First in, first out adapter</td>
+              <td><code>push</code>, <code>pop</code>, <code>front</code> in <code>O(1)</code></td>
+              <td>BFS</td>
+            </tr>
+            <tr>
+              <th><code>stack&lt;T&gt;</code></th>
+              <td>Last in, first out adapter</td>
+              <td><code>push</code>, <code>pop</code>, <code>top</code> in <code>O(1)</code></td>
+              <td>Monotonic stacks and iterative DFS</td>
+            </tr>
+            <tr>
+              <th><code>priority_queue&lt;T&gt;</code></th>
+              <td>Heap adapter</td>
+              <td>Push and pop <code>O(log n)</code>, top <code>O(1)</code></td>
+              <td>Top k, merge tasks, Dijkstra</td>
+            </tr>
+            <tr>
+              <th><code>set&lt;T&gt;</code> / <code>map&lt;K,V&gt;</code></th>
+              <td>Ordered tree containers</td>
+              <td>Find, insert, erase in <code>O(log n)</code></td>
+              <td>Ordered keys and predecessor queries</td>
+            </tr>
+            <tr>
+              <th><code>unordered_set&lt;T&gt;</code> / <code>unordered_map&lt;K,V&gt;</code></th>
+              <td>Hash containers</td>
+              <td>Average <code>O(1)</code> find, insert, erase</td>
+              <td>Frequency tables and membership tests</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="iterators-algorithms">Iterators and algorithms</h2>
+      <p>Iterators generalize positions in a container. Most STL algorithms use half-open ranges: <code>[first, last)</code>. The <code>begin()</code> iterator is included. The <code>end()</code> iterator is one past the last element and must not be dereferenced.</p>
+      <div class="code-block">
+        <div class="code-head">
+          <span class="code-label">C++ · essential algorithms</span>
+          <button type="button" class="btn btn-sm" data-copy>Copy</button>
+        </div>
+        <pre><code>sort(v.begin(), v.end());
+
+auto first_not_less = lower_bound(v.begin(), v.end(), target);
+
+long long total = accumulate(v.begin(), v.end(), 0LL);
+
+int maximum = *max_element(v.begin(), v.end());
+
+auto [small_it, large_it] = minmax_element(v.begin(), v.end());
+
+int matches = count_if(v.begin(), v.end(), [](int x) {
+    return x % 2 == 0;
+});</code></pre>
+      </div>
+      <p><code>lower_bound</code> and <code>upper_bound</code> require the range to be sorted according to the same ordering used by the search. On an unsorted range their result has no useful meaning.</p>
+      <div class="card">
+        <div class="in"><span class="k accent">Rule</span><span>Know when iterators are invalidated.</span></div>
+        <div class="out"><span class="k">Why</span><p><code>vector::push_back</code> can reallocate storage, which invalidates all iterators, pointers, and references to elements. Erasing from a sequence container can also invalidate positions after the erased element. Store indexes or reacquire iterators when mutation happens during traversal.</p></div>
+      </div>
+
+      <h2 id="interview-recipes">Interview recipes</h2>
+      <div class="code-block">
+        <div class="code-head">
+          <span class="code-label">C++ · frequency count</span>
+          <button type="button" class="btn btn-sm" data-copy>Copy</button>
+        </div>
+        <pre><code>unordered_map&lt;int, int&gt; freq;
+for (int x : nums) {
+    ++freq[x];
+}</code></pre>
+      </div>
+      <div class="code-block">
+        <div class="code-head">
+          <span class="code-label">C++ · custom sort</span>
+          <button type="button" class="btn btn-sm" data-copy>Copy</button>
+        </div>
+        <pre><code>sort(intervals.begin(), intervals.end(),
+     [](const vector&lt;int&gt;&amp; a, const vector&lt;int&gt;&amp; b) {
+         if (a[0] != b[0]) return a[0] &lt; b[0];
+         return a[1] &lt; b[1];
+     });</code></pre>
+      </div>
+      <div class="code-block">
+        <div class="code-head">
+          <span class="code-label">C++ · heap for largest values</span>
+          <button type="button" class="btn btn-sm" data-copy>Copy</button>
+        </div>
+        <pre><code>priority_queue&lt;int&gt; max_heap;
+for (int x : nums) max_heap.push(x);
+
+int largest = max_heap.top();
+max_heap.pop();</code></pre>
+      </div>
+      <div class="code-block">
+        <div class="code-head">
+          <span class="code-label">C++ · min heap with greater</span>
+          <button type="button" class="btn btn-sm" data-copy>Copy</button>
+        </div>
+        <pre><code>priority_queue&lt;int, vector&lt;int&gt;, greater&lt;int&gt;&gt; min_heap;</code></pre>
+      </div>
+
+      <h2 id="modern-cpp">Modern C++ that interviews reward</h2>
+      <div class="spec">
+        <div class="spec-row"><span class="spec-k"><code>auto</code></span><span class="spec-v">Infer exact types for iterators and long template types. Do not use it to hide important numeric types.</span></div>
+        <div class="spec-row"><span class="spec-k">Range for</span><span class="spec-v">Use <code>for (const auto&amp; x : xs)</code> to read values without copying. Use <code>for (auto&amp; x : xs)</code> to mutate them.</span></div>
+        <div class="spec-row"><span class="spec-k">Structured binding</span><span class="spec-v">Use <code>auto [key, value]</code> for pairs and tuples when both fields are needed.</span></div>
+        <div class="spec-row"><span class="spec-k">Lambda</span><span class="spec-v">Capture by reference with <code>[&amp;]</code> when the local context must be shared. Capture by value with <code>[=]</code> when the lambda may outlive the caller.</span></div>
+        <div class="spec-row"><span class="spec-k"><code>optional&lt;T&gt;</code></span><span class="spec-v">Represent a value that may be absent without using sentinel integers.</span></div>
+      </div>
+
+      <h2 id="advanced">Advanced C++ worth knowing</h2>
+      <p>Move semantics transfer resources instead of copying them. <code>std::move(x)</code> casts <code>x</code> to an rvalue and allows a move constructor or move assignment operator to reuse its storage. After a move, the source object is valid but its value is unspecified unless the type documents otherwise.</p>
+      <p>Templates compile a function or class for each concrete type used. They power the STL. A generic lambda such as <code>[](const auto&amp; x)</code> is a compact local template and is useful in small interview code.</p>
+      <p>Ownership is clearer with smart pointers. <code>unique_ptr&lt;T&gt;</code> has one owner and cannot be copied. <code>shared_ptr&lt;T&gt;</code> uses reference counting for shared ownership. In algorithm interviews, containers usually own values and smart pointers are rare. In system design or production C++, they are central.</p>
+      <div class="card">
+        <div class="in"><span class="k accent">Rule</span><span>Prefer the rule of zero.</span></div>
+        <div class="out"><span class="k">Why</span><p>If a class stores resources in RAII members such as <code>vector</code>, <code>string</code>, or <code>unique_ptr</code>, the compiler-generated destructor, copy operations, and move operations are often correct. Write custom copy or move operations only when the class owns a raw resource directly.</p></div>
+      </div>
+
+      <h2 id="pitfalls">Common C++ pitfalls</h2>
+      <div class="card">
+        <div class="in"><span class="k accent">Fault</span><span>Passing a large vector by value when the function only reads it.</span></div>
+        <div class="out"><span class="k">Rule</span><p>This copies the full vector. Use <code>const vector&lt;T&gt;&amp;</code> for read-only input.</p></div>
+      </div>
+      <div class="card">
+        <div class="in"><span class="k accent">Fault</span><span>Passing mutable DFS state by value.</span></div>
+        <div class="out"><span class="k">Rule</span><p>Each recursive call receives a separate copy. The caller cannot observe updates. Use <code>vector&lt;int&gt;&amp; state</code>.</p></div>
+      </div>
+      <div class="card">
+        <div class="in"><span class="k accent">Fault</span><span>Calling a recursive boolean function and ignoring its result.</span></div>
+        <div class="out"><span class="k">Rule</span><p>A child that returns <code>true</code> must propagate that result upward. Write <code>if (dfs(...)) return true;</code>.</p></div>
+      </div>
+      <div class="card">
+        <div class="in"><span class="k accent">Fault</span><span>Writing chained comparisons such as <code>a &lt;= x &lt; b</code>.</span></div>
+        <div class="out"><span class="k">Rule</span><p>C++ evaluates the first comparison as a boolean and compares that boolean with <code>b</code>. Write <code>a &lt;= x &amp;&amp; x &lt; b</code>.</p></div>
+      </div>
+      <div class="card">
+        <div class="in"><span class="k accent">Fault</span><span>Comparing signed and unsigned values carelessly.</span></div>
+        <div class="out"><span class="k">Rule</span><p>A negative signed value can convert to a huge unsigned value. Convert sizes deliberately or use signed loop variables when subtraction is involved.</p></div>
+      </div>
+      <div class="card">
+        <div class="in"><span class="k accent">Fault</span><span>Using an invalid index or dereferencing <code>end()</code>.</span></div>
+        <div class="out"><span class="k">Rule</span><p>Both are undefined behavior. Check container size and iterator position before access. Undefined behavior can appear to work in one test and fail in another.</p></div>
+      </div>
+
+      <h2 id="compile-check">Before saying the solution is done</h2>
+      <div class="spec">
+        <div class="spec-row"><span class="spec-k">Compile</span><span class="spec-v">Compile mentally or with <code>-Wall -Wextra -Wpedantic</code>. Fix every warning that can affect correctness.</span></div>
+        <div class="spec-row"><span class="spec-k">Types</span><span class="spec-v">Check whether each sum, product, index, and answer should be <code>int</code> or <code>long long</code>.</span></div>
+        <div class="spec-row"><span class="spec-k">References</span><span class="spec-v">For every parameter, say whether it copies, reads, or mutates the caller's object.</span></div>
+        <div class="spec-row"><span class="spec-k">Boundaries</span><span class="spec-v">Check empty containers, size one, duplicate values, and the largest input constraint.</span></div>
+        <div class="spec-row"><span class="spec-k">STL cost</span><span class="spec-v">State the cost of insertion, lookup, sorting, heap operations, and ordered-map operations.</span></div>
+      </div>
+
+      <h2 id="practice">Practice ladder</h2>
+      <div class="spec">
+        <div class="spec-row"><span class="spec-k">References</span><span class="spec-v">Rewrite the directed-cycle DFS so <code>graph</code> is read-only, <code>state</code> is mutable, and recursive results propagate.</span></div>
+        <div class="spec-row"><span class="spec-k">STL algorithms</span><span class="spec-v">Implement lower bound with <code>lower_bound</code>, then implement it manually and compare edge cases.</span></div>
+        <div class="spec-row"><span class="spec-k">Containers</span><span class="spec-v">Solve one frequency problem with <code>unordered_map</code>, one ordered-window problem with <code>set</code>, and one top-k problem with <code>priority_queue</code>.</span></div>
+        <div class="spec-row"><span class="spec-k">Modern C++</span><span class="spec-v">Rewrite one index loop as a range loop and one pair iteration as a structured binding.</span></div>
+      </div>
+
+      <h2 id="glossary">Glossary</h2>
+      <p class="links"><a href="../glossary.html">Open full glossary</a></p>
+      <dl class="gloss">
+        <div id="g-value-semantics"><dt>1 · Value semantics</dt><dd>The rule that assigning or passing a normal object copies its value unless a reference or pointer is used.</dd></div>
+        <div id="g-reference"><dt>2 · Reference</dt><dd>An alias for an existing object. A mutable reference lets a function change the caller's object without copying it.</dd></div>
+        <div id="g-raii"><dt>3 · RAII</dt><dd>Resource acquisition is initialization. A resource is tied to object lifetime and released when the object is destroyed.</dd></div>
+        <div id="g-undefined-behavior"><dt>4 · Undefined behavior</dt><dd>Program behavior with no language-defined result, often caused by invalid indexes, dangling references, or dereferencing invalid iterators.</dd></div>
+      </dl>
+
+      <nav class="pager" aria-label="Chapter navigation">
+        <a class="btn" href="../index.html">Previous: Overview</a>
+        <a class="btn" href="arrays-hashing.html">Next: Arrays and hashing</a>
+      </nav>
+      <p class="end">*** · end of plate · ***</p>
+    </article>
+  </div>
+</div>
+<aside class="rail" id="rail" aria-label="Page ruler">
+  <div class="track" id="track">
+    <div class="cursor" id="cursor">
+      <span class="cursor-line" aria-hidden="true"></span>
+      <span class="cursor-num" id="readout">0.00</span>
+    </div>
+  </div>
+</aside>
+<script src="../assets/rail.js?v=2"></script>
+</body>
+</html>

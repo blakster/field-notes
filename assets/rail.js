@@ -764,6 +764,34 @@
     codeEl.dataset.highlighted = 'true'
   })
 
+  /* Word wrap toggles for code blocks */
+  document.querySelectorAll('.code-block').forEach(function (block) {
+    var head = block.querySelector('.code-head')
+    if (!head || head.querySelector('[data-wrap-toggle]')) return
+    var copyBtn = head.querySelector('[data-copy]')
+    var actions = document.createElement('div')
+    actions.className = 'code-actions'
+    var wrapBtn = document.createElement('button')
+    wrapBtn.type = 'button'
+    wrapBtn.className = 'btn btn-sm'
+    wrapBtn.setAttribute('data-wrap-toggle', '')
+    wrapBtn.setAttribute('aria-pressed', 'false')
+    wrapBtn.setAttribute('aria-label', 'Enable word wrap')
+    wrapBtn.textContent = 'Wrap'
+    wrapBtn.addEventListener('click', function () {
+      var next = block.getAttribute('data-wrap') !== 'true'
+      if (next) block.setAttribute('data-wrap', 'true')
+      else block.removeAttribute('data-wrap')
+      wrapBtn.setAttribute('aria-pressed', String(next))
+      wrapBtn.setAttribute('aria-label', next ? 'Disable word wrap' : 'Enable word wrap')
+      build()
+      paint()
+    })
+    actions.appendChild(wrapBtn)
+    if (copyBtn) actions.appendChild(copyBtn)
+    head.appendChild(actions)
+  })
+
   /* Copy buttons for code blocks */
   document.querySelectorAll('[data-copy]').forEach(function (btn) {
     var timer = 0

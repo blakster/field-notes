@@ -1367,16 +1367,24 @@ hr {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 8px 12px;
   padding: 8px 14px;
   background: var(--taste-ground);
   border-bottom: 1px solid var(--taste-line);
 }
 .code-label {
+  min-width: 0;
   font: 400 0.6875rem/0.9375rem var(--taste-mono);
   text-transform: uppercase;
   letter-spacing: .03em;
   color: var(--taste-ink-soft);
+}
+.code-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
 }
 .code-block pre {
   margin: 0;
@@ -1388,6 +1396,11 @@ hr {
   color: var(--taste-ink);
   background: var(--taste-code-bg);
   tab-size: 4;
+}
+.code-block[data-wrap="true"] pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow-x: hidden;
 }
 .code-block pre code {
   padding: 0;

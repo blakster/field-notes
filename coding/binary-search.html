@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&family=Silkscreen&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
-<link rel="stylesheet" href="../assets/notes.css?v=2">
+<link rel="stylesheet" href="../assets/notes.css?v=3">
 <script>try{var t=sessionStorage.getItem('field-notes-theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.setAttribute('data-theme','dark');if(localStorage.getItem('field-notes-reading-mode')==='true')document.documentElement.setAttribute('data-reading-mode','true');if(localStorage.getItem('field-notes-text-scale')==='large')document.documentElement.setAttribute('data-text-scale','large');}catch(e){}</script>
 </head>
 <body>
@@ -125,127 +125,128 @@
         <span class="cap r">[ exact miss trace ]</span>
 
         <div data-step data-note="Step 1. The interval starts as [0, 6]. mid is 3 and nums[3] is 6. Target 7 is larger, so discard [0, 3] and continue in [4, 6].">
-            <svg viewBox="0 0 560 170" fill="none" stroke="#0d3dff" stroke-width="1.3" role="img" aria-label="Probe 1">
-            <text x="24" y="22" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="10">TARGET 7 · PROBE 1</text>
+            <svg viewBox="0 0 560 184" fill="none" stroke="#0d3dff" stroke-width="1.3" role="img" aria-label="Probe 1: interval 0 to 6, mid 3 with value 6, discard 0 to 3">
+            <text x="24" y="22" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11">TARGET 7 · PROBE 1 · [0, 6]</text>
             <rect x="21" y="43" width="518" height="64" fill="#e9edfc" fill-opacity=".55" stroke-dasharray="4 3"/>
             <rect x="26" y="52" width="64" height="46" fill="#ffffff" stroke-width="1.3"/>
-            <text x="58" y="81" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="12">1</text>
-            <text x="58" y="118" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="8" fill-opacity=".65">0</text>
-            <text x="58" y="136" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="9">L</text>
+            <text x="58" y="81" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="14">1</text>
+            <text x="58" y="121" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11" fill-opacity=".75">0</text>
+            <text x="58" y="143" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="12">L</text>
             <rect x="100" y="52" width="64" height="46" fill="#ffffff" stroke-width="1.3"/>
-            <text x="132" y="81" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="12">3</text>
-            <text x="132" y="118" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="8" fill-opacity=".65">1</text>
+            <text x="132" y="81" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="14">3</text>
+            <text x="132" y="121" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11" fill-opacity=".75">1</text>
             <rect x="174" y="52" width="64" height="46" fill="#ffffff" stroke-width="1.3"/>
-            <text x="206" y="81" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="12">4</text>
-            <text x="206" y="118" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="8" fill-opacity=".65">2</text>
+            <text x="206" y="81" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="14">4</text>
+            <text x="206" y="121" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11" fill-opacity=".75">2</text>
             <rect x="248" y="52" width="64" height="46" fill="#0d3dff" fill-opacity=".18" stroke-width="1.8"/>
-            <text x="280" y="81" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="12">6</text>
-            <text x="280" y="118" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="8" fill-opacity=".65">3</text>
-            <text x="280" y="136" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="9">M</text>
+            <text x="280" y="81" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="14">6</text>
+            <text x="280" y="121" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11" fill-opacity=".75">3</text>
+            <text x="280" y="143" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="12">M</text>
             <rect x="322" y="52" width="64" height="46" fill="#ffffff" stroke-width="1.3"/>
-            <text x="354" y="81" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="12">8</text>
-            <text x="354" y="118" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="8" fill-opacity=".65">4</text>
+            <text x="354" y="81" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="14">8</text>
+            <text x="354" y="121" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11" fill-opacity=".75">4</text>
             <rect x="396" y="52" width="64" height="46" fill="#ffffff" stroke-width="1.3"/>
-            <text x="428" y="81" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="12">10</text>
-            <text x="428" y="118" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="8" fill-opacity=".65">5</text>
+            <text x="428" y="81" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="14">10</text>
+            <text x="428" y="121" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11" fill-opacity=".75">5</text>
             <rect x="470" y="52" width="64" height="46" fill="#ffffff" stroke-width="1.3"/>
-            <text x="502" y="81" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="12">14</text>
-            <text x="502" y="118" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="8" fill-opacity=".65">6</text>
-            <text x="502" y="136" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="9">R</text>
-            <text x="24" y="156" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="10">NUMS[3] = 6. TARGET IS LARGER, DISCARD [0, 3]. NEXT [4, 6].</text>
+            <text x="502" y="81" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="14">14</text>
+            <text x="502" y="121" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11" fill-opacity=".75">6</text>
+            <text x="502" y="143" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="12">R</text>
+            <text x="24" y="170" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11">NUMS[3] = 6 &lt; 7 · DISCARD [0, 3] · NEXT [4, 6]</text>
             </svg>
         </div>
 
         <div data-step data-note="Step 2. The active interval is [4, 6]. mid is 5 and nums[5] is 10. Target 7 is smaller, so discard [5, 6] and continue in [4, 4].">
-            <svg viewBox="0 0 560 170" fill="none" stroke="#0d3dff" stroke-width="1.3" role="img" aria-label="Probe 2">
-            <text x="24" y="22" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="10">TARGET 7 · PROBE 2</text>
+            <svg viewBox="0 0 560 184" fill="none" stroke="#0d3dff" stroke-width="1.3" role="img" aria-label="Probe 2: interval 4 to 6, mid 5 with value 10, discard 5 to 6">
+            <text x="24" y="22" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11">TARGET 7 · PROBE 2 · [4, 6]</text>
             <rect x="317" y="43" width="222" height="64" fill="#e9edfc" fill-opacity=".55" stroke-dasharray="4 3"/>
-            <rect x="26" y="52" width="64" height="46" fill="#f4f5f9" fill-opacity=".48" stroke-width="1.3"/>
-            <text x="58" y="81" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="12">1</text>
-            <text x="58" y="118" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="8" fill-opacity=".65">0</text>
-            <rect x="100" y="52" width="64" height="46" fill="#f4f5f9" fill-opacity=".48" stroke-width="1.3"/>
-            <text x="132" y="81" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="12">3</text>
-            <text x="132" y="118" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="8" fill-opacity=".65">1</text>
-            <rect x="174" y="52" width="64" height="46" fill="#f4f5f9" fill-opacity=".48" stroke-width="1.3"/>
-            <text x="206" y="81" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="12">4</text>
-            <text x="206" y="118" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="8" fill-opacity=".65">2</text>
-            <rect x="248" y="52" width="64" height="46" fill="#f4f5f9" fill-opacity=".48" stroke-width="1.3"/>
-            <text x="280" y="81" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="12">6</text>
-            <text x="280" y="118" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="8" fill-opacity=".65">3</text>
+            <rect x="26" y="52" width="64" height="46" fill="#f4f5f9" fill-opacity=".55" stroke-opacity=".45" stroke-width="1.3"/>
+            <text x="58" y="81" text-anchor="middle" fill="#0d3dff" fill-opacity=".55" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="14">1</text>
+            <text x="58" y="121" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11" fill-opacity=".5">0</text>
+            <rect x="100" y="52" width="64" height="46" fill="#f4f5f9" fill-opacity=".55" stroke-opacity=".45" stroke-width="1.3"/>
+            <text x="132" y="81" text-anchor="middle" fill="#0d3dff" fill-opacity=".55" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="14">3</text>
+            <text x="132" y="121" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11" fill-opacity=".5">1</text>
+            <rect x="174" y="52" width="64" height="46" fill="#f4f5f9" fill-opacity=".55" stroke-opacity=".45" stroke-width="1.3"/>
+            <text x="206" y="81" text-anchor="middle" fill="#0d3dff" fill-opacity=".55" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="14">4</text>
+            <text x="206" y="121" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11" fill-opacity=".5">2</text>
+            <rect x="248" y="52" width="64" height="46" fill="#f4f5f9" fill-opacity=".55" stroke-opacity=".45" stroke-width="1.3"/>
+            <text x="280" y="81" text-anchor="middle" fill="#0d3dff" fill-opacity=".55" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="14">6</text>
+            <text x="280" y="121" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11" fill-opacity=".5">3</text>
             <rect x="322" y="52" width="64" height="46" fill="#ffffff" stroke-width="1.3"/>
-            <text x="354" y="81" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="12">8</text>
-            <text x="354" y="118" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="8" fill-opacity=".65">4</text>
-            <text x="354" y="136" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="9">L</text>
+            <text x="354" y="81" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="14">8</text>
+            <text x="354" y="121" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11" fill-opacity=".75">4</text>
+            <text x="354" y="143" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="12">L</text>
             <rect x="396" y="52" width="64" height="46" fill="#0d3dff" fill-opacity=".18" stroke-width="1.8"/>
-            <text x="428" y="81" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="12">10</text>
-            <text x="428" y="118" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="8" fill-opacity=".65">5</text>
-            <text x="428" y="136" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="9">M</text>
+            <text x="428" y="81" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="14">10</text>
+            <text x="428" y="121" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11" fill-opacity=".75">5</text>
+            <text x="428" y="143" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="12">M</text>
             <rect x="470" y="52" width="64" height="46" fill="#ffffff" stroke-width="1.3"/>
-            <text x="502" y="81" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="12">14</text>
-            <text x="502" y="118" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="8" fill-opacity=".65">6</text>
-            <text x="502" y="136" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="9">R</text>
-            <text x="24" y="156" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="10">NUMS[5] = 10. TARGET IS SMALLER, DISCARD [5, 6]. NEXT [4, 4].</text>
+            <text x="502" y="81" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="14">14</text>
+            <text x="502" y="121" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11" fill-opacity=".75">6</text>
+            <text x="502" y="143" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="12">R</text>
+            <text x="24" y="170" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11">NUMS[5] = 10 &gt; 7 · DISCARD [5, 6] · NEXT [4, 4]</text>
             </svg>
         </div>
 
         <div data-step data-note="Step 3. The only active index is 4 and nums[4] is 8. Target 7 is smaller, so right becomes 3. The next interval is empty.">
-            <svg viewBox="0 0 560 170" fill="none" stroke="#0d3dff" stroke-width="1.3" role="img" aria-label="Probe 3">
-            <text x="24" y="22" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="10">TARGET 7 · PROBE 3</text>
+            <svg viewBox="0 0 560 184" fill="none" stroke="#0d3dff" stroke-width="1.3" role="img" aria-label="Probe 3: single index 4 with value 8, right becomes 3">
+            <text x="24" y="22" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11">TARGET 7 · PROBE 3 · [4, 4]</text>
             <rect x="317" y="43" width="74" height="64" fill="#e9edfc" fill-opacity=".55" stroke-dasharray="4 3"/>
-            <rect x="26" y="52" width="64" height="46" fill="#f4f5f9" fill-opacity=".48" stroke-width="1.3"/>
-            <text x="58" y="81" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="12">1</text>
-            <text x="58" y="118" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="8" fill-opacity=".65">0</text>
-            <rect x="100" y="52" width="64" height="46" fill="#f4f5f9" fill-opacity=".48" stroke-width="1.3"/>
-            <text x="132" y="81" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="12">3</text>
-            <text x="132" y="118" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="8" fill-opacity=".65">1</text>
-            <rect x="174" y="52" width="64" height="46" fill="#f4f5f9" fill-opacity=".48" stroke-width="1.3"/>
-            <text x="206" y="81" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="12">4</text>
-            <text x="206" y="118" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="8" fill-opacity=".65">2</text>
-            <rect x="248" y="52" width="64" height="46" fill="#f4f5f9" fill-opacity=".48" stroke-width="1.3"/>
-            <text x="280" y="81" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="12">6</text>
-            <text x="280" y="118" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="8" fill-opacity=".65">3</text>
+            <rect x="26" y="52" width="64" height="46" fill="#f4f5f9" fill-opacity=".55" stroke-opacity=".45" stroke-width="1.3"/>
+            <text x="58" y="81" text-anchor="middle" fill="#0d3dff" fill-opacity=".55" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="14">1</text>
+            <text x="58" y="121" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11" fill-opacity=".5">0</text>
+            <rect x="100" y="52" width="64" height="46" fill="#f4f5f9" fill-opacity=".55" stroke-opacity=".45" stroke-width="1.3"/>
+            <text x="132" y="81" text-anchor="middle" fill="#0d3dff" fill-opacity=".55" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="14">3</text>
+            <text x="132" y="121" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11" fill-opacity=".5">1</text>
+            <rect x="174" y="52" width="64" height="46" fill="#f4f5f9" fill-opacity=".55" stroke-opacity=".45" stroke-width="1.3"/>
+            <text x="206" y="81" text-anchor="middle" fill="#0d3dff" fill-opacity=".55" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="14">4</text>
+            <text x="206" y="121" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11" fill-opacity=".5">2</text>
+            <rect x="248" y="52" width="64" height="46" fill="#f4f5f9" fill-opacity=".55" stroke-opacity=".45" stroke-width="1.3"/>
+            <text x="280" y="81" text-anchor="middle" fill="#0d3dff" fill-opacity=".55" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="14">6</text>
+            <text x="280" y="121" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11" fill-opacity=".5">3</text>
             <rect x="322" y="52" width="64" height="46" fill="#0d3dff" fill-opacity=".18" stroke-width="1.8"/>
-            <text x="354" y="81" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="12">8</text>
-            <text x="354" y="118" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="8" fill-opacity=".65">4</text>
-            <text x="354" y="136" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="9">LMR</text>
-            <rect x="396" y="52" width="64" height="46" fill="#f4f5f9" fill-opacity=".48" stroke-width="1.3"/>
-            <text x="428" y="81" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="12">10</text>
-            <text x="428" y="118" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="8" fill-opacity=".65">5</text>
-            <rect x="470" y="52" width="64" height="46" fill="#f4f5f9" fill-opacity=".48" stroke-width="1.3"/>
-            <text x="502" y="81" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="12">14</text>
-            <text x="502" y="118" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="8" fill-opacity=".65">6</text>
-            <text x="24" y="156" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="10">NUMS[4] = 8. TARGET IS SMALLER, SET RIGHT = 3. NEXT INTERVAL IS EMPTY.</text>
+            <text x="354" y="81" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="14">8</text>
+            <text x="354" y="121" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11" fill-opacity=".75">4</text>
+            <text x="354" y="143" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="12">L M R</text>
+            <rect x="396" y="52" width="64" height="46" fill="#f4f5f9" fill-opacity=".55" stroke-opacity=".45" stroke-width="1.3"/>
+            <text x="428" y="81" text-anchor="middle" fill="#0d3dff" fill-opacity=".55" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="14">10</text>
+            <text x="428" y="121" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11" fill-opacity=".5">5</text>
+            <rect x="470" y="52" width="64" height="46" fill="#f4f5f9" fill-opacity=".55" stroke-opacity=".45" stroke-width="1.3"/>
+            <text x="502" y="81" text-anchor="middle" fill="#0d3dff" fill-opacity=".55" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="14">14</text>
+            <text x="502" y="121" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11" fill-opacity=".5">6</text>
+            <text x="24" y="170" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11">NUMS[4] = 8 &gt; 7 · SET RIGHT = 3 · NEXT EMPTY [4, 3]</text>
             </svg>
         </div>
 
         <div data-step data-note="Step 4. left is 4 and right is 3, so the inclusive interval is empty. Exact search returns -1. Target 7 is absent.">
-            <svg viewBox="0 0 560 170" fill="none" stroke="#0d3dff" stroke-width="1.3" role="img" aria-label="Empty interval">
-            <text x="24" y="22" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="10">TARGET 7 · EMPTY INTERVAL</text>
-            <rect x="26" y="52" width="64" height="46" fill="#f4f5f9" fill-opacity=".48" stroke-width="1.3"/>
-            <text x="58" y="81" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="12">1</text>
-            <text x="58" y="118" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="8" fill-opacity=".65">0</text>
-            <rect x="100" y="52" width="64" height="46" fill="#f4f5f9" fill-opacity=".48" stroke-width="1.3"/>
-            <text x="132" y="81" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="12">3</text>
-            <text x="132" y="118" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="8" fill-opacity=".65">1</text>
-            <rect x="174" y="52" width="64" height="46" fill="#f4f5f9" fill-opacity=".48" stroke-width="1.3"/>
-            <text x="206" y="81" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="12">4</text>
-            <text x="206" y="118" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="8" fill-opacity=".65">2</text>
-            <rect x="248" y="52" width="64" height="46" fill="#f4f5f9" fill-opacity=".48" stroke-width="1.3"/>
-            <text x="280" y="81" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="12">6</text>
-            <text x="280" y="118" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="8" fill-opacity=".65">3</text>
-            <text x="280" y="136" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="9">R</text>
-            <rect x="322" y="52" width="64" height="46" fill="#f4f5f9" fill-opacity=".48" stroke-width="1.3"/>
-            <text x="354" y="81" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="12">8</text>
-            <text x="354" y="118" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="8" fill-opacity=".65">4</text>
-            <text x="354" y="136" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="9">L</text>
-            <rect x="396" y="52" width="64" height="46" fill="#f4f5f9" fill-opacity=".48" stroke-width="1.3"/>
-            <text x="428" y="81" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="12">10</text>
-            <text x="428" y="118" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="8" fill-opacity=".65">5</text>
-            <rect x="470" y="52" width="64" height="46" fill="#f4f5f9" fill-opacity=".48" stroke-width="1.3"/>
-            <text x="502" y="81" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="12">14</text>
-            <text x="502" y="118" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="8" fill-opacity=".65">6</text>
-            <line x1="238" y1="132" x2="322" y2="132" stroke-dasharray="4 3"/>
-            <text x="238" y="151" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="10">LEFT = 4, RIGHT = 3 · EMPTY INTERVAL</text>
+            <svg viewBox="0 0 560 184" fill="none" stroke="#0d3dff" stroke-width="1.3" role="img" aria-label="Empty interval: right is 3 and left is 4, search stops and returns -1">
+            <text x="24" y="22" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11">TARGET 7 · EMPTY [4, 3]</text>
+            <rect x="26" y="52" width="64" height="46" fill="#f4f5f9" fill-opacity=".55" stroke-opacity=".45" stroke-width="1.3"/>
+            <text x="58" y="81" text-anchor="middle" fill="#0d3dff" fill-opacity=".55" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="14">1</text>
+            <text x="58" y="121" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11" fill-opacity=".5">0</text>
+            <rect x="100" y="52" width="64" height="46" fill="#f4f5f9" fill-opacity=".55" stroke-opacity=".45" stroke-width="1.3"/>
+            <text x="132" y="81" text-anchor="middle" fill="#0d3dff" fill-opacity=".55" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="14">3</text>
+            <text x="132" y="121" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11" fill-opacity=".5">1</text>
+            <rect x="174" y="52" width="64" height="46" fill="#f4f5f9" fill-opacity=".55" stroke-opacity=".45" stroke-width="1.3"/>
+            <text x="206" y="81" text-anchor="middle" fill="#0d3dff" fill-opacity=".55" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="14">4</text>
+            <text x="206" y="121" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11" fill-opacity=".5">2</text>
+            <rect x="248" y="52" width="64" height="46" fill="#f4f5f9" fill-opacity=".55" stroke-opacity=".45" stroke-width="1.3"/>
+            <text x="280" y="81" text-anchor="middle" fill="#0d3dff" fill-opacity=".55" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="14">6</text>
+            <text x="280" y="121" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11" fill-opacity=".75">3</text>
+            <text x="280" y="143" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="12">R</text>
+            <line x1="317" y1="43" x2="317" y2="107" stroke-dasharray="4 3"/>
+            <text x="317" y="143" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11">&lt;</text>
+            <rect x="322" y="52" width="64" height="46" fill="#f4f5f9" fill-opacity=".55" stroke-opacity=".45" stroke-width="1.3"/>
+            <text x="354" y="81" text-anchor="middle" fill="#0d3dff" fill-opacity=".55" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="14">8</text>
+            <text x="354" y="121" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11" fill-opacity=".75">4</text>
+            <text x="354" y="143" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="12">L</text>
+            <rect x="396" y="52" width="64" height="46" fill="#f4f5f9" fill-opacity=".55" stroke-opacity=".45" stroke-width="1.3"/>
+            <text x="428" y="81" text-anchor="middle" fill="#0d3dff" fill-opacity=".55" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="14">10</text>
+            <text x="428" y="121" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11" fill-opacity=".5">5</text>
+            <rect x="470" y="52" width="64" height="46" fill="#f4f5f9" fill-opacity=".55" stroke-opacity=".45" stroke-width="1.3"/>
+            <text x="502" y="81" text-anchor="middle" fill="#0d3dff" fill-opacity=".55" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="14">14</text>
+            <text x="502" y="121" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11" fill-opacity=".5">6</text>
+            <text x="24" y="170" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11">LEFT = 4 &gt; RIGHT = 3 · EMPTY INTERVAL · RETURN -1</text>
             </svg>
         </div>
 
@@ -712,44 +713,67 @@ int shipWithinDays(const vector&lt;int&gt;&amp; weights, int days) {
 
         <div data-step data-note="Step 2. In interval [4..6], the values are [0, 1, 2]. The left side [0..1] is sorted and contains 0 in [0, 1), so set right = mid - 1 = 4.">
           <svg viewBox="0 0 560 162" fill="none" stroke="#0d3dff" stroke-width="1.3" role="img" aria-label="Rotated array step 2 narrowing to index 4">
-            <polyline points="42,92 108,74 174,56 240,38" stroke-opacity=".2"/>
+            <polyline points="42,92 108,74 174,56 240,38" stroke-opacity=".24"/>
+            <line x1="240" y1="38" x2="306" y2="128" stroke-dasharray="3 3" stroke-opacity=".2"/>
             <polyline points="306,128 372,110 438,92" stroke-width="2"/>
             <rect x="290" y="76" width="166" height="62" fill="#0d3dff" fill-opacity=".1" stroke-dasharray="3 3"/>
             <text x="298" y="92" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="10">ACTIVE [0, 1, 2]</text>
+            <circle cx="42" cy="92" r="4" fill="#ffffff" opacity=".32"/>
+            <circle cx="108" cy="74" r="4" fill="#ffffff" opacity=".32"/>
+            <circle cx="174" cy="56" r="4" fill="#ffffff" opacity=".32"/>
+            <circle cx="240" cy="38" r="4" fill="#ffffff" opacity=".32"/>
             <circle cx="306" cy="128" r="5" fill="#ffffff" stroke-width="1.8"/>
             <circle cx="372" cy="110" r="5" fill="#0d3dff"/>
             <circle cx="438" cy="92" r="4" fill="#ffffff"/>
-            <text x="296" y="152" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11">0(L)</text>
-            <text x="362" y="152" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11">1(M)</text>
-            <text x="428" y="152" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11">2(R)</text>
-            <text x="42" y="42" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="10">DISCARDED HALF</text>
-            <text x="296" y="42" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="10">0 INSIDE [0,1), RIGHT = 4</text>
+            <text x="36" y="148" fill="#0d3dff" fill-opacity=".38" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11">4</text>
+            <text x="104" y="148" fill="#0d3dff" fill-opacity=".38" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11">5</text>
+            <text x="170" y="148" fill="#0d3dff" fill-opacity=".38" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11">6</text>
+            <text x="236" y="148" fill="#0d3dff" fill-opacity=".38" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11">7</text>
+            <text x="296" y="148" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11">0(L)</text>
+            <text x="362" y="148" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11">1(M)</text>
+            <text x="428" y="148" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11">2(R)</text>
+            <text x="42" y="40" fill="#0d3dff" fill-opacity=".65" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="10">DISCARDED HALF</text>
+            <text x="296" y="40" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="10">0 INSIDE [0,1), RIGHT = 4</text>
           </svg>
         </div>
 
         <div data-step data-note="Step 3. In interval [4..4], nums[mid] == 0, so return 4. For absent target 8, the loop exits at left=7 and right=6, so it returns -1.">
           <svg viewBox="0 0 560 162" fill="none" stroke="#0d3dff" stroke-width="1.3" role="img" aria-label="Rotated array step 3 finding target at index 4">
-            <polyline points="42,92 108,74 174,56 240,38" stroke-opacity=".18"/>
-            <polyline points="306,128 372,110 438,92" stroke-opacity=".22"/>
-            <rect x="278" y="96" width="56" height="44" fill="#0d3dff" fill-opacity=".18" stroke-width="1.8"/>
-            <circle cx="306" cy="120" r="6" fill="#0d3dff"/>
-            <text x="266" y="154" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11">L=M=R=4, RETURN 4</text>
-            <text x="42" y="46" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="10">INVARIANT HELD AT EVERY STEP</text>
-            <text x="42" y="64" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="10">TARGET=8 ENDS AT L=7, R=6, RETURN -1</text>
+            <polyline points="42,92 108,74 174,56 240,38" stroke-opacity=".2"/>
+            <line x1="240" y1="38" x2="306" y2="128" stroke-dasharray="3 3" stroke-opacity=".18"/>
+            <polyline points="306,128 372,110 438,92" stroke-opacity=".24"/>
+            <rect x="284" y="106" width="44" height="32" fill="#0d3dff" fill-opacity=".18" stroke-width="1.8"/>
+            <circle cx="42" cy="92" r="4" fill="#ffffff" opacity=".28"/>
+            <circle cx="108" cy="74" r="4" fill="#ffffff" opacity=".28"/>
+            <circle cx="174" cy="56" r="4" fill="#ffffff" opacity=".28"/>
+            <circle cx="240" cy="38" r="4" fill="#ffffff" opacity=".28"/>
+            <circle cx="306" cy="128" r="6" fill="#0d3dff"/>
+            <circle cx="372" cy="110" r="4" fill="#ffffff" opacity=".28"/>
+            <circle cx="438" cy="92" r="4" fill="#ffffff" opacity=".28"/>
+            <text x="36" y="148" fill="#0d3dff" fill-opacity=".35" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11">4</text>
+            <text x="104" y="148" fill="#0d3dff" fill-opacity=".35" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11">5</text>
+            <text x="170" y="148" fill="#0d3dff" fill-opacity=".35" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11">6</text>
+            <text x="236" y="148" fill="#0d3dff" fill-opacity=".35" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11">7</text>
+            <text x="286" y="148" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11">0(LMR)</text>
+            <text x="368" y="148" fill="#0d3dff" fill-opacity=".35" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11">1</text>
+            <text x="434" y="148" fill="#0d3dff" fill-opacity=".35" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11">2</text>
+            <text x="42" y="40" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="10">L = M = R = 4 · NUMS[4] == 0 · RETURN 4</text>
+            <text x="42" y="58" fill="#0d3dff" fill-opacity=".75" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="10">ABSENT TARGET 8 EXITS AT L = 7, R = 6 → -1</text>
           </svg>
         </div>
 
         <div data-step data-note="Target 8 shows why early exit fails. In [4,5,6,7,8,0,1,2], the sorted left half [4..7] excludes 8, yet 8 is in the right half before the rotation point.">
           <svg viewBox="0 0 560 162" fill="none" stroke="#0d3dff" stroke-width="1.3" role="img" aria-label="Counterexample showing 8 in the unsorted right half before the pivot drop">
+            <text x="24" y="16" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="10">SEPARATE INPUT · [4,5,6,7,8,0,1,2] · TARGET 8</text>
             <polyline points="36,96 96,80 156,64 216,48 276,30" stroke-width="2"/>
             <line x1="276" y1="30" x2="336" y2="128" stroke-dasharray="3 3"/>
             <polyline points="336,128 396,112 456,96"/>
             <rect x="24" y="38" width="206" height="72" fill="#e9edfc" fill-opacity=".65" stroke-dasharray="3 3"/>
-            <rect x="252" y="14" width="224" height="122" fill="#0d3dff" fill-opacity=".1"/>
+            <rect x="252" y="22" width="224" height="114" fill="#0d3dff" fill-opacity=".1"/>
             <circle cx="216" cy="48" r="5" fill="#0d3dff"/>
             <circle cx="276" cy="30" r="6" fill="#ffffff" stroke-width="2"/>
             <text x="34" y="54" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="10">SORTED [4..7]</text>
-            <text x="292" y="34" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="10">8 LIVES HERE!</text>
+            <text x="292" y="38" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="10">8 LIVES HERE!</text>
             <text x="30" y="150" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="10">4    5    6    7(M)  8*   0    1    2</text>
           </svg>
         </div>
@@ -874,6 +898,6 @@ int shipWithinDays(const vector&lt;int&gt;&amp; weights, int days) {
     </div>
   </div>
 </aside>
-<script src="../assets/rail.js?v=3"></script>
+<script src="../assets/rail.js?v=4"></script>
 </body>
 </html>

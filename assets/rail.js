@@ -255,8 +255,17 @@
     var recallTargets = [].slice.call(document.querySelectorAll('.code-block pre, .card .out, .spec-v'))
     function setRecallTabbing(enabled) {
       recallTargets.forEach(function (el) {
-        if (enabled) el.setAttribute('tabindex', '0')
-        else el.removeAttribute('tabindex')
+        if (enabled) {
+          el.setAttribute('tabindex', '0')
+          el.setAttribute('role', 'button')
+          el.setAttribute('aria-pressed', 'false')
+          el.setAttribute('aria-label', 'Reveal masked answer')
+        } else {
+          el.removeAttribute('tabindex')
+          el.removeAttribute('role')
+          el.removeAttribute('aria-pressed')
+          el.removeAttribute('aria-label')
+        }
       })
     }
     maskBtn.addEventListener('click', function () {
@@ -356,8 +365,11 @@
 
   /* Click any blurred element under Cold-Recall Mask to reveal/hide individually */
   function toggleRecallTarget(target) {
-    if (target.getAttribute('data-unmasked') === 'true') target.removeAttribute('data-unmasked')
-    else target.setAttribute('data-unmasked', 'true')
+    var revealed = target.getAttribute('data-unmasked') !== 'true'
+    if (revealed) target.setAttribute('data-unmasked', 'true')
+    else target.removeAttribute('data-unmasked')
+    target.setAttribute('aria-pressed', String(revealed))
+    target.setAttribute('aria-label', revealed ? 'Hide answer' : 'Reveal masked answer')
   }
 
   document.addEventListener('click', function (e) {
@@ -565,18 +577,34 @@
     lb.setAttribute('role', 'dialog')
     lb.setAttribute('aria-modal', 'true')
     lb.setAttribute('aria-label', 'Enlarged figure')
-    lb.innerHTML = '<div class="lightbox-panel"><div class="lightbox-head"><p class="lightbox-title"></p><button type="button" class="btn btn-sm" data-lb-close>Close<span class="kbd-hint"> (Esc)</span></button></div><div class="lightbox-stage"></div></div>'
+    lb.innerHTML = '<div class="lightbox-panel"><div class="lightbox-head"><p class="lightbox-title"></p><div class="lightbox-head-actions"><button type="button" class="btn btn-sm lightbox-zoom-btn" data-lb-zoom aria-pressed="false">Zoom</button><button type="button" class="btn btn-sm" data-lb-close>Close<span class="kbd-hint"> (Esc)</span></button></div></div><div class="lightbox-stage"></div><p class="lightbox-caption" hidden></p></div>'
     document.body.appendChild(lb)
 
     var lbPanel = lb.querySelector('.lightbox-panel')
     var lbTitle = lb.querySelector('.lightbox-title')
     var lbStage = lb.querySelector('.lightbox-stage')
+    var lbCaption = lb.querySelector('.lightbox-caption')
+    var lbZoom = lb.querySelector('[data-lb-zoom]')
     var lbClose = lb.querySelector('[data-lb-close]')
     var lastTrigger = null
     var openedByKeyboard = false
     var lbBackdropAnim = null
     var lbPanelAnim = null
     var isClosing = false
+
+    function setLightboxZoom(zoomed) {
+      if (zoomed) lb.setAttribute('data-zoomed', 'true')
+      else lb.removeAttribute('data-zoomed')
+      if (lbZoom) {
+        lbZoom.setAttribute('aria-pressed', String(zoomed))
+        lbZoom.textContent = zoomed ? 'Fit' : 'Zoom'
+      }
+    }
+    if (lbZoom) {
+      lbZoom.addEventListener('click', function () {
+        setLightboxZoom(lb.getAttribute('data-zoomed') !== 'true')
+      })
+    }
 
     function cancelLightboxAnims() {
       if (lbBackdropAnim) { lbBackdropAnim.cancel(); lbBackdropAnim = null }
@@ -593,8 +621,13 @@
       function finishClose() {
         isClosing = false
         lb.hidden = true
+        setLightboxZoom(false)
         root.removeAttribute('data-lightbox-open')
         lbStage.innerHTML = ''
+        if (lbCaption) {
+          lbCaption.textContent = ''
+          lbCaption.hidden = true
+        }
         if (shouldRestoreFocus && restoreEl && restoreEl.focus) {
           restoreEl.focus()
         } else if (document.activeElement && document.activeElement.blur) {
@@ -627,7 +660,22 @@
       var plate = svg.closest('.plate')
       var capL = plate ? plate.querySelector('.cap.l') : null
       var capR = plate ? plate.querySelector('.cap.r') : null
-      lbTitle.textContent = [capL ? capL.textContent : 'Figure', capR ? capR.textContent : ''].filter(Boolean).join(' · ')
+      var stepEl = svg.closest('[data-step]')
+      var stepStatus = plate ? plate.querySelector('.plate-step-status') : null
+      var titleParts = [capL ? capL.textContent : 'Figure', capR ? capR.textContent : '']
+      if (stepStatus && stepStatus.textContent) titleParts.push(stepStatus.textContent)
+      lbTitle.textContent = titleParts.filter(Boolean).join(' · ')
+      var stepNote = stepEl ? stepEl.getAttribute('data-note') : ''
+      if (lbCaption) {
+        if (stepNote) {
+          lbCaption.textContent = stepNote
+          lbCaption.hidden = false
+        } else {
+          lbCaption.textContent = ''
+          lbCaption.hidden = true
+        }
+      }
+      setLightboxZoom(false)
       lbStage.innerHTML = ''
       var clone = svg.cloneNode(true)
       clone.removeAttribute('tabindex')
@@ -644,7 +692,9 @@
         lbBackdropAnim = lb.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: EASE_OUT })
         lbPanelAnim = lbPanel.animate(panelKf, { duration: 180, easing: EASE_OUT })
       }
-      if (openedByKeyboard) lbClose.focus()
+      if (lbClose.focus) {
+        try { lbClose.focus({ preventScroll: true }) } catch (err) { lbClose.focus() }
+      }
     }
 
     lbClose.addEventListener('click', closeLightbox)
@@ -652,7 +702,26 @@
       if (e.target === lb) closeLightbox()
     })
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && !lb.hidden) closeLightbox()
+      if (lb.hidden) return
+      if (e.key === 'Escape') {
+        closeLightbox()
+        return
+      }
+      if (e.key === 'Tab') {
+        var focusables = [].slice.call(lbPanel.querySelectorAll('button, [href], [tabindex]:not([tabindex="-1"])')).filter(function (el) {
+          return !el.disabled && el.offsetParent !== null
+        })
+        if (!focusables.length) return
+        var first = focusables[0]
+        var last = focusables[focusables.length - 1]
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault()
+          last.focus()
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault()
+          first.focus()
+        }
+      }
     })
 
     plateSvgs.forEach(function (svg) {
@@ -723,38 +792,43 @@
   document.querySelectorAll('[data-stepper]').forEach(function (plate) {
     var steps = [].slice.call(plate.querySelectorAll('[data-step]'))
     var noteEl = plate.querySelector('[data-step-note]')
+    var bar = plate.querySelector('.plate-bar')
+    var actions = plate.querySelector('.plate-actions')
     var prevBtn = plate.querySelector('[data-step-prev]')
     var nextBtn = plate.querySelector('[data-step-next]')
     var modeBtns = [].slice.call(plate.querySelectorAll('[data-step-jump]'))
     if (!steps.length) return
     var idx = -1
-    var activeAnim = null
+    var statusEl = null
 
-    function render(nextIdx, animate) {
+    plate.setAttribute('data-stepper-ready', 'true')
+    if (noteEl) {
+      noteEl.setAttribute('aria-live', 'polite')
+      noteEl.setAttribute('aria-atomic', 'true')
+    }
+    if (bar && actions) {
+      var controls = document.createElement('div')
+      controls.className = 'plate-controls'
+      statusEl = document.createElement('p')
+      statusEl.className = 'plate-step-status'
+      statusEl.setAttribute('aria-hidden', 'true')
+      controls.appendChild(actions)
+      controls.appendChild(statusEl)
+      bar.insertBefore(controls, bar.firstChild)
+    }
+
+    function render(nextIdx) {
       var target = (nextIdx + steps.length) % steps.length
       if (target === idx) return
       idx = target
-
-      if (activeAnim) {
-        activeAnim.cancel()
-        activeAnim = null
-      }
 
       steps.forEach(function (s, i) {
         s.style.display = i === idx ? '' : 'none'
       })
 
-      if (animate && !prefersReducedMotion()) {
-        var el = steps[idx]
-        if (el && el.animate) {
-          var keyframes = [
-            { opacity: 0, transform: 'scale(0.985)' },
-            { opacity: 1, transform: 'scale(1)' }
-          ]
-          activeAnim = el.animate(keyframes, { duration: 180, easing: EASE_OUT })
-        }
+      if (statusEl) {
+        statusEl.textContent = 'Step ' + (idx + 1) + ' of ' + steps.length
       }
-
       if (noteEl) {
         noteEl.textContent = steps[idx].getAttribute('data-note') || ''
       }
@@ -763,12 +837,24 @@
       })
     }
 
-    if (prevBtn) prevBtn.addEventListener('click', function () { render(idx - 1, true) })
-    if (nextBtn) nextBtn.addEventListener('click', function () { render(idx + 1, true) })
+    if (prevBtn) prevBtn.addEventListener('click', function () { render(idx - 1) })
+    if (nextBtn) nextBtn.addEventListener('click', function () { render(idx + 1) })
     modeBtns.forEach(function (b, i) {
-      b.addEventListener('click', function () { render(i, true) })
+      b.addEventListener('click', function () { render(i) })
+      b.addEventListener('keydown', function (e) {
+        var next = -1
+        if (e.key === 'ArrowRight') next = Math.min(steps.length - 1, i + 1)
+        else if (e.key === 'ArrowLeft') next = Math.max(0, i - 1)
+        else if (e.key === 'Home') next = 0
+        else if (e.key === 'End') next = steps.length - 1
+        if (next >= 0 && next !== i) {
+          e.preventDefault()
+          render(next)
+          modeBtns[next].focus()
+        }
+      })
     })
-    render(0, false)
+    render(0)
   })
 
   /* Table of Contents LIST / GRID view toggle (notes/index.html) */

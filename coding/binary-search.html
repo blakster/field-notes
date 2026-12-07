@@ -73,7 +73,7 @@
 
       <div class="card">
         <div class="in"><span class="k accent">Try</span><span>Before reading further, write or say how you would solve this exact lookup problem. How many comparisons does your method need in the worst case?</span></div>
-        <div class="out"><span class="k">Check</span><p>Linear scan needs up to <code>n</code> comparisons. Binary search needs at most about <code>log2 n</code> comparisons because every comparison discards half of the remaining interval.</p></div>
+        <div class="out"><span class="k">Check</span><p>Linear scan needs up to <code>n</code> comparisons because it may inspect every position. It does not use the sorted-order promise.</p></div>
       </div>
 
       <h3>The obvious approach</h3>
@@ -120,6 +120,146 @@
         </table>
       </div>
 
+      <div class="plate" data-stepper id="exact-miss-stepper">
+        <span class="cap l">Fig_001</span>
+        <span class="cap r">[ exact miss trace ]</span>
+
+        <div data-step data-note="Step 1. The interval starts as [0, 6]. mid is 3 and nums[3] is 6. Target 7 is larger, so discard [0, 3] and continue in [4, 6].">
+            <svg viewBox="0 0 560 170" fill="none" stroke="#0d3dff" stroke-width="1.3" role="img" aria-label="Probe 1">
+            <text x="24" y="22" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="10">TARGET 7 · PROBE 1</text>
+            <rect x="21" y="43" width="518" height="64" fill="#e9edfc" fill-opacity=".55" stroke-dasharray="4 3"/>
+            <rect x="26" y="52" width="64" height="46" fill="#ffffff" stroke-width="1.3"/>
+            <text x="58" y="81" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="12">1</text>
+            <text x="58" y="118" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="8" fill-opacity=".65">0</text>
+            <text x="58" y="136" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="9">L</text>
+            <rect x="100" y="52" width="64" height="46" fill="#ffffff" stroke-width="1.3"/>
+            <text x="132" y="81" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="12">3</text>
+            <text x="132" y="118" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="8" fill-opacity=".65">1</text>
+            <rect x="174" y="52" width="64" height="46" fill="#ffffff" stroke-width="1.3"/>
+            <text x="206" y="81" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="12">4</text>
+            <text x="206" y="118" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="8" fill-opacity=".65">2</text>
+            <rect x="248" y="52" width="64" height="46" fill="#0d3dff" fill-opacity=".18" stroke-width="1.8"/>
+            <text x="280" y="81" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="12">6</text>
+            <text x="280" y="118" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="8" fill-opacity=".65">3</text>
+            <text x="280" y="136" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="9">M</text>
+            <rect x="322" y="52" width="64" height="46" fill="#ffffff" stroke-width="1.3"/>
+            <text x="354" y="81" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="12">8</text>
+            <text x="354" y="118" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="8" fill-opacity=".65">4</text>
+            <rect x="396" y="52" width="64" height="46" fill="#ffffff" stroke-width="1.3"/>
+            <text x="428" y="81" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="12">10</text>
+            <text x="428" y="118" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="8" fill-opacity=".65">5</text>
+            <rect x="470" y="52" width="64" height="46" fill="#ffffff" stroke-width="1.3"/>
+            <text x="502" y="81" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="12">14</text>
+            <text x="502" y="118" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="8" fill-opacity=".65">6</text>
+            <text x="502" y="136" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="9">R</text>
+            <text x="24" y="156" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="10">NUMS[3] = 6. TARGET IS LARGER, DISCARD [0, 3]. NEXT [4, 6].</text>
+            </svg>
+        </div>
+
+        <div data-step data-note="Step 2. The active interval is [4, 6]. mid is 5 and nums[5] is 10. Target 7 is smaller, so discard [5, 6] and continue in [4, 4].">
+            <svg viewBox="0 0 560 170" fill="none" stroke="#0d3dff" stroke-width="1.3" role="img" aria-label="Probe 2">
+            <text x="24" y="22" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="10">TARGET 7 · PROBE 2</text>
+            <rect x="317" y="43" width="222" height="64" fill="#e9edfc" fill-opacity=".55" stroke-dasharray="4 3"/>
+            <rect x="26" y="52" width="64" height="46" fill="#f4f5f9" fill-opacity=".48" stroke-width="1.3"/>
+            <text x="58" y="81" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="12">1</text>
+            <text x="58" y="118" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="8" fill-opacity=".65">0</text>
+            <rect x="100" y="52" width="64" height="46" fill="#f4f5f9" fill-opacity=".48" stroke-width="1.3"/>
+            <text x="132" y="81" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="12">3</text>
+            <text x="132" y="118" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="8" fill-opacity=".65">1</text>
+            <rect x="174" y="52" width="64" height="46" fill="#f4f5f9" fill-opacity=".48" stroke-width="1.3"/>
+            <text x="206" y="81" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="12">4</text>
+            <text x="206" y="118" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="8" fill-opacity=".65">2</text>
+            <rect x="248" y="52" width="64" height="46" fill="#f4f5f9" fill-opacity=".48" stroke-width="1.3"/>
+            <text x="280" y="81" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="12">6</text>
+            <text x="280" y="118" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="8" fill-opacity=".65">3</text>
+            <rect x="322" y="52" width="64" height="46" fill="#ffffff" stroke-width="1.3"/>
+            <text x="354" y="81" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="12">8</text>
+            <text x="354" y="118" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="8" fill-opacity=".65">4</text>
+            <text x="354" y="136" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="9">L</text>
+            <rect x="396" y="52" width="64" height="46" fill="#0d3dff" fill-opacity=".18" stroke-width="1.8"/>
+            <text x="428" y="81" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="12">10</text>
+            <text x="428" y="118" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="8" fill-opacity=".65">5</text>
+            <text x="428" y="136" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="9">M</text>
+            <rect x="470" y="52" width="64" height="46" fill="#ffffff" stroke-width="1.3"/>
+            <text x="502" y="81" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="12">14</text>
+            <text x="502" y="118" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="8" fill-opacity=".65">6</text>
+            <text x="502" y="136" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="9">R</text>
+            <text x="24" y="156" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="10">NUMS[5] = 10. TARGET IS SMALLER, DISCARD [5, 6]. NEXT [4, 4].</text>
+            </svg>
+        </div>
+
+        <div data-step data-note="Step 3. The only active index is 4 and nums[4] is 8. Target 7 is smaller, so right becomes 3. The next interval is empty.">
+            <svg viewBox="0 0 560 170" fill="none" stroke="#0d3dff" stroke-width="1.3" role="img" aria-label="Probe 3">
+            <text x="24" y="22" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="10">TARGET 7 · PROBE 3</text>
+            <rect x="317" y="43" width="74" height="64" fill="#e9edfc" fill-opacity=".55" stroke-dasharray="4 3"/>
+            <rect x="26" y="52" width="64" height="46" fill="#f4f5f9" fill-opacity=".48" stroke-width="1.3"/>
+            <text x="58" y="81" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="12">1</text>
+            <text x="58" y="118" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="8" fill-opacity=".65">0</text>
+            <rect x="100" y="52" width="64" height="46" fill="#f4f5f9" fill-opacity=".48" stroke-width="1.3"/>
+            <text x="132" y="81" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="12">3</text>
+            <text x="132" y="118" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="8" fill-opacity=".65">1</text>
+            <rect x="174" y="52" width="64" height="46" fill="#f4f5f9" fill-opacity=".48" stroke-width="1.3"/>
+            <text x="206" y="81" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="12">4</text>
+            <text x="206" y="118" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="8" fill-opacity=".65">2</text>
+            <rect x="248" y="52" width="64" height="46" fill="#f4f5f9" fill-opacity=".48" stroke-width="1.3"/>
+            <text x="280" y="81" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="12">6</text>
+            <text x="280" y="118" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="8" fill-opacity=".65">3</text>
+            <rect x="322" y="52" width="64" height="46" fill="#0d3dff" fill-opacity=".18" stroke-width="1.8"/>
+            <text x="354" y="81" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="12">8</text>
+            <text x="354" y="118" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="8" fill-opacity=".65">4</text>
+            <text x="354" y="136" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="9">LMR</text>
+            <rect x="396" y="52" width="64" height="46" fill="#f4f5f9" fill-opacity=".48" stroke-width="1.3"/>
+            <text x="428" y="81" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="12">10</text>
+            <text x="428" y="118" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="8" fill-opacity=".65">5</text>
+            <rect x="470" y="52" width="64" height="46" fill="#f4f5f9" fill-opacity=".48" stroke-width="1.3"/>
+            <text x="502" y="81" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="12">14</text>
+            <text x="502" y="118" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="8" fill-opacity=".65">6</text>
+            <text x="24" y="156" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="10">NUMS[4] = 8. TARGET IS SMALLER, SET RIGHT = 3. NEXT INTERVAL IS EMPTY.</text>
+            </svg>
+        </div>
+
+        <div data-step data-note="Step 4. left is 4 and right is 3, so the inclusive interval is empty. Exact search returns -1. Target 7 is absent.">
+            <svg viewBox="0 0 560 170" fill="none" stroke="#0d3dff" stroke-width="1.3" role="img" aria-label="Empty interval">
+            <text x="24" y="22" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="10">TARGET 7 · EMPTY INTERVAL</text>
+            <rect x="26" y="52" width="64" height="46" fill="#f4f5f9" fill-opacity=".48" stroke-width="1.3"/>
+            <text x="58" y="81" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="12">1</text>
+            <text x="58" y="118" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="8" fill-opacity=".65">0</text>
+            <rect x="100" y="52" width="64" height="46" fill="#f4f5f9" fill-opacity=".48" stroke-width="1.3"/>
+            <text x="132" y="81" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="12">3</text>
+            <text x="132" y="118" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="8" fill-opacity=".65">1</text>
+            <rect x="174" y="52" width="64" height="46" fill="#f4f5f9" fill-opacity=".48" stroke-width="1.3"/>
+            <text x="206" y="81" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="12">4</text>
+            <text x="206" y="118" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="8" fill-opacity=".65">2</text>
+            <rect x="248" y="52" width="64" height="46" fill="#f4f5f9" fill-opacity=".48" stroke-width="1.3"/>
+            <text x="280" y="81" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="12">6</text>
+            <text x="280" y="118" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="8" fill-opacity=".65">3</text>
+            <text x="280" y="136" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="9">R</text>
+            <rect x="322" y="52" width="64" height="46" fill="#f4f5f9" fill-opacity=".48" stroke-width="1.3"/>
+            <text x="354" y="81" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="12">8</text>
+            <text x="354" y="118" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="8" fill-opacity=".65">4</text>
+            <text x="354" y="136" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="9">L</text>
+            <rect x="396" y="52" width="64" height="46" fill="#f4f5f9" fill-opacity=".48" stroke-width="1.3"/>
+            <text x="428" y="81" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="12">10</text>
+            <text x="428" y="118" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="8" fill-opacity=".65">5</text>
+            <rect x="470" y="52" width="64" height="46" fill="#f4f5f9" fill-opacity=".48" stroke-width="1.3"/>
+            <text x="502" y="81" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="12">14</text>
+            <text x="502" y="118" text-anchor="middle" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="8" fill-opacity=".65">6</text>
+            <line x1="238" y1="132" x2="322" y2="132" stroke-dasharray="4 3"/>
+            <text x="238" y="151" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="10">LEFT = 4, RIGHT = 3 · EMPTY INTERVAL</text>
+            </svg>
+        </div>
+
+        <div class="plate-bar">
+          <p class="plate-note" data-step-note></p>
+          <div class="plate-actions">
+            <button type="button" class="btn btn-sm" data-step-jump aria-pressed="true">Probe 1</button>
+            <button type="button" class="btn btn-sm" data-step-jump aria-pressed="false">Probe 2</button>
+            <button type="button" class="btn btn-sm" data-step-jump aria-pressed="false">Probe 3</button>
+            <button type="button" class="btn btn-sm" data-step-jump aria-pressed="false">Empty</button>
+          </div>
+        </div>
+      </div>
+
       <h3>Algorithm</h3>
       <div class="spec">
         <div class="spec-row"><span class="spec-k">1. Bound</span><span class="spec-v">Start with the inclusive interval <code>[0, n - 1]</code>.</span></div>
@@ -154,13 +294,14 @@
 
       <h3>Why this is correct</h3>
       <p><strong>Safety.</strong> If the target is present, it starts inside <code>[left, right]</code>. Each comparison removes only positions that cannot contain it, so the invariant remains true. <strong>Termination.</strong> Each step removes <code>mid</code> from the interval, so the interval strictly shrinks. When it becomes empty, absence is proven.</p>
+      <p>For <code>n &gt; 0</code>, exact search makes at most <code>floor(log2 n) + 1</code> midpoint probes. Each probe uses a constant number of comparisons, so time is <code>O(log n)</code> and extra space is <code>O(1)</code>.</p>
 
       <h2 id="mental-model">Generalize the discard rule</h2>
       <p class="drop">Exact lookup is the special case. Binary search discards half of an ordered <a class="gloss-ref" href="#g-search-space">search space<sup>1</sup></a> while preserving every possible answer. Sorted arrays are only one use case. When candidates can be ordered and a feasibility test is <a class="gloss-ref" href="#g-monotonic">monotonic<sup>2</sup></a>, binary search can find the boundary in logarithmic steps.</p>
       <p>For minimization problems, the predicate is <code>false</code> below the answer and <code>true</code> from the first valid candidate onward. In an interview, state this invariant: <strong>if an answer exists, every update keeps it inside the current boundary interval</strong>.</p>
 
       <div class="plate">
-        <span class="cap l">Fig_001</span>
+        <span class="cap l">Fig_002</span>
         <span class="cap r">[ monotonic partition ]</span>
         <svg viewBox="0 0 560 176" fill="none" stroke="#0d3dff" stroke-width="1.3" role="img" aria-label="Monotonic partition showing false candidates on the left, true candidates on the right, and left moving past mid while right holds mid">
           <text x="26" y="24" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="10">CANDIDATE K</text>
@@ -218,6 +359,10 @@
       </div>
       <p>Binary search often applies when the prompt never mentions a sorted array. Watch for phrases like <em>minimum capacity</em>, <em>minimum speed</em>, <em>smallest divisor</em>, <em>first valid</em>, or <em>least value such that</em>. Ask one question: "If this candidate works, does every larger candidate also work?"</p>
 
+      <h3>Exact search versus lower bound</h3>
+      <p>Use the same array <code>[1, 3, 4, 6, 8, 10, 14]</code> with <code>target = 8</code>. At <code>mid = 5</code>, <code>nums[mid] = 10</code>. Exact search discards index <code>5</code> because the value is not equal to the target. A lower-bound search cannot discard it. The predicate <code>nums[i] &gt;= 8</code> is true there, so index <code>5</code> might be the first valid position.</p>
+      <p>Search Insert Position uses the same predicate. It treats index <code>n</code> as a virtual true endpoint so a target larger than every value still has a valid insertion position. If a loop uses a saved <code>ans</code>, the invariant becomes: the answer is either already stored in <code>ans</code> or still inside <code>[left, right]</code>.</p>
+
       <h2 id="contracts">Two boundary contracts</h2>
       <p>Mismatched <a class="gloss-ref" href="#g-contract">boundary contracts<sup>3</sup></a> cause boundary errors and infinite loops. Treat the loop condition, the updates to <code>left</code> and <code>right</code>, and the return statement as one system.</p>
 
@@ -267,7 +412,7 @@
       </div>
 
       <div class="plate" data-stepper>
-        <span class="cap l">Fig_002</span>
+        <span class="cap l">Fig_003</span>
         <span class="cap r">[ boundary contracts ]</span>
 
         <div data-step data-note="Contract 1, minimize k. right = mid keeps a true candidate. The loop stops when left == right at the first true value.">
@@ -341,7 +486,7 @@
         <div class="compare-col">
           <h3>Contract 2 · Exact target</h3>
           <p>Use this contract to locate one specific value or prove absence. Check <code>nums[mid] == target</code> first. After that check, <code>mid</code> can be discarded from both sides.</p>
-          <p>When using <code>left &lt;= right</code> in a boundary search, save <code>ans = mid</code> before discarding it with <code>right = mid - 1</code>.</p>
+          <p>When using <code>left &lt;= right</code> in a boundary search, save <code>ans = mid</code> before discarding it with <code>right = mid - 1</code>. The invariant is then: the answer is either stored in <code>ans</code> or remains inside the active interval.</p>
         </div>
       </div>
 
@@ -412,7 +557,7 @@ return left;               // first candidate where condition is true</code></pr
       <p>When a problem asks for the minimum speed, capacity, or divisor that satisfies a limit, the input array may be unsorted. The <strong>parameter space</strong> is still ordered. Check feasibility by simulating the exact rules of the problem. Do not divide totals into an average.</p>
 
       <div class="plate">
-        <span class="cap l">Fig_003</span>
+        <span class="cap l">Fig_004</span>
         <span class="cap r">[ conveyor vs average ]</span>
         <svg viewBox="0 0 560 182" fill="none" stroke="#0d3dff" stroke-width="1.3" role="img" aria-label="Counterexample weights 8, 8, 1, 1 with capacity 9 and 2 days: average suggests 2 days, but ordered conveyor needs 3 days">
           <text x="24" y="22" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="10">WEIGHTS = [8, 8, 1, 1]   CAPACITY = 9   ALLOWED = 2 DAYS</text>
@@ -529,11 +674,11 @@ int shipWithinDays(const vector&lt;int&gt;&amp; weights, int days) {
       </div>
 
       <h2 id="rotated-array">Rotated sorted array</h2>
-      <p>Rotated search (LC 33) uses <strong>Contract 2, exact-target search</strong>. The rotated array is not globally ordered, so no single monotonic predicate exists over the full index range. Use this structural guarantee instead: for distinct values, <strong>at least one side of <code>mid</code> is always strictly sorted</strong>.</p>
+      <p>Rotated search (LC 33) uses <strong>Contract 2, exact-target search</strong>. The rotated array is not globally ordered in a way that supports one simple exact-target range test. Raw value comparisons can flip across the rotation. Monotonic predicates can still exist for other goals. For example, <code>nums[i] &lt; nums[0]</code> locates the pivot in a distinct rotated array. For membership, use this structural guarantee instead: for distinct values, <strong>at least one side of <code>mid</code> is always strictly sorted</strong>.</p>
       <p>First check <code>nums[mid] == target</code>. Next determine which side is sorted using <code>nums[left] &lt;= nums[mid]</code>. The <code>&lt;=</code> is required when a two-element subarray has <code>left == mid</code>. Only then test whether the target lies inside that sorted side's endpoint range. Comparing against <code>nums[left]</code> or <code>nums[right]</code> without first identifying the sorted side fails on inputs like <code>[6, 7, 0, 1, 2, 4, 5]</code> with <code>target = 0</code>.</p>
 
       <div class="plate" data-stepper>
-        <span class="cap l">Fig_004</span>
+        <span class="cap l">Fig_005</span>
         <span class="cap r">[ rotated ramps ]</span>
 
         <div data-step data-note="Step 1. In [4,5,6,7,0,1,2] with target 0, left=0 and mid=3. nums[left] <= nums[mid], so the left ramp [4..7] is sorted. Since 0 is outside [4, 7), search right with left = mid + 1 = 4.">
@@ -729,6 +874,6 @@ int shipWithinDays(const vector&lt;int&gt;&amp; weights, int days) {
     </div>
   </div>
 </aside>
-<script src="../assets/rail.js?v=2"></script>
+<script src="../assets/rail.js?v=3"></script>
 </body>
 </html>

@@ -252,6 +252,13 @@
     maskBtn.setAttribute('aria-label', 'Toggle cold-recall quiz mask')
     maskBtn.setAttribute('aria-pressed', 'false')
     maskBtn.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8s2.2-3.5 6-3.5S14 8 14 8s-2.2 3.5-6 3.5S2 8 2 8Z"/><circle cx="8" cy="8" r="1.4"/><line x1="3" y1="13" x2="13" y2="3"/></svg>'
+    var recallTargets = [].slice.call(document.querySelectorAll('.code-block pre, .card .out, .spec-v'))
+    function setRecallTabbing(enabled) {
+      recallTargets.forEach(function (el) {
+        if (enabled) el.setAttribute('tabindex', '0')
+        else el.removeAttribute('tabindex')
+      })
+    }
     maskBtn.addEventListener('click', function () {
       var next = root.getAttribute('data-recall-mask') !== 'true'
       if (next) {
@@ -260,6 +267,7 @@
       } else {
         root.removeAttribute('data-recall-mask')
       }
+      setRecallTabbing(next)
       maskBtn.setAttribute('aria-pressed', String(next))
     })
 
@@ -347,12 +355,25 @@
   }
 
   /* Click any blurred element under Cold-Recall Mask to reveal/hide individually */
+  function toggleRecallTarget(target) {
+    if (target.getAttribute('data-unmasked') === 'true') target.removeAttribute('data-unmasked')
+    else target.setAttribute('data-unmasked', 'true')
+  }
+
   document.addEventListener('click', function (e) {
     if (root.getAttribute('data-recall-mask') !== 'true') return
     var target = e.target.closest('.code-block pre, .card .out, .spec-v')
     if (!target || e.target.closest('a, button')) return
-    if (target.getAttribute('data-unmasked') === 'true') target.removeAttribute('data-unmasked')
-    else target.setAttribute('data-unmasked', 'true')
+    toggleRecallTarget(target)
+  })
+
+  document.addEventListener('keydown', function (e) {
+    if (root.getAttribute('data-recall-mask') !== 'true') return
+    if (e.key !== 'Enter' && e.key !== ' ') return
+    var target = e.target.closest('.code-block pre, .card .out, .spec-v')
+    if (!target || e.target.closest('a, button')) return
+    e.preventDefault()
+    toggleRecallTarget(target)
   })
 
   /* Automatic word count in chapter .meta */
@@ -723,15 +744,13 @@
         s.style.display = i === idx ? '' : 'none'
       })
 
-      if (animate) {
+      if (animate && !prefersReducedMotion()) {
         var el = steps[idx]
         if (el && el.animate) {
-          var keyframes = prefersReducedMotion()
-            ? [{ opacity: 0 }, { opacity: 1 }]
-            : [
-                { opacity: 0, transform: 'scale(0.985)' },
-                { opacity: 1, transform: 'scale(1)' }
-              ]
+          var keyframes = [
+            { opacity: 0, transform: 'scale(0.985)' },
+            { opacity: 1, transform: 'scale(1)' }
+          ]
           activeAnim = el.animate(keyframes, { duration: 180, easing: EASE_OUT })
         }
       }

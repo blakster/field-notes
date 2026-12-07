@@ -301,6 +301,87 @@ bool hasAnyCycle(int n, const vector&lt;vector&lt;int&gt;&gt;&amp; graph) {
       </div>
       <p>Kahn's BFS uses <code>O(V + E)</code> time and <code>O(V)</code> extra space. It is the more direct choice when the problem asks for both cycle detection and a topological ordering, because the ordering is produced during the same traversal.</p>
 
+      <h2 id="bfs-shortest">BFS shortest paths in unweighted graphs</h2>
+      <p>In an unweighted graph, BFS discovers vertices in nondecreasing edge count from the source. Distance layer <code>k</code> is fully discovered before layer <code>k + 1</code> is expanded. The first time a vertex is assigned a distance is therefore a shortest-path distance in edges.</p>
+      <div class="spec">
+        <div class="spec-row"><span class="spec-k">Invariant</span><span class="spec-v">When a vertex is first discovered, its assigned distance is the minimum number of edges from the source.</span></div>
+        <div class="spec-row"><span class="spec-k">Update</span><span class="spec-v">For edge <code>u -&gt; v</code>, an undiscovered <code>v</code> receives <code>dist[v] = dist[u] + 1</code>.</span></div>
+        <div class="spec-row"><span class="spec-k">Unreachable</span><span class="spec-v">Keep <code>-1</code> for vertices never discovered.</span></div>
+        <div class="spec-row"><span class="spec-k">Complexity</span><span class="spec-v"><code>O(V + E)</code> time because each vertex is dequeued once and each outgoing edge is scanned once. <code>O(V)</code> extra space for distance and queue state.</span></div>
+      </div>
+
+      <div class="code-block">
+        <div class="code-head">
+          <span class="code-label">C++ · BFS shortest path in an unweighted graph</span>
+          <button type="button" class="btn btn-sm" data-copy>Copy</button>
+        </div>
+        <pre><code>vector&lt;int&gt; shortestUnweighted(int n, int source, const vector&lt;vector&lt;int&gt;&gt;&amp; graph) {
+    vector&lt;int&gt; dist(n, -1);
+    dist[source] = 0;
+
+    queue&lt;int&gt; q;
+    q.push(source);
+
+    while (!q.empty()) {
+        int u = q.front();
+        q.pop();
+
+        for (int v : graph[u]) {
+            if (dist[v] == -1) {
+                dist[v] = dist[u] + 1;
+                q.push(v);
+            }
+        }
+    }
+
+    return dist;
+}</code></pre>
+      </div>
+
+      <h2 id="dijkstra">Dijkstra for weighted shortest paths</h2>
+      <p>BFS minimizes edge count. Weighted shortest paths minimize the sum of edge weights. A one-edge path can cost more than a two-edge path, so equal-cost layers no longer exist. Dijkstra replaces the FIFO queue with a min-heap keyed by the best currently known weighted distance.</p>
+      <div class="spec">
+        <div class="spec-row"><span class="spec-k">Entry</span><span class="spec-v">The priority queue stores <code>(best-known distance, vertex)</code>.</span></div>
+        <div class="spec-row"><span class="spec-k">Invariant</span><span class="spec-v">With nonnegative weights, when the minimum non-stale entry <code>(d, u)</code> is popped, no shorter path to that same vertex <code>u</code> can appear later.</span></div>
+        <div class="spec-row"><span class="spec-k">Stale entry</span><span class="spec-v">If <code>d &gt; dist[u]</code>, a better entry for <code>u</code> was already processed. Skip the old entry.</span></div>
+        <div class="spec-row"><span class="spec-k">Relaxation</span><span class="spec-v">For edge <code>u -&gt; v</code> with weight <code>w</code>, update <code>v</code> when <code>dist[u] + w &lt; dist[v]</code>.</span></div>
+        <div class="spec-row"><span class="spec-k">Complexity</span><span class="spec-v">Usually written as <code>O((V + E) log V)</code> with a binary heap. Heap pushes and pops cost <code>O(log V)</code>.</span></div>
+      </div>
+
+      <div class="code-block">
+        <div class="code-head">
+          <span class="code-label">C++ · Dijkstra with a lazy min-heap</span>
+          <button type="button" class="btn btn-sm" data-copy>Copy</button>
+        </div>
+        <pre><code>using ll = long long;
+
+vector&lt;ll&gt; dijkstra(int n, int source, const vector&lt;vector&lt;pair&lt;int, int&gt;&gt;&gt;&amp; graph) {
+    vector&lt;ll&gt; dist(n, LLONG_MAX);
+    dist[source] = 0;
+
+    priority_queue&lt;pair&lt;ll, int&gt;, vector&lt;pair&lt;ll, int&gt;&gt;, greater&lt;pair&lt;ll, int&gt;&gt;&gt; pq;
+    pq.push({0, source});
+
+    while (!pq.empty()) {
+        auto [d, u] = pq.top();
+        pq.pop();
+
+        if (d &gt; dist[u]) continue;
+
+        for (auto [v, w] : graph[u]) {
+            ll next = dist[u] + w;
+            if (next &lt; dist[v]) {
+                dist[v] = next;
+                pq.push({next, v});
+            }
+        }
+    }
+
+    return dist;
+}</code></pre>
+      </div>
+      <p>Dijkstra requires nonnegative edge weights. Its proof assumes that adding another edge cannot reduce the cost of a path. With negative weights, use Bellman-Ford or a problem-specific constraint instead.</p>
+
       <h2 id="pitfalls">Common pitfalls</h2>
       <div class="card">
         <div class="in"><span class="k accent">Fault</span><span>Using one boolean <code>visited[]</code> array for directed cycle detection.</span></div>
@@ -326,6 +407,22 @@ bool hasAnyCycle(int n, const vector&lt;vector&lt;int&gt;&gt;&amp; graph) {
         <div class="in"><span class="k accent">Fault</span><span>Forgetting to compare <code>processed</code> with <code>n</code> in Kahn's algorithm.</span></div>
         <div class="out"><span class="k">Rule</span><p>An empty queue only means no currently available zero-indegree vertex remains. If <code>processed &lt; n</code>, unprocessed vertices still have unresolved incoming edges, so a directed cycle exists.</p></div>
       </div>
+      <div class="card">
+        <div class="in"><span class="k accent">Fault</span><span>Treating the adjacency-list loop index as the neighbor in BFS.</span></div>
+        <div class="out"><span class="k">Rule</span><p>In <code>for (int i = 0; i &lt; graph[u].size(); ++i)</code>, <code>i</code> is only the position inside the list. The neighbor is <code>graph[u][i]</code>. A range loop avoids this confusion.</p></div>
+      </div>
+      <div class="card">
+        <div class="in"><span class="k accent">Fault</span><span>Assigning BFS distances from a counter that increments once per neighbor.</span></div>
+        <div class="out"><span class="k">Rule</span><p>Distance depends on the parent layer, not neighbor scan order. Write <code>dist[v] = dist[u] + 1</code>.</p></div>
+      </div>
+      <div class="card">
+        <div class="in"><span class="k accent">Fault</span><span>Using <code>-1</code> as the working infinity value in Dijkstra.</span></div>
+        <div class="out"><span class="k">Rule</span><p>Positive candidate distances are never smaller than <code>-1</code>, so relaxation stops working. Use <code>LLONG_MAX</code> or another large positive sentinel while computing. Convert unreachable values later if the interface requires <code>-1</code>.</p></div>
+      </div>
+      <div class="card">
+        <div class="in"><span class="k accent">Fault</span><span>Using Dijkstra on a graph with negative edges.</span></div>
+        <div class="out"><span class="k">Rule</span><p>The settle-once proof fails because a later negative edge can reduce the cost of an already processed vertex. Use Bellman-Ford or reframe the constraints.</p></div>
+      </div>
 
       <h2 id="interview-script">Interview explanation</h2>
       <div class="card">
@@ -340,6 +437,7 @@ bool hasAnyCycle(int n, const vector&lt;vector&lt;int&gt;&gt;&amp; graph) {
       </div>
       <div class="spec">
         <div class="spec-row"><span class="spec-k">Directed cycles</span><span class="spec-v">207 Course Schedule · 210 Course Schedule II (Kahn’s BFS &amp; 3-state DFS) · 802 Find Eventual Safe States</span></div>
+        <div class="spec-row"><span class="spec-k">Shortest paths</span><span class="spec-v">1091 Shortest Path in Binary Matrix · 994 Rotting Oranges · 743 Network Delay Time · 1631 Path With Minimum Effort</span></div>
         <div class="spec-row"><span class="spec-k">Trees &amp; traversals</span><span class="spec-v">104 Max Depth · 102 Level Order · 236 Lowest Common Ancestor · 124 Max Path Sum</span></div>
       </div>
       <p class="links">
@@ -353,6 +451,8 @@ bool hasAnyCycle(int n, const vector&lt;vector&lt;int&gt;&gt;&amp; graph) {
         <div id="g-diamond"><dt>1 · Diamond DAG</dt><dd>An acyclic directed graph with two converging paths (<code>A → B → D</code>, <code>A → C → D</code>) that breaks single-visited cycle checks.</dd></div>
         <div id="g-back-edge"><dt>2 · Back-edge</dt><dd>An outgoing edge into an ancestor currently on the active DFS recursion stack (<code>state == 1</code>), proving a cycle.</dd></div>
         <div id="g-three-state"><dt>3 · Three-state DFS</dt><dd>Vertex coloring into <code>0</code> unvisited, <code>1</code> in-stack, and <code>2</code> finished for exact <code>O(V + E)</code> directed cycle detection.</dd></div>
+        <div id="g-relaxation"><dt>4 · Relaxation</dt><dd>The update step that lowers a best-known distance when a newly examined edge offers a shorter path.</dd></div>
+        <div id="g-stale-entry"><dt>5 · Stale entry</dt><dd>An old priority-queue entry whose distance is worse than the currently stored best distance for the same vertex.</dd></div>
       </dl>
 
       <nav class="pager" aria-label="Chapter navigation">

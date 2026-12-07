@@ -1630,16 +1630,17 @@ hr {
   .cap.l { left: 12px; transform: none; }
   .cap.r { right: 12px; }
   .lightbox {
+    height: 100dvh;
+    box-sizing: border-box;
     padding: calc(12px + env(safe-area-inset-top, 0px)) 12px calc(12px + env(safe-area-inset-bottom, 0px));
   }
   .lightbox-panel { padding: 14px; }
-  .lightbox-stage {
-    padding: 14px 10px;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    -webkit-overflow-scrolling: touch;
+  .lightbox-stage { padding: 14px 10px; }
+  .lightbox-stage svg {
+    width: 100%;
+    height: auto;
+    max-height: 74dvh;
   }
-  .lightbox-stage svg { min-width: 520px; }
   .pager { flex-direction: column; align-items: stretch; }
   .pager .btn { justify-content: center; min-height: 38px; }
   h1 { font-size: 1.875rem; line-height: 2.25rem; }

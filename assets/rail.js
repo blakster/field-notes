@@ -516,7 +516,7 @@
     lb.setAttribute('role', 'dialog')
     lb.setAttribute('aria-modal', 'true')
     lb.setAttribute('aria-label', 'Enlarged figure')
-    lb.innerHTML = '<div class="lightbox-panel"><div class="lightbox-head"><p class="lightbox-title"></p><button type="button" class="btn btn-sm" data-lb-close>Close (Esc)</button></div><div class="lightbox-stage"></div></div>'
+    lb.innerHTML = '<div class="lightbox-panel"><div class="lightbox-head"><p class="lightbox-title"></p><button type="button" class="btn btn-sm" data-lb-close>Close<span class="kbd-hint"> (Esc)</span></button></div><div class="lightbox-stage"></div></div>'
     document.body.appendChild(lb)
 
     var lbPanel = lb.querySelector('.lightbox-panel')

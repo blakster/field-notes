@@ -146,6 +146,9 @@ button,
     font-size: 1rem;
   }
 }
+@media (hover: none), (pointer: coarse), (max-width: 860px) {
+  .kbd-hint { display: none; }
+}
 .index {
   transition: opacity .26s var(--ease-drawer), transform .26s var(--ease-drawer);
 }

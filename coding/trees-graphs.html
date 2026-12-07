@@ -252,6 +252,55 @@ bool hasAnyCycle(int n, const vector&lt;vector&lt;int&gt;&gt;&amp; graph) {
 }</code></pre>
       </div>
 
+      <h2 id="kahns-bfs">Kahn's BFS for topological order</h2>
+      <p>Kahn's algorithm removes vertices whose prerequisites are already satisfied. <code>indegree[v]</code> counts how many direct incoming edges point to <code>v</code>. A vertex with indegree zero has no unplaced prerequisite, so it can enter the queue immediately. If several vertices have indegree zero at the same time, no remaining ordering constraint separates them, so they can be processed in any order.</p>
+      <div class="spec">
+        <div class="spec-row"><span class="spec-k">1. Count</span><span class="spec-v">For every edge <code>u -&gt; v</code>, increment <code>indegree[v]</code>.</span></div>
+        <div class="spec-row"><span class="spec-k">2. Seed</span><span class="spec-v">Push every vertex with <code>indegree[v] == 0</code> into a queue.</span></div>
+        <div class="spec-row"><span class="spec-k">3. Remove</span><span class="spec-v">Pop one vertex, append it to the ordering if needed, and increment <code>processed</code>.</span></div>
+        <div class="spec-row"><span class="spec-k">4. Release</span><span class="spec-v">For each neighbor, decrement its indegree. Push it when the count becomes zero.</span></div>
+        <div class="spec-row"><span class="spec-k">5. Decide</span><span class="spec-v"><code>processed == n</code> means no cycle. <code>processed &lt; n</code> means the unprocessed vertices are trapped in or below a directed cycle.</span></div>
+      </div>
+
+      <div class="code-block">
+        <div class="code-head">
+          <span class="code-label">C++ · Directed cycle detection with Kahn's BFS</span>
+          <button type="button" class="btn btn-sm" data-copy>Copy</button>
+        </div>
+        <pre><code>bool hasCycleKahn(int n, const vector&lt;vector&lt;int&gt;&gt;&amp; graph) {
+    vector&lt;int&gt; indegree(n, 0);
+
+    for (int u = 0; u &lt; n; ++u) {
+        for (int v : graph[u]) {
+            ++indegree[v];
+        }
+    }
+
+    queue&lt;int&gt; q;
+    for (int v = 0; v &lt; n; ++v) {
+        if (indegree[v] == 0) q.push(v);
+    }
+
+    int processed = 0;
+    vector&lt;int&gt; order;
+
+    while (!q.empty()) {
+        int u = q.front();
+        q.pop();
+        ++processed;
+        order.push_back(u);          // omit if only cycle detection is needed
+
+        for (int v : graph[u]) {
+            --indegree[v];
+            if (indegree[v] == 0) q.push(v);
+        }
+    }
+
+    return processed &lt; n;
+}</code></pre>
+      </div>
+      <p>Kahn's BFS uses <code>O(V + E)</code> time and <code>O(V)</code> extra space. It is the more direct choice when the problem asks for both cycle detection and a topological ordering, because the ordering is produced during the same traversal.</p>
+
       <h2 id="pitfalls">Common pitfalls</h2>
       <div class="card">
         <div class="in"><span class="k accent">Fault</span><span>Using one boolean <code>visited[]</code> array for directed cycle detection.</span></div>
@@ -265,6 +314,18 @@ bool hasAnyCycle(int n, const vector&lt;vector&lt;int&gt;&gt;&amp; graph) {
         <div class="in"><span class="k accent">Fault</span><span>Running DFS from node <code>0</code> only when checking an entire graph.</span></div>
         <div class="out"><span class="k">Rule</span><p>Directed graphs may be disconnected or have components unreachable from node <code>0</code>. Loop over every node <code>0 .. n - 1</code> and start DFS whenever <code>state[i] == 0</code>.</p></div>
       </div>
+      <div class="card">
+        <div class="in"><span class="k accent">Fault</span><span>Using <code>q.top()</code> or <code>q.add()</code> with <code>std::queue</code>.</span></div>
+        <div class="out"><span class="k">Rule</span><p><code>std::queue</code> uses <code>push</code>, <code>front</code>, and <code>pop</code>. <code>top</code> belongs to <code>std::stack</code> and <code>std::priority_queue</code>; <code>add</code> is not the C++ queue API.</p></div>
+      </div>
+      <div class="card">
+        <div class="in"><span class="k accent">Fault</span><span>Reversing Kahn's output as if it were DFS finish order.</span></div>
+        <div class="out"><span class="k">Rule</span><p>Kahn's queue order is already a topological ordering because every vertex is emitted only after its incoming prerequisites are gone. Do not reverse it.</p></div>
+      </div>
+      <div class="card">
+        <div class="in"><span class="k accent">Fault</span><span>Forgetting to compare <code>processed</code> with <code>n</code> in Kahn's algorithm.</span></div>
+        <div class="out"><span class="k">Rule</span><p>An empty queue only means no currently available zero-indegree vertex remains. If <code>processed &lt; n</code>, unprocessed vertices still have unresolved incoming edges, so a directed cycle exists.</p></div>
+      </div>
 
       <h2 id="interview-script">Interview explanation</h2>
       <div class="card">
@@ -275,7 +336,7 @@ bool hasAnyCycle(int n, const vector&lt;vector&lt;int&gt;&gt;&amp; graph) {
       <h2 id="open-practice">Active recall &amp; practice ladder</h2>
       <div class="card">
         <div class="in"><span class="k accent">Recall</span><span>Open spaced-recall check (current active question)</span></div>
-        <div class="out"><span class="k">Prompt</span><p>Without looking back above, explain why one global <code>visited</code> set produces a false positive in a directed graph, and write the three-state DFS from memory.</p></div>
+        <div class="out"><span class="k">Prompt</span><p>Without looking back above, explain why one global <code>visited</code> set produces a false positive in a directed graph. Then write both three-state DFS and Kahn's BFS from memory, including the exact cycle rule for each.</p></div>
       </div>
       <div class="spec">
         <div class="spec-row"><span class="spec-k">Directed cycles</span><span class="spec-v">207 Course Schedule · 210 Course Schedule II (Kahn’s BFS &amp; 3-state DFS) · 802 Find Eventual Safe States</span></div>

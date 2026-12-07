@@ -20,6 +20,14 @@
   function storeRemove(key) {
     try { localStorage.removeItem(key) } catch (e) {}
   }
+  function sessionSet(key, val) {
+    try { sessionStorage.setItem(key, val) } catch (e) {}
+  }
+  function sessionRemove(key) {
+    try { sessionStorage.removeItem(key) } catch (e) {}
+  }
+  /* Clear any legacy persistent theme override so fresh visits always match the device OS theme */
+  storeRemove(THEME_KEY)
 
   /* Restore persisted reading preferences */
   if (storeGet(READING_KEY) === 'true') root.setAttribute('data-reading-mode', 'true')
@@ -51,8 +59,8 @@
     if (mode === 'dark') root.setAttribute('data-theme', 'dark')
     else root.removeAttribute('data-theme')
     if (persist) {
-      if (mode === osTheme()) storeRemove(THEME_KEY)
-      else storeSet(THEME_KEY, mode)
+      if (mode === osTheme()) sessionRemove(THEME_KEY)
+      else sessionSet(THEME_KEY, mode)
     }
     syncThemeMeta(mode)
     paintToggle()
@@ -87,7 +95,7 @@
 
   if (systemThemeMQ) {
     var handleSystemTheme = function (ev) {
-      storeRemove(THEME_KEY)
+      sessionRemove(THEME_KEY)
       applyTheme(ev.matches ? 'dark' : 'light', false)
     }
     if (systemThemeMQ.addEventListener) systemThemeMQ.addEventListener('change', handleSystemTheme)

@@ -64,11 +64,99 @@
     <article class="sheet">
       <p class="meta"><b data-wordcount>Coding · Chapter 04</b> &nbsp;|&nbsp; Binary Search &nbsp;|&nbsp; Level 3 / 5</p>
       <h1>Binary search.</h1>
-      <p class="deck">These notes cover monotonic predicates, boundary contracts, answer spaces, and rotated-array search.</p>
+      <p class="deck">Start with exact lookup, derive the discard rule, then generalize it to lower bounds, answer spaces, and rotated arrays.</p>
       <div class="dot-rule" aria-hidden="true"></div>
 
-      <h2 id="mental-model">The mental model</h2>
-      <p class="drop">Binary search discards half of an ordered <a class="gloss-ref" href="#g-search-space">search space<sup>1</sup></a> while preserving every possible answer. Sorted arrays are only one use case. When candidates can be ordered and a feasibility test is <a class="gloss-ref" href="#g-monotonic">monotonic<sup>2</sup></a>, binary search can find the boundary in logarithmic steps.</p>
+      <h2 id="start-here">Start with exact lookup</h2>
+      <p class="drop"><strong>Problem.</strong> Given a sorted array <code>nums = [1, 3, 4, 6, 8, 10, 14]</code> and <code>target = 8</code>, return the index of the target or <code>-1</code> if it is absent. The array may contain up to <code>10^5</code> values.</p>
+      <p>Prerequisites: vectors, references, and integer division in <a href="cpp.html">C++ for interviews</a>.</p>
+
+      <div class="card">
+        <div class="in"><span class="k accent">Try</span><span>Before reading further, write or say how you would solve this exact lookup problem. How many comparisons does your method need in the worst case?</span></div>
+        <div class="out"><span class="k">Check</span><p>Linear scan needs up to <code>n</code> comparisons. Binary search needs at most about <code>log2 n</code> comparisons because every comparison discards half of the remaining interval.</p></div>
+      </div>
+
+      <h3>The obvious approach</h3>
+      <p>Linear scan checks each position from left to right. It is correct on every array, sorted or not, but it does not use the ordering promise.</p>
+      <div class="code-block">
+        <div class="code-head">
+          <span class="code-label">C++ · linear scan baseline</span>
+          <button type="button" class="btn btn-sm" data-copy>Copy</button>
+        </div>
+        <pre><code>int linearSearch(const vector&lt;int&gt;&amp; nums, int target) {
+    for (int i = 0; i &lt; (int)nums.size(); ++i) {
+        if (nums[i] == target) return i;
+    }
+    return -1;
+}</code></pre>
+      </div>
+      <p>For <code>n = 100000</code>, an absent target costs <code>100000</code> comparisons. The cost is <code>O(n)</code> time and <code>O(1)</code> extra space. To do better, one comparison must rule out many positions at once.</p>
+
+      <h3>The ordering observation</h3>
+      <p>Look at the middle value first. If <code>nums[mid]</code> is smaller than the target, every value at or before <code>mid</code> is also smaller, so none of them can be the target. If <code>nums[mid]</code> is larger than the target, every value at or after <code>mid</code> is too large. Equality ends the search immediately.</p>
+      <div class="spec">
+        <div class="spec-row"><span class="spec-k"><code>nums[mid] == target</code></span><span class="spec-v">Return <code>mid</code>.</span></div>
+        <div class="spec-row"><span class="spec-k"><code>nums[mid] &lt; target</code></span><span class="spec-v">Discard <code>[left, mid]</code>. Continue in <code>[mid + 1, right]</code>.</span></div>
+        <div class="spec-row"><span class="spec-k"><code>nums[mid] &gt; target</code></span><span class="spec-v">Discard <code>[mid, right]</code>. Continue in <code>[left, mid - 1]</code>.</span></div>
+      </div>
+
+      <h3>Worked trace</h3>
+      <div class="matrix-wrap">
+        <table class="matrix">
+          <thead>
+            <tr>
+              <th>Step</th>
+              <th>Interval</th>
+              <th><code>mid</code></th>
+              <th><code>nums[mid]</code></th>
+              <th>Decision</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><td><code>[0, 6]</code></td><td><code>3</code></td><td><code>6</code></td><td><code>8</code> is larger, so <code>left = 4</code></td></tr>
+            <tr><td>2</td><td><code>[4, 6]</code></td><td><code>5</code></td><td><code>10</code></td><td><code>8</code> is smaller, so <code>right = 4</code></td></tr>
+            <tr><td>3</td><td><code>[4, 4]</code></td><td><code>4</code></td><td><code>8</code></td><td>Return <code>4</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Algorithm</h3>
+      <div class="spec">
+        <div class="spec-row"><span class="spec-k">1. Bound</span><span class="spec-v">Start with the inclusive interval <code>[0, n - 1]</code>.</span></div>
+        <div class="spec-row"><span class="spec-k">2. Probe</span><span class="spec-v">Compute <code>mid = left + (right - left) / 2</code>.</span></div>
+        <div class="spec-row"><span class="spec-k">3. Compare</span><span class="spec-v">Return on equality. Otherwise discard the half that cannot contain the target.</span></div>
+        <div class="spec-row"><span class="spec-k">4. Stop</span><span class="spec-v">When <code>left &gt; right</code>, the interval is empty and the target is absent.</span></div>
+      </div>
+
+      <div class="code-block">
+        <div class="code-head">
+          <span class="code-label">C++ · exact-target binary search</span>
+          <button type="button" class="btn btn-sm" data-copy>Copy</button>
+        </div>
+        <pre><code>int binarySearch(const vector&lt;int&gt;&amp; nums, int target) {
+    int left = 0;
+    int right = (int)nums.size() - 1;
+
+    while (left &lt;= right) {
+        int mid = left + (right - left) / 2;
+
+        if (nums[mid] == target)
+            return mid;
+        if (nums[mid] &lt; target)
+            left = mid + 1;
+        else
+            right = mid - 1;
+    }
+
+    return -1;
+}</code></pre>
+      </div>
+
+      <h3>Why this is correct</h3>
+      <p><strong>Safety.</strong> If the target is present, it starts inside <code>[left, right]</code>. Each comparison removes only positions that cannot contain it, so the invariant remains true. <strong>Termination.</strong> Each step removes <code>mid</code> from the interval, so the interval strictly shrinks. When it becomes empty, absence is proven.</p>
+
+      <h2 id="mental-model">Generalize the discard rule</h2>
+      <p class="drop">Exact lookup is the special case. Binary search discards half of an ordered <a class="gloss-ref" href="#g-search-space">search space<sup>1</sup></a> while preserving every possible answer. Sorted arrays are only one use case. When candidates can be ordered and a feasibility test is <a class="gloss-ref" href="#g-monotonic">monotonic<sup>2</sup></a>, binary search can find the boundary in logarithmic steps.</p>
       <p>For minimization problems, the predicate is <code>false</code> below the answer and <code>true</code> from the first valid candidate onward. In an interview, state this invariant: <strong>if an answer exists, every update keeps it inside the current boundary interval</strong>.</p>
 
       <div class="plate">
@@ -119,7 +207,7 @@
         </svg>
       </div>
 
-      <h3>Derivation checklist</h3>
+      <h3>Generalization checklist</h3>
       <div class="spec">
         <div class="spec-row"><span class="spec-k">1. Answer</span><span class="spec-v">Name the exact number or index you are minimizing, maximizing, or locating.</span></div>
         <div class="spec-row"><span class="spec-k">2. Space</span><span class="spec-v">Choose <code>[left, right]</code> so every valid answer lies inside. Include edge outputs like <code>n</code> or <code>0</code>.</span></div>
@@ -140,7 +228,7 @@
               <th>Property</th>
               <th>Minimize k (Lower bound)</th>
               <th>Exact target</th>
-              <th>Saved-ans inclusive</th>
+              <th>Saved-answer inclusive</th>
             </tr>
           </thead>
           <tbody>
@@ -171,7 +259,7 @@
             <tr>
               <th>Best for</th>
               <td>First bad, Insert, Koko, Ship</td>
-              <td>Classic &amp; Rotated array</td>
+              <td>Classic and rotated array</td>
               <td>When predicate may be all-false</td>
             </tr>
           </tbody>
@@ -273,23 +361,7 @@
 return left;               // first candidate where condition is true</code></pre>
       </div>
 
-      <div class="code-block">
-        <div class="code-head">
-          <span class="code-label">Template · Exact-target search</span>
-          <button type="button" class="btn btn-sm" data-copy>Copy</button>
-        </div>
-        <pre><code>while (left &lt;= right) {
-    int mid = left + (right - left) / 2;
 
-    if (nums[mid] == target)
-        return mid;
-    else if (target belongs in left half)
-        right = mid - 1;
-    else
-        left = mid + 1;
-}
-return -1;                 // interval empty (left == right + 1)</code></pre>
-      </div>
 
       <h2 id="lower-bound">Lower-bound problems</h2>
       <p>Every <a class="gloss-ref" href="#g-lower-bound">lower-bound<sup>4</sup></a> problem asks for the first position or value where a monotone condition changes from <code>false</code> to <code>true</code>. The loop stays the same. Only the search space, predicate, and return adjustment change.</p>
@@ -299,6 +371,27 @@ return -1;                 // interval empty (left == right + 1)</code></pre>
         <div class="spec-row"><span class="spec-k">Search space</span><span class="spec-v"><code>[1, n]</code>. These are version numbers, not array indices.</span></div>
         <div class="spec-row"><span class="spec-k">Condition</span><span class="spec-v"><code>isBadVersion(v)</code>. It is false for good versions and true from the first bad version onward.</span></div>
         <div class="spec-row"><span class="spec-k">Return</span><span class="spec-v"><code>left</code>. If you use <code>right = mid - 1</code>, record <code>ans = mid</code> first. Otherwise, you can discard the first bad version.</span></div>
+      </div>
+
+      <div class="code-block">
+        <div class="code-head">
+          <span class="code-label">C++ · First Bad Version</span>
+          <button type="button" class="btn btn-sm" data-copy>Copy</button>
+        </div>
+        <pre><code>int firstBadVersion(int n) {
+    int left = 1;
+    int right = n;
+
+    while (left &lt; right) {
+        int mid = left + (right - left) / 2;
+        if (isBadVersion(mid))
+            right = mid;
+        else
+            left = mid + 1;
+    }
+
+    return left;
+}</code></pre>
       </div>
 
       <h3>Search Insert Position (LC 35)</h3>
@@ -582,6 +675,16 @@ int shipWithinDays(const vector&lt;int&gt;&amp; weights, int days) {
         <div class="out"><span class="k">Rule</span><p>Exact search returns an index only on <code>nums[mid] == target</code>; an empty interval means <code>-1</code>. In rotated search, the unsorted half can still contain larger values from before the rotation point.</p></div>
       </div>
 
+      <h2 id="cold-recall">Cold recall</h2>
+      <div class="card">
+        <div class="in"><span class="k accent">Recall</span><span>Without looking back, derive exact-target binary search from the sortedness observation. Then write both the exact-target loop and the minimize-<code>k</code> loop from memory.</span></div>
+        <div class="out"><span class="k">Check</span><p>Exact search uses <code>left &lt;= right</code>, checks equality first, discards <code>mid</code> from both sides, and returns <code>-1</code> when the interval is empty. Minimize-<code>k</code> uses <code>left &lt; right</code>, keeps a true midpoint with <code>right = mid</code>, discards a false midpoint with <code>left = mid + 1</code>, and returns <code>left</code>.</p></div>
+      </div>
+      <div class="card">
+        <div class="in"><span class="k accent">Transfer</span><span>Explain what changes when exact lookup becomes <em>Smallest Divisor Given a Threshold</em>. Name the search space, predicate, bounds, monotonic direction, and feasibility cost.</span></div>
+        <div class="out"><span class="k">Check</span><p>The search space is divisors <code>[1, max(nums)]</code>, not array indices. The predicate simulates the ceiling-division sum and tests whether it is at most the threshold. Larger divisors never increase the sum, so feasibility is monotonic. One predicate call costs <code>O(n)</code>.</p></div>
+      </div>
+
       <h2 id="interview-script">Interview explanation</h2>
       <div class="card">
         <div class="in"><span class="k accent">Say</span><span>Minimize-k &amp; answer-space script (under 60 seconds)</span></div>
@@ -594,9 +697,10 @@ int shipWithinDays(const vector&lt;int&gt;&amp; weights, int days) {
 
       <h2 id="practice-ladder">Practice ladder</h2>
       <div class="spec">
-        <div class="spec-row"><span class="spec-k">Lower bound</span><span class="spec-v">278 First Bad Version · 35 Search Insert Position · 69 Sqrt(x)</span></div>
-        <div class="spec-row"><span class="spec-k">Answer space</span><span class="spec-v">875 Koko Eating Bananas · 1011 Ship Packages · 1283 Smallest Divisor · 1482 Bouquets · 410 Split Array Largest Sum</span></div>
-        <div class="spec-row"><span class="spec-k">Transformed</span><span class="spec-v">33 Search in Rotated Sorted Array · 153 Find Minimum in Rotated Array · 162 Find Peak Element</span></div>
+        <div class="spec-row"><span class="spec-k">Direct use</span><span class="spec-v">704 Binary Search · 278 First Bad Version · 35 Search Insert Position</span></div>
+        <div class="spec-row"><span class="spec-k">Boundary control</span><span class="spec-v">69 Sqrt(x) · 34 First and Last Position · 153 Find Minimum in Rotated Array</span></div>
+        <div class="spec-row"><span class="spec-k">Answer-space transfer</span><span class="spec-v">875 Koko Eating Bananas · 1011 Ship Packages · 1283 Smallest Divisor · 1482 Bouquets</span></div>
+        <div class="spec-row"><span class="spec-k">Structural variant</span><span class="spec-v">33 Search in Rotated Sorted Array · 162 Find Peak Element · 410 Split Array Largest Sum</span></div>
       </div>
       <p class="links"><a href="https://leetcode.com/discuss/post/786126/python-powerful-ultimate-binary-search-t-rwv8/">Reference: generalized binary-search template</a></p>
 

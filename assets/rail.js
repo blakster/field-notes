@@ -102,6 +102,36 @@
     else if (systemThemeMQ.addListener) systemThemeMQ.addListener(handleSystemTheme)
   }
 
+  /* Coordinated overlay surfaces (left nav drawer, right sections overlay, reader tray, lightbox) */
+  var surfaceClosers = {}
+  function closeOtherSurfaces(except) {
+    Object.keys(surfaceClosers).forEach(function (name) {
+      if (name !== except && typeof surfaceClosers[name] === 'function') {
+        surfaceClosers[name](false)
+      }
+    })
+  }
+  function trapTabKey(container, e) {
+    if (e.key !== 'Tab' || !container) return
+    var focusables = [].slice.call(container.querySelectorAll('a[href], button, [tabindex]:not([tabindex="-1"])')).filter(function (el) {
+      return !el.disabled && el.offsetParent !== null
+    })
+    if (!focusables.length) return
+    var first = focusables[0]
+    var last = focusables[focusables.length - 1]
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault()
+      last.focus()
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault()
+      first.focus()
+    }
+  }
+  function focusQuiet(el) {
+    if (!el || !el.focus) return
+    try { el.focus({ preventScroll: true }) } catch (err) { el.focus() }
+  }
+
   /* Mobile slide-over chapter index drawer (Making Software mobile nav) */
   var topbarEl = document.querySelector('.topbar')
   var indexNav = document.querySelector('nav.index')
@@ -121,7 +151,7 @@
     navToggle.setAttribute('aria-expanded', 'false')
     navToggle.setAttribute('aria-controls', indexNav.id)
     navToggle.title = 'Chapters'
-    navToggle.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.25h11M2.5 8h11M2.5 11.75h11"/></svg>'
+    navToggle.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="1.5"/><line x1="6" y1="2.5" x2="6" y2="13.5"/></svg>'
     topbarEl.insertBefore(navToggle, topbarEl.firstChild)
 
     var brandEl = indexNav.querySelector('.brand')
@@ -146,31 +176,40 @@
     navBackdrop.setAttribute('aria-hidden', 'true')
     document.body.appendChild(navBackdrop)
 
-    function openNavDrawer(fromKeyboard) {
+    function openNavDrawer() {
+      closeOtherSurfaces('nav')
       root.setAttribute('data-nav-open', 'true')
       navToggle.setAttribute('aria-expanded', 'true')
-      if (fromKeyboard) indexClose.focus()
+      indexNav.setAttribute('role', 'dialog')
+      indexNav.setAttribute('aria-modal', 'true')
+      focusQuiet(indexClose)
     }
     function closeNavDrawer(restoreFocus) {
       if (root.getAttribute('data-nav-open') !== 'true') return
       root.removeAttribute('data-nav-open')
       navToggle.setAttribute('aria-expanded', 'false')
-      if (restoreFocus) navToggle.focus()
+      indexNav.removeAttribute('role')
+      indexNav.removeAttribute('aria-modal')
+      if (restoreFocus) focusQuiet(navToggle)
     }
+    surfaceClosers.nav = closeNavDrawer
 
-    navToggle.addEventListener('click', function (e) {
-      if (root.getAttribute('data-nav-open') === 'true') closeNavDrawer(e.detail === 0)
-      else openNavDrawer(e.detail === 0)
+    navToggle.addEventListener('click', function () {
+      if (root.getAttribute('data-nav-open') === 'true') closeNavDrawer(true)
+      else openNavDrawer()
     })
-    indexClose.addEventListener('click', function (e) { closeNavDrawer(e.detail === 0) })
-    navBackdrop.addEventListener('click', function () { closeNavDrawer(false) })
+    indexClose.addEventListener('click', function () { closeNavDrawer(true) })
+    navBackdrop.addEventListener('click', function () { closeNavDrawer(true) })
     indexNav.addEventListener('click', function (e) {
       if (e.target.closest('a')) closeNavDrawer(false)
     })
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && root.getAttribute('data-nav-open') === 'true') {
+      if (root.getAttribute('data-nav-open') !== 'true') return
+      if (e.key === 'Escape') {
         closeNavDrawer(true)
+        return
       }
+      trapTabKey(indexNav, e)
     })
     if (window.matchMedia) {
       var desktopMQ = window.matchMedia('(min-width: 861px)')
@@ -295,7 +334,20 @@
       trayAnims.forEach(function (a) { a.cancel() })
       trayAnims = []
     }
+    function closeTrayImmediate(restoreFocus) {
+      if (tray.hidden && !trayClosing) return
+      trayClosing = false
+      cancelTrayAnims()
+      if (topbar) topbar.removeAttribute('data-tray-open')
+      tray.hidden = true
+      openBtn.hidden = false
+      openBtn.setAttribute('aria-expanded', 'false')
+      if (restoreFocus) focusQuiet(openBtn)
+    }
+    surfaceClosers.tray = closeTrayImmediate
+
     openBtn.addEventListener('click', function (e) {
+      closeOtherSurfaces('tray')
       trayClosing = false
       cancelTrayAnims()
       if (topbar) topbar.setAttribute('data-tray-open', 'true')
@@ -408,17 +460,132 @@
     h2.appendChild(a)
   })
 
-  /* Right-edge scroll ruler */
+  /* Right-edge scroll ruler + mobile article sections overlay */
   var rail = document.getElementById('rail')
   var track = document.getElementById('track')
   var cursor = document.getElementById('cursor')
   var readout = document.getElementById('readout')
   var heads = [].slice.call(document.querySelectorAll('.sheet h2[id]'))
   var marks = []
+  var mobileItems = []
   var headTops = []
   var trackH = 1
   var maxY = 1
   var rafId = 0
+
+  function cleanHeadingLabel(el) {
+    return el.textContent.replace(/^\d+\.\s*/, '').replace(/:$/, '').trim()
+  }
+
+  /* Mobile/tablet right-side article sections overlay (<= 1024px, mirrors Making Software) */
+  if (rail && heads.length && topRight) {
+    var tocToggle = document.createElement('button')
+    tocToggle.type = 'button'
+    tocToggle.className = 'tool-btn toc-toggle'
+    tocToggle.setAttribute('aria-label', 'Open article sections')
+    tocToggle.setAttribute('aria-expanded', 'false')
+    tocToggle.setAttribute('aria-controls', rail.id)
+    tocToggle.title = 'Article sections'
+    tocToggle.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3.5h6M2.5 6.5h11M4.5 9.5h7M6 12.5h4"/></svg>'
+    var readerToolsEl = topRight.querySelector('.reader-tools')
+    if (readerToolsEl) topRight.insertBefore(tocToggle, readerToolsEl)
+    else topRight.appendChild(tocToggle)
+
+    var railHead = document.createElement('div')
+    railHead.className = 'rail-head'
+    var railTitle = document.createElement('span')
+    railTitle.className = 'rail-title'
+    railTitle.textContent = 'Sections'
+    var railClose = document.createElement('button')
+    railClose.type = 'button'
+    railClose.className = 'tool-btn rail-close'
+    railClose.setAttribute('aria-label', 'Close article sections')
+    railClose.title = 'Close sections'
+    railClose.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>'
+    railHead.appendChild(railTitle)
+    railHead.appendChild(railClose)
+    rail.insertBefore(railHead, rail.firstChild)
+
+    var railList = document.createElement('nav')
+    railList.className = 'rail-list'
+    railList.setAttribute('aria-label', 'Article sections')
+    heads.forEach(function (el) {
+      var a = document.createElement('a')
+      a.className = 'rail-item'
+      a.href = '#' + el.id
+      a.textContent = cleanHeadingLabel(el)
+      a.addEventListener('click', function (e) {
+        e.preventDefault()
+        closeTocOverlay(false)
+        if (history && history.replaceState) {
+          try { history.replaceState(null, '', '#' + el.id) } catch (err) {}
+        }
+        el.scrollIntoView({
+          behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+          block: 'start'
+        })
+        var anchor = el.querySelector('a.h-anchor')
+        if (anchor) focusQuiet(anchor)
+      })
+      railList.appendChild(a)
+      mobileItems.push(a)
+    })
+    rail.appendChild(railList)
+
+    var tocBackdrop = document.createElement('div')
+    tocBackdrop.className = 'toc-backdrop'
+    tocBackdrop.setAttribute('aria-hidden', 'true')
+    document.body.appendChild(tocBackdrop)
+
+    function openTocOverlay() {
+      closeOtherSurfaces('toc')
+      root.setAttribute('data-toc-open', 'true')
+      tocToggle.setAttribute('aria-expanded', 'true')
+      rail.setAttribute('role', 'dialog')
+      rail.setAttribute('aria-modal', 'true')
+      rail.setAttribute('aria-label', 'Article sections')
+      build()
+      paint()
+      var activeLink = railList.querySelector('.rail-item[aria-current="location"]')
+      if (activeLink && activeLink.scrollIntoView) {
+        activeLink.scrollIntoView({ block: 'nearest', behavior: 'auto' })
+      }
+      focusQuiet(activeLink || railClose)
+    }
+    function closeTocOverlay(restoreFocus) {
+      if (root.getAttribute('data-toc-open') !== 'true') return
+      root.removeAttribute('data-toc-open')
+      tocToggle.setAttribute('aria-expanded', 'false')
+      rail.removeAttribute('role')
+      rail.removeAttribute('aria-modal')
+      rail.setAttribute('aria-label', 'Reading progress and sections')
+      if (restoreFocus) focusQuiet(tocToggle)
+    }
+    surfaceClosers.toc = closeTocOverlay
+
+    tocToggle.addEventListener('click', function () {
+      if (root.getAttribute('data-toc-open') === 'true') closeTocOverlay(true)
+      else openTocOverlay()
+    })
+    railClose.addEventListener('click', function () { closeTocOverlay(true) })
+    tocBackdrop.addEventListener('click', function () { closeTocOverlay(true) })
+    document.addEventListener('keydown', function (e) {
+      if (root.getAttribute('data-toc-open') !== 'true') return
+      if (e.key === 'Escape') {
+        closeTocOverlay(true)
+        return
+      }
+      trapTabKey(rail, e)
+    })
+    if (window.matchMedia) {
+      var railDesktopMQ = window.matchMedia('(min-width: 1025px)')
+      var handleRailMQ = function (ev) {
+        if (ev.matches) closeTocOverlay(false)
+      }
+      if (railDesktopMQ.addEventListener) railDesktopMQ.addEventListener('change', handleRailMQ)
+      else if (railDesktopMQ.addListener) railDesktopMQ.addListener(handleRailMQ)
+    }
+  }
 
   function build() {
     if (!track) return
@@ -428,6 +595,7 @@
     trackH = track.clientHeight || 1
     maxY = Math.max(1, document.documentElement.scrollHeight - window.innerHeight)
     var doc = Math.max(document.documentElement.scrollHeight, 1)
+    var isMobileToc = root.getAttribute('data-toc-open') === 'true'
     var i
     for (i = 0; i <= trackH; i += 10) {
       var tick = document.createElement('button')
@@ -435,7 +603,12 @@
       tick.className = 'tick'
       tick.style.top = i + 'px'
       tick.dataset.y = String(i)
-      tick.setAttribute('aria-label', 'Jump to ' + Math.round((i / trackH) * 100) + '%')
+      if (isMobileToc) {
+        tick.tabIndex = -1
+        tick.setAttribute('aria-hidden', 'true')
+      } else {
+        tick.setAttribute('aria-label', 'Jump to ' + Math.round((i / trackH) * 100) + '%')
+      }
       track.appendChild(tick)
     }
 
@@ -458,7 +631,11 @@
       a.className = 'mark'
       a.href = '#' + el.id
       a.style.top = y + 'px'
-      a.textContent = el.textContent.replace(/^\d+\.\s*/, '').replace(/:$/, '').trim()
+      a.textContent = cleanHeadingLabel(el)
+      if (isMobileToc) {
+        a.tabIndex = -1
+        a.setAttribute('aria-hidden', 'true')
+      }
       track.appendChild(a)
       marks.push(a)
     })
@@ -476,11 +653,19 @@
     readout.textContent = ratio.toFixed(2)
 
     var activeIdx = 0
-    for (var i = 0; i < headTops.length; i++) {
-      if (headTops[i] - scrollY < 140) activeIdx = i
+    if (heads.length && scrollY + window.innerHeight >= document.documentElement.scrollHeight - 24) {
+      activeIdx = heads.length - 1
+    } else {
+      for (var i = 0; i < headTops.length; i++) {
+        if (headTops[i] - scrollY <= 120) activeIdx = i
+      }
     }
     marks.forEach(function (a, idx) {
-      if (idx === activeIdx) a.setAttribute('aria-current', 'true')
+      if (idx === activeIdx) a.setAttribute('aria-current', 'location')
+      else a.removeAttribute('aria-current')
+    })
+    mobileItems.forEach(function (a, idx) {
+      if (idx === activeIdx) a.setAttribute('aria-current', 'location')
       else a.removeAttribute('aria-current')
     })
   }
@@ -611,12 +796,12 @@
       if (lbPanelAnim) { lbPanelAnim.cancel(); lbPanelAnim = null }
     }
 
-    function closeLightbox() {
+    function closeLightbox(restoreFocus) {
       if (lb.hidden || isClosing) return
       isClosing = true
       cancelLightboxAnims()
       var restoreEl = lastTrigger
-      var shouldRestoreFocus = openedByKeyboard
+      var shouldRestoreFocus = restoreFocus !== false && openedByKeyboard
 
       function finishClose() {
         isClosing = false
@@ -651,7 +836,10 @@
       }
     }
 
+    surfaceClosers.lightbox = closeLightbox
+
     function openLightbox(svg, fromKeyboard) {
+      closeOtherSurfaces('lightbox')
       isClosing = false
       cancelLightboxAnims()
       lastTrigger = svg

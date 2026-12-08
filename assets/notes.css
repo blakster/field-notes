@@ -181,7 +181,6 @@ button,
   cursor: pointer;
   user-select: none;
   border-radius: 3px;
-  transition: filter .16s var(--ease-out), opacity .16s var(--ease-out);
 }
 :root[data-recall-mask="true"] .code-block pre:focus-visible,
 :root[data-recall-mask="true"] .card .out:focus-visible,
@@ -304,6 +303,8 @@ body {
     background: rgba(251, 251, 251, .94);
   }
   :root[data-theme="dark"] .toc-backdrop::before { background: rgba(12, 13, 16, .94); }
+  :root .topbar { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--taste-ground); }
+  :root .lightbox { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(12, 13, 16, .88); }
 }
 :root[data-nav-open="true"] .nav-backdrop,
 :root[data-toc-open="true"] .toc-backdrop {
@@ -567,29 +568,25 @@ button:focus-visible {
   width: 14px;
   height: 14px;
   display: block;
-  transition: opacity 300ms cubic-bezier(0.2, 0, 0, 1), transform 300ms cubic-bezier(0.2, 0, 0, 1), filter 300ms cubic-bezier(0.2, 0, 0, 1);
+  transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out);
 }
 .theme-icon .icon-sun {
   position: absolute;
   inset: 0;
   opacity: 0;
-  transform: scale(0.25);
-  filter: blur(4px);
+  transform: scale(0.6);
 }
 .theme-icon .icon-moon {
   opacity: 1;
   transform: scale(1);
-  filter: blur(0px);
 }
 :root[data-theme="dark"] .theme-icon .icon-sun {
   opacity: 1;
   transform: scale(1);
-  filter: blur(0px);
 }
 :root[data-theme="dark"] .theme-icon .icon-moon {
   opacity: 0;
-  transform: scale(0.25);
-  filter: blur(4px);
+  transform: scale(0.6);
 }
 
 /* Right-edge ruler rail */
@@ -610,7 +607,7 @@ button:focus-visible {
   position: relative;
   height: 100%;
   width: 100%;
-  transition: opacity .18s var(--ease-out);
+  transition: opacity 125ms var(--ease-out);
 }
 .rail[data-glossary-tooltip-visible="true"] .track {
   opacity: 0;
@@ -628,13 +625,11 @@ button:focus-visible {
   box-shadow: var(--shadow-elevated);
   opacity: 0;
   pointer-events: none;
-  transform: translateY(4px);
-  transition: opacity .18s var(--ease-out), transform .18s var(--ease-out);
+  transition: opacity 125ms var(--ease-out);
   z-index: 60;
 }
 .rail[data-glossary-tooltip-visible="true"] .gloss-tip {
   opacity: 1;
-  transform: translateY(0);
 }
 .gloss-tip-k {
   margin: 0 0 6px;
@@ -670,10 +665,9 @@ button:focus-visible {
   height: 1px;
   background: var(--taste-tick);
   transform-origin: right center;
-  transition: transform .12s var(--ease-out), background-color .12s var(--ease-hover);
 }
 @media (hover: hover) and (pointer: fine) {
-  .tick:hover::before { transform: scaleX(2); background: var(--taste-ink); }
+  .tick:hover::before { background: var(--taste-ink); }
 }
 .sec-tick {
   position: absolute;
@@ -700,7 +694,7 @@ button:focus-visible {
   opacity: 0;
   pointer-events: none;
   z-index: 10;
-  transition: opacity .18s var(--ease-out), color .15s var(--ease-hover);
+  transition: color .15s var(--ease-hover);
 }
 .rail:focus-within .mark {
   opacity: 1;
@@ -732,7 +726,6 @@ button:focus-visible {
   font-variant-numeric: tabular-nums;
   color: var(--taste-accent);
   opacity: 1;
-  transition: opacity .18s var(--ease-out);
 }
 .rail:focus-within .cursor-num { opacity: 0; }
 @media (hover: hover) and (pointer: fine) {
@@ -833,7 +826,7 @@ h1 {
   opacity: 0;
   transition: opacity .15s var(--ease-hover);
 }
-.h-anchor:focus-visible::after { opacity: 1; }
+.h-anchor:focus-visible::after { opacity: 1; transition: none; }
 @media (hover: hover) and (pointer: fine) {
   .h-anchor:hover::after { opacity: 1; }
 }
@@ -1025,13 +1018,11 @@ hr {
   background: var(--taste-ground);
   box-shadow: var(--shadow-surface);
   overflow: hidden;
-  transition: transform .15s var(--ease-out), border-color .15s var(--ease-hover), box-shadow .15s var(--ease-out);
+  transition: border-color .15s var(--ease-hover);
 }
-.cover-card:active { transform: scale(0.98); }
 @media (hover: hover) and (pointer: fine) {
   .cover-card:hover {
     border-color: var(--taste-accent);
-    box-shadow: var(--shadow-surface-hover);
   }
   .cover-card:hover .cover-title { color: var(--taste-accent); }
 }
@@ -1148,7 +1139,12 @@ hr {
   padding: 28px;
   background: rgba(12, 13, 16, .72);
   backdrop-filter: blur(4px);
+  opacity: 0;
+  transition: opacity 140ms var(--ease-out);
 }
+.lightbox[data-open="true"] { opacity: 1; transition-duration: 180ms; }
+.lightbox[data-instant="true"],
+.lightbox[data-instant="true"] .lightbox-panel { transition: none; }
 .lightbox[hidden] { display: none; }
 .lightbox-panel {
   width: min(920px, 100%);
@@ -1162,7 +1158,10 @@ hr {
   box-shadow: var(--shadow-elevated);
   padding: 18px 20px 20px;
   box-sizing: border-box;
+  transform: scale(0.97);
+  transition: transform 140ms var(--ease-out);
 }
+.lightbox[data-open="true"] .lightbox-panel { transform: scale(1); transition-duration: 180ms; }
 .lightbox-head {
   display: flex;
   align-items: center;
@@ -1752,7 +1751,6 @@ hr {
     text-align: right;
     text-decoration: none;
     color: var(--taste-ink);
-    transition: color .15s var(--ease-hover), background-color .15s var(--ease-hover);
   }
   .rail-item::after {
     content: "";
@@ -1761,7 +1759,6 @@ hr {
     height: 1.5px;
     background: var(--taste-line-strong);
     transform-origin: right center;
-    transition: transform .15s var(--ease-out), background-color .15s var(--ease-hover);
   }
   .rail-item[aria-current="location"] {
     color: var(--taste-accent);
@@ -1941,22 +1938,16 @@ hr {
   .toc-backdrop { transition: none; }
   .rail,
   :root[data-toc-open="true"] .rail { transform: none; transition: none; }
-  .tick::before { transition: background-color .12s var(--ease-hover); }
-  .tick:hover::before { transform: none; }
   .btn:active,
   .theme-toggle:active,
   .tool-btn:active,
   .crumb-nav a:active,
   .az-bar a:active,
-  .cover-card:active,
   .view-toggle button:active { transform: none; }
   .theme-icon svg { transition: opacity .15s var(--ease-hover); }
   .theme-icon .icon-sun,
-  :root[data-theme="dark"] .theme-icon .icon-moon { transform: none; filter: none; }
-  .gloss-tip { transform: none; transition: opacity .15s var(--ease-hover); }
-  :root[data-recall-mask="true"] .code-block pre,
-  :root[data-recall-mask="true"] .card .out,
-  :root[data-recall-mask="true"] .spec-v { transition: none; }
+  :root[data-theme="dark"] .theme-icon .icon-moon { transform: none; }
+  .lightbox, .lightbox-panel { transition: none; }
 }
 @media (max-width: 860px) and (prefers-reduced-motion: reduce) {
   .index,
@@ -1964,3 +1955,15 @@ hr {
   :root[data-nav-open="true"] .index,
   :root[data-reading-mode="true"][data-nav-open="true"] .index { opacity: 1; }
 }
+
+:root[data-nav-instant="true"] .index,
+:root[data-nav-instant="true"] .nav-backdrop,
+:root[data-toc-instant="true"] .rail,
+:root[data-toc-instant="true"] .toc-backdrop,
+:root[data-reading-instant="true"] .index,
+:root[data-reading-instant="true"] .sheet,
+:root[data-theme-instant="true"] .theme-icon svg,
+.rail[data-gloss-instant="true"] .gloss-tip,
+.rail[data-gloss-instant="true"] .track,
+[data-stepper] .plate-actions .btn { transition: none !important; }
+[data-stepper] .plate-actions .btn:active { transform: none; }

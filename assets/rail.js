@@ -3,12 +3,22 @@
   var READING_KEY = 'field-notes-reading-mode'
   var SCALE_KEY = 'field-notes-text-scale'
   var TOC_VIEW_KEY = 'field-notes-toc-view'
-  var EASE_OUT = 'cubic-bezier(0.23, 1, 0.32, 1)'
-  var EASE_DRAWER = 'cubic-bezier(0.32, 0.72, 0, 1)'
   var root = document.documentElement
 
   function prefersReducedMotion() {
     return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  }
+
+  var themeInstantVersion = 0
+  function setInstant(name, instant) {
+    if (name === 'theme') {
+      var version = ++themeInstantVersion
+      if (instant) requestAnimationFrame(function () { requestAnimationFrame(function () {
+        if (version === themeInstantVersion) root.removeAttribute('data-theme-instant')
+      }) })
+    }
+    if (instant) root.setAttribute('data-' + name + '-instant', 'true')
+    else root.removeAttribute('data-' + name + '-instant')
   }
 
   function storeGet(key) {
@@ -87,7 +97,8 @@
   var toggleBtn = document.getElementById('theme-toggle')
   syncThemeMeta(currentTheme())
   if (toggleBtn) {
-    toggleBtn.addEventListener('click', function () {
+    toggleBtn.addEventListener('click', function (e) {
+      setInstant('theme', e.detail === 0)
       applyTheme(currentTheme() === 'dark' ? 'light' : 'dark', true)
     })
     paintToggle()
@@ -96,6 +107,7 @@
   if (systemThemeMQ) {
     var handleSystemTheme = function (ev) {
       sessionRemove(THEME_KEY)
+      setInstant('theme', true)
       applyTheme(ev.matches ? 'dark' : 'light', false)
     }
     if (systemThemeMQ.addEventListener) systemThemeMQ.addEventListener('change', handleSystemTheme)
@@ -107,7 +119,7 @@
   function closeOtherSurfaces(except) {
     Object.keys(surfaceClosers).forEach(function (name) {
       if (name !== except && typeof surfaceClosers[name] === 'function') {
-        surfaceClosers[name](false)
+        surfaceClosers[name](false, true)
       }
     })
   }
@@ -176,7 +188,8 @@
     navBackdrop.setAttribute('aria-hidden', 'true')
     document.body.appendChild(navBackdrop)
 
-    function openNavDrawer() {
+    function openNavDrawer(instant) {
+      setInstant('nav', instant)
       closeOtherSurfaces('nav')
       root.setAttribute('data-nav-open', 'true')
       navToggle.setAttribute('aria-expanded', 'true')
@@ -184,8 +197,9 @@
       indexNav.setAttribute('aria-modal', 'true')
       focusQuiet(indexClose)
     }
-    function closeNavDrawer(restoreFocus) {
+    function closeNavDrawer(restoreFocus, instant) {
       if (root.getAttribute('data-nav-open') !== 'true') return
+      setInstant('nav', instant)
       root.removeAttribute('data-nav-open')
       navToggle.setAttribute('aria-expanded', 'false')
       indexNav.removeAttribute('role')
@@ -194,19 +208,19 @@
     }
     surfaceClosers.nav = closeNavDrawer
 
-    navToggle.addEventListener('click', function () {
-      if (root.getAttribute('data-nav-open') === 'true') closeNavDrawer(true)
-      else openNavDrawer()
+    navToggle.addEventListener('click', function (e) {
+      if (root.getAttribute('data-nav-open') === 'true') closeNavDrawer(true, e.detail === 0)
+      else openNavDrawer(e.detail === 0)
     })
-    indexClose.addEventListener('click', function () { closeNavDrawer(true) })
+    indexClose.addEventListener('click', function (e) { closeNavDrawer(true, e.detail === 0) })
     navBackdrop.addEventListener('click', function () { closeNavDrawer(true) })
     indexNav.addEventListener('click', function (e) {
-      if (e.target.closest('a')) closeNavDrawer(false)
+      if (e.target.closest('a')) closeNavDrawer(false, e.detail === 0)
     })
     document.addEventListener('keydown', function (e) {
       if (root.getAttribute('data-nav-open') !== 'true') return
       if (e.key === 'Escape') {
-        closeNavDrawer(true)
+        closeNavDrawer(true, true)
         return
       }
       trapTabKey(indexNav, e)
@@ -252,7 +266,8 @@
     focusBtn.setAttribute('aria-pressed', String(root.getAttribute('data-reading-mode') === 'true'))
     focusBtn.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="6" width="5" height="4" rx="1.5"/><rect x="9.5" y="6" width="5" height="4" rx="1.5"/><path d="M6.5 7.6h3"/></svg>'
     var readingTimer = 0
-    focusBtn.addEventListener('click', function () {
+    focusBtn.addEventListener('click', function (e) {
+      setInstant('reading', e.detail === 0)
       var next = root.getAttribute('data-reading-mode') !== 'true'
       clearTimeout(readingTimer)
       root.setAttribute('data-reading-transition', 'true')
@@ -263,7 +278,7 @@
       readingTimer = setTimeout(function () {
         root.removeAttribute('data-reading-transition')
       }, 280)
-      setTimeout(function () { build(); paint() }, 60)
+      scheduleBuild()
     })
 
     /* Whole-app text scale (Ab) */
@@ -280,7 +295,7 @@
       else root.removeAttribute('data-text-scale')
       storeSet(SCALE_KEY, next ? 'large' : 'default')
       scaleBtn.setAttribute('aria-pressed', String(next))
-      setTimeout(function () { build(); paint() }, 230)
+      setTimeout(scheduleBuild, 230)
     })
 
     /* Cold-Recall Mask (blur code, rules, scripts until clicked) */
@@ -328,16 +343,8 @@
     closeBtn.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>'
 
     var topbar = topRight.closest('.topbar')
-    var trayAnims = []
-    var trayClosing = false
-    function cancelTrayAnims() {
-      trayAnims.forEach(function (a) { a.cancel() })
-      trayAnims = []
-    }
     function closeTrayImmediate(restoreFocus) {
-      if (tray.hidden && !trayClosing) return
-      trayClosing = false
-      cancelTrayAnims()
+      if (tray.hidden) return
       if (topbar) topbar.removeAttribute('data-tray-open')
       tray.hidden = true
       openBtn.hidden = false
@@ -348,63 +355,16 @@
 
     openBtn.addEventListener('click', function (e) {
       closeOtherSurfaces('tray')
-      trayClosing = false
-      cancelTrayAnims()
       if (topbar) topbar.setAttribute('data-tray-open', 'true')
       openBtn.hidden = true
       openBtn.setAttribute('aria-expanded', 'true')
       tray.hidden = false
-      var reduced = prefersReducedMotion()
-      var items = [].slice.call(tray.children)
-      items.forEach(function (btn, idx) {
-        if (!btn.animate) return
-        var kf = reduced
-          ? [{ opacity: 0 }, { opacity: 1 }]
-          : [
-              { opacity: 0, transform: 'translateX(8px) scale(0.92)' },
-              { opacity: 1, transform: 'translateX(0) scale(1)' }
-            ]
-        trayAnims.push(btn.animate(kf, {
-          duration: 180,
-          delay: reduced ? 0 : idx * 18,
-          easing: EASE_DRAWER,
-          fill: 'backwards'
-        }))
-      })
       if (e.detail === 0) {
         var firstVisible = focusBtn.offsetParent !== null ? focusBtn : scaleBtn
         firstVisible.focus()
       }
     })
-    closeBtn.addEventListener('click', function (e) {
-      if (trayClosing) return
-      trayClosing = true
-      cancelTrayAnims()
-      var fromKeyboard = e.detail === 0
-      function finishTrayClose() {
-        trayClosing = false
-        cancelTrayAnims()
-        if (topbar) topbar.removeAttribute('data-tray-open')
-        tray.hidden = true
-        openBtn.hidden = false
-        openBtn.setAttribute('aria-expanded', 'false')
-        if (fromKeyboard) openBtn.focus()
-      }
-      if (tray.animate) {
-        var reduced = prefersReducedMotion()
-        var kf = reduced
-          ? [{ opacity: 1 }, { opacity: 0 }]
-          : [
-              { opacity: 1, transform: 'translateX(0) scale(1)' },
-              { opacity: 0, transform: 'translateX(6px) scale(0.96)' }
-            ]
-        var anim = tray.animate(kf, { duration: 130, easing: EASE_OUT, fill: 'forwards' })
-        trayAnims.push(anim)
-        anim.onfinish = finishTrayClose
-      } else {
-        finishTrayClose()
-      }
-    })
+    closeBtn.addEventListener('click', function (e) { closeTrayImmediate(e.detail === 0) })
 
     tray.appendChild(focusBtn)
     tray.appendChild(scaleBtn)
@@ -472,6 +432,10 @@
   var trackH = 1
   var maxY = 1
   var rafId = 0
+  var buildRafId = 0
+  var bottomThreshold = 0
+  var lastActiveIdx = -1
+  var lastReadout = ''
 
   function cleanHeadingLabel(el) {
     return el.textContent.replace(/^\d+\.\s*/, '').replace(/:$/, '').trim()
@@ -516,7 +480,7 @@
       a.textContent = cleanHeadingLabel(el)
       a.addEventListener('click', function (e) {
         e.preventDefault()
-        closeTocOverlay(false)
+        closeTocOverlay(false, e.detail === 0)
         if (history && history.replaceState) {
           try { history.replaceState(null, '', '#' + el.id) } catch (err) {}
         }
@@ -537,7 +501,8 @@
     tocBackdrop.setAttribute('aria-hidden', 'true')
     document.body.appendChild(tocBackdrop)
 
-    function openTocOverlay() {
+    function openTocOverlay(instant) {
+      setInstant('toc', instant)
       closeOtherSurfaces('toc')
       root.setAttribute('data-toc-open', 'true')
       tocToggle.setAttribute('aria-expanded', 'true')
@@ -552,8 +517,9 @@
       }
       focusQuiet(activeLink || railClose)
     }
-    function closeTocOverlay(restoreFocus) {
+    function closeTocOverlay(restoreFocus, instant) {
       if (root.getAttribute('data-toc-open') !== 'true') return
+      setInstant('toc', instant)
       root.removeAttribute('data-toc-open')
       tocToggle.setAttribute('aria-expanded', 'false')
       rail.removeAttribute('role')
@@ -563,16 +529,16 @@
     }
     surfaceClosers.toc = closeTocOverlay
 
-    tocToggle.addEventListener('click', function () {
-      if (root.getAttribute('data-toc-open') === 'true') closeTocOverlay(true)
-      else openTocOverlay()
+    tocToggle.addEventListener('click', function (e) {
+      if (root.getAttribute('data-toc-open') === 'true') closeTocOverlay(true, e.detail === 0)
+      else openTocOverlay(e.detail === 0)
     })
-    railClose.addEventListener('click', function () { closeTocOverlay(true) })
+    railClose.addEventListener('click', function (e) { closeTocOverlay(true, e.detail === 0) })
     tocBackdrop.addEventListener('click', function () { closeTocOverlay(true) })
     document.addEventListener('keydown', function (e) {
       if (root.getAttribute('data-toc-open') !== 'true') return
       if (e.key === 'Escape') {
-        closeTocOverlay(true)
+        closeTocOverlay(true, true)
         return
       }
       trapTabKey(rail, e)
@@ -589,12 +555,16 @@
 
   function build() {
     if (!track) return
-    track.querySelectorAll('.tick, .sec-tick, .mark').forEach(function (n) { n.remove() })
-    marks = []
-    headTops = []
     trackH = track.clientHeight || 1
-    maxY = Math.max(1, document.documentElement.scrollHeight - window.innerHeight)
-    var doc = Math.max(document.documentElement.scrollHeight, 1)
+    var docH = document.documentElement.scrollHeight
+    var viewportH = window.innerHeight
+    var scrollY = window.scrollY
+    headTops = heads.map(function (el) { return el.getBoundingClientRect().top + scrollY })
+    maxY = Math.max(1, docH - viewportH)
+    bottomThreshold = Math.max(0, docH - viewportH - 24)
+    var doc = Math.max(docH, 1)
+    var fragment = document.createDocumentFragment()
+    marks = []
     var isMobileToc = root.getAttribute('data-toc-open') === 'true'
     var i
     for (i = 0; i <= trackH; i += 10) {
@@ -609,14 +579,13 @@
       } else {
         tick.setAttribute('aria-label', 'Jump to ' + Math.round((i / trackH) * 100) + '%')
       }
-      track.appendChild(tick)
+      fragment.appendChild(tick)
     }
 
     var minGap = 20
     var lastY = -minGap
-    heads.forEach(function (el) {
-      var top = el.getBoundingClientRect().top + window.scrollY
-      headTops.push(top)
+    heads.forEach(function (el, idx) {
+      var top = headTops[idx]
       var rawY = Math.round(Math.min(trackH - 12, Math.max(8, (top / doc) * trackH)) / 10) * 10
       var y = Math.max(rawY, lastY + minGap)
       y = Math.min(trackH - 10, y)
@@ -625,7 +594,7 @@
       var line = document.createElement('div')
       line.className = 'sec-tick'
       line.style.top = rawY + 'px'
-      track.appendChild(line)
+      fragment.appendChild(line)
 
       var a = document.createElement('a')
       a.className = 'mark'
@@ -636,9 +605,14 @@
         a.tabIndex = -1
         a.setAttribute('aria-hidden', 'true')
       }
-      track.appendChild(a)
+      fragment.appendChild(a)
       marks.push(a)
     })
+    track.querySelectorAll('.tick, .sec-tick, .mark').forEach(function (n) { n.remove() })
+    track.appendChild(fragment)
+    if (mobileItems[lastActiveIdx]) mobileItems[lastActiveIdx].removeAttribute('aria-current')
+    lastActiveIdx = -1
+    lastReadout = ''
   }
 
   function paint() {
@@ -650,23 +624,31 @@
     }
     if (!track || !cursor || !readout) return
     cursor.style.transform = 'translateY(' + (ratio * trackH) + 'px)'
-    readout.textContent = ratio.toFixed(2)
+    var value = ratio.toFixed(2)
+    if (value !== lastReadout) { readout.textContent = value; lastReadout = value }
 
     var activeIdx = 0
-    if (heads.length && scrollY + window.innerHeight >= document.documentElement.scrollHeight - 24) {
+    if (heads.length && scrollY >= bottomThreshold) {
       activeIdx = heads.length - 1
     } else {
       for (var i = 0; i < headTops.length; i++) {
         if (headTops[i] - scrollY <= 120) activeIdx = i
       }
     }
-    marks.forEach(function (a, idx) {
-      if (idx === activeIdx) a.setAttribute('aria-current', 'location')
-      else a.removeAttribute('aria-current')
-    })
-    mobileItems.forEach(function (a, idx) {
-      if (idx === activeIdx) a.setAttribute('aria-current', 'location')
-      else a.removeAttribute('aria-current')
+    if (lastActiveIdx !== activeIdx) {
+      ;[marks, mobileItems].forEach(function (items) {
+        if (items[lastActiveIdx]) items[lastActiveIdx].removeAttribute('aria-current')
+        if (items[activeIdx]) items[activeIdx].setAttribute('aria-current', 'location')
+      })
+      lastActiveIdx = activeIdx
+    }
+  }
+
+  function scheduleBuild() {
+    if (!buildRafId) buildRafId = window.requestAnimationFrame(function () {
+      buildRafId = 0
+      build()
+      paint()
     })
   }
 
@@ -686,11 +668,11 @@
     })
 
     window.addEventListener('scroll', schedulePaint, { passive: true })
-    window.addEventListener('resize', function () { build(); paint() })
+    window.addEventListener('resize', scheduleBuild)
     build()
     paint()
     if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(function () { build(); paint() })
+      document.fonts.ready.then(scheduleBuild)
     }
   }
 
@@ -724,24 +706,36 @@
     function showGlossaryTip(refEl, immediate) {
       clearTimeout(hideTimer)
       clearTimeout(showTimer)
-      var isWarm = immediate || rail.getAttribute('data-glossary-tooltip-visible') === 'true' || Date.now() < warmUntil
+      var isWarm = immediate || prefersReducedMotion() || rail.getAttribute('data-glossary-tooltip-visible') === 'true' || Date.now() < warmUntil
+      if (isWarm) rail.setAttribute('data-gloss-instant', 'true')
+      else rail.removeAttribute('data-gloss-instant')
       if (isWarm) paintGlossaryTip(refEl)
       else showTimer = setTimeout(function () { paintGlossaryTip(refEl) }, 120)
     }
 
-    function hideGlossaryTip() {
+    function hideGlossaryTip(immediate) {
       clearTimeout(showTimer)
-      hideTimer = setTimeout(function () {
+      clearTimeout(hideTimer)
+      function hide() {
         rail.removeAttribute('data-glossary-tooltip-visible')
         warmUntil = Date.now() + 500
-      }, 120)
+      }
+      if (immediate || prefersReducedMotion()) {
+        rail.setAttribute('data-gloss-instant', 'true')
+        hide()
+      } else {
+        rail.removeAttribute('data-gloss-instant')
+        hideTimer = setTimeout(hide, 120)
+      }
     }
 
     document.querySelectorAll('a.gloss-ref').forEach(function (refEl) {
-      refEl.addEventListener('mouseenter', function () { showGlossaryTip(refEl, false) })
-      refEl.addEventListener('mouseleave', hideGlossaryTip)
+      refEl.addEventListener('mouseenter', function () {
+        if (window.matchMedia && window.matchMedia('(min-width: 1025px) and (hover: hover) and (pointer: fine)').matches) showGlossaryTip(refEl, false)
+      })
+      refEl.addEventListener('mouseleave', function () { hideGlossaryTip(false) })
       refEl.addEventListener('focus', function () { showGlossaryTip(refEl, true) })
-      refEl.addEventListener('blur', hideGlossaryTip)
+      refEl.addEventListener('blur', function () { hideGlossaryTip(true) })
       refEl.addEventListener('click', function () {
         var href = refEl.getAttribute('href') || ''
         var defBox = href.charAt(0) === '#' ? document.getElementById(href.slice(1)) : null
@@ -773,9 +767,9 @@
     var lbClose = lb.querySelector('[data-lb-close]')
     var lastTrigger = null
     var openedByKeyboard = false
-    var lbBackdropAnim = null
-    var lbPanelAnim = null
     var isClosing = false
+    var closeTimer = 0
+    var openFrame = 0
 
     function setLightboxZoom(zoomed) {
       if (zoomed) lb.setAttribute('data-zoomed', 'true')
@@ -791,57 +785,50 @@
       })
     }
 
-    function cancelLightboxAnims() {
-      if (lbBackdropAnim) { lbBackdropAnim.cancel(); lbBackdropAnim = null }
-      if (lbPanelAnim) { lbPanelAnim.cancel(); lbPanelAnim = null }
+    function finishLightboxClose(restoreFocus, restoreEl) {
+      clearTimeout(closeTimer)
+      lb.removeEventListener('transitionend', onLightboxTransitionEnd)
+      isClosing = false
+      lb.hidden = true
+      setLightboxZoom(false)
+      root.removeAttribute('data-lightbox-open')
+      lbStage.innerHTML = ''
+      if (lbCaption) { lbCaption.textContent = ''; lbCaption.hidden = true }
+      if (restoreFocus && restoreEl) focusQuiet(restoreEl)
     }
-
-    function closeLightbox(restoreFocus) {
-      if (lb.hidden || isClosing) return
+    var closeRestore = false
+    var closeTrigger = null
+    function onLightboxTransitionEnd(e) {
+      if (e.target === lb && e.propertyName === 'opacity' && isClosing) finishLightboxClose(closeRestore, closeTrigger)
+    }
+    function closeLightbox(restoreFocus, instant) {
+      if (lb.hidden) return
+      if (openFrame) { cancelAnimationFrame(openFrame); openFrame = 0 }
+      clearTimeout(closeTimer)
+      lb.removeEventListener('transitionend', onLightboxTransitionEnd)
       isClosing = true
-      cancelLightboxAnims()
-      var restoreEl = lastTrigger
-      var shouldRestoreFocus = restoreFocus !== false && openedByKeyboard
-
-      function finishClose() {
-        isClosing = false
-        lb.hidden = true
-        setLightboxZoom(false)
-        root.removeAttribute('data-lightbox-open')
-        lbStage.innerHTML = ''
-        if (lbCaption) {
-          lbCaption.textContent = ''
-          lbCaption.hidden = true
-        }
-        if (shouldRestoreFocus && restoreEl && restoreEl.focus) {
-          restoreEl.focus()
-        } else if (document.activeElement && document.activeElement.blur) {
-          document.activeElement.blur()
-        }
+      closeRestore = restoreFocus !== false && openedByKeyboard
+      closeTrigger = lastTrigger
+      if (instant || prefersReducedMotion() || lb.getAttribute('data-open') !== 'true') {
+        lb.setAttribute('data-instant', 'true')
+        lb.removeAttribute('data-open')
+        finishLightboxClose(closeRestore, closeTrigger)
+        return
       }
-
-      if (lb.animate && lbPanel.animate) {
-        var reduced = prefersReducedMotion()
-        var panelKf = reduced
-          ? [{ opacity: 1 }, { opacity: 0 }]
-          : [{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(0.97)' }]
-        lbBackdropAnim = lb.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, easing: EASE_OUT, fill: 'forwards' })
-        lbPanelAnim = lbPanel.animate(panelKf, { duration: 140, easing: EASE_OUT, fill: 'forwards' })
-        lbPanelAnim.onfinish = function () {
-          cancelLightboxAnims()
-          finishClose()
-        }
-      } else {
-        finishClose()
-      }
+      lb.removeAttribute('data-instant')
+      lb.addEventListener('transitionend', onLightboxTransitionEnd)
+      lb.removeAttribute('data-open')
+      closeTimer = setTimeout(function () { finishLightboxClose(closeRestore, closeTrigger) }, 200)
     }
-
     surfaceClosers.lightbox = closeLightbox
 
     function openLightbox(svg, fromKeyboard) {
       closeOtherSurfaces('lightbox')
+      var wasHidden = lb.hidden
       isClosing = false
-      cancelLightboxAnims()
+      clearTimeout(closeTimer)
+      lb.removeEventListener('transitionend', onLightboxTransitionEnd)
+      if (openFrame) cancelAnimationFrame(openFrame)
       lastTrigger = svg
       openedByKeyboard = Boolean(fromKeyboard)
       if (!openedByKeyboard && svg.blur) svg.blur()
@@ -872,27 +859,33 @@
       lbStage.appendChild(clone)
       lb.hidden = false
       root.setAttribute('data-lightbox-open', 'true')
-      if (lb.animate && lbPanel.animate) {
-        var reduced = prefersReducedMotion()
-        var panelKf = reduced
-          ? [{ opacity: 0 }, { opacity: 1 }]
-          : [{ opacity: 0, transform: 'scale(0.96)' }, { opacity: 1, transform: 'scale(1)' }]
-        lbBackdropAnim = lb.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: EASE_OUT })
-        lbPanelAnim = lbPanel.animate(panelKf, { duration: 180, easing: EASE_OUT })
+      if (fromKeyboard || prefersReducedMotion()) {
+        lb.setAttribute('data-instant', 'true')
+        lb.setAttribute('data-open', 'true')
+      } else {
+        lb.removeAttribute('data-instant')
+        function showLightbox() {
+          openFrame = 0
+          lb.setAttribute('data-open', 'true')
+        }
+        openFrame = requestAnimationFrame(function () {
+          if (wasHidden) openFrame = requestAnimationFrame(showLightbox)
+          else showLightbox()
+        })
       }
       if (lbClose.focus) {
         try { lbClose.focus({ preventScroll: true }) } catch (err) { lbClose.focus() }
       }
     }
 
-    lbClose.addEventListener('click', closeLightbox)
+    lbClose.addEventListener('click', function (e) { closeLightbox(true, e.detail === 0) })
     lb.addEventListener('click', function (e) {
-      if (e.target === lb) closeLightbox()
+      if (e.target === lb) closeLightbox(true, e.detail === 0)
     })
     document.addEventListener('keydown', function (e) {
       if (lb.hidden) return
       if (e.key === 'Escape') {
-        closeLightbox()
+        closeLightbox(true, true)
         return
       }
       if (e.key === 'Tab') {
@@ -972,8 +965,7 @@
       else block.removeAttribute('data-wrap')
       wrapBtn.setAttribute('aria-pressed', String(next))
       wrapBtn.setAttribute('aria-label', next ? 'Disable word wrap' : 'Enable word wrap')
-      build()
-      paint()
+      scheduleBuild()
     })
     actions.appendChild(wrapBtn)
     if (copyBtn) actions.appendChild(copyBtn)
@@ -1047,6 +1039,7 @@
       }
       if (noteEl) {
         noteEl.textContent = steps[idx].getAttribute('data-note') || ''
+        scheduleBuild()
       }
       modeBtns.forEach(function (b, i) {
         b.setAttribute('aria-pressed', i === idx ? 'true' : 'false')
@@ -1078,58 +1071,22 @@
   var tocGrid = document.getElementById('toc-grid')
   var viewBtns = [].slice.call(document.querySelectorAll('[data-toc-view]'))
   if (tocList && tocGrid && viewBtns.length) {
-    var tocAnims = []
-    var activeTocMode = null
-    function cancelTocAnims() {
-      tocAnims.forEach(function (a) { a.cancel() })
-      tocAnims = []
-    }
-    function setTocView(mode, persist, animate) {
-      var changed = mode !== activeTocMode
-      activeTocMode = mode
-      cancelTocAnims()
+    function setTocView(mode, persist) {
       var isGrid = mode === 'grid'
       tocList.hidden = isGrid
       tocGrid.hidden = !isGrid
       viewBtns.forEach(function (b) {
         b.setAttribute('aria-pressed', String(b.getAttribute('data-toc-view') === mode))
       })
-      if (animate && changed) {
-        var reduced = prefersReducedMotion()
-        if (isGrid) {
-          var cards = [].slice.call(tocGrid.querySelectorAll('.cover-card'))
-          cards.forEach(function (card, idx) {
-            if (!card.animate) return
-            var kf = reduced
-              ? [{ opacity: 0 }, { opacity: 1 }]
-              : [
-                  { opacity: 0, transform: 'translateY(6px) scale(0.985)' },
-                  { opacity: 1, transform: 'translateY(0) scale(1)' }
-                ]
-            tocAnims.push(card.animate(kf, {
-              duration: 220,
-              delay: reduced ? 0 : idx * 24,
-              easing: EASE_OUT,
-              fill: 'backwards'
-            }))
-          })
-        } else if (tocList.animate) {
-          var kf = reduced
-            ? [{ opacity: 0 }, { opacity: 1 }]
-            : [{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'translateY(0)' }]
-          tocAnims.push(tocList.animate(kf, { duration: 180, easing: EASE_OUT }))
-        }
-      }
       if (persist) storeSet(TOC_VIEW_KEY, mode)
-      build()
-      paint()
+      scheduleBuild()
     }
     viewBtns.forEach(function (b) {
       b.addEventListener('click', function () {
-        setTocView(b.getAttribute('data-toc-view'), true, true)
+        setTocView(b.getAttribute('data-toc-view'), true)
       })
     })
-    setTocView(storeGet(TOC_VIEW_KEY) === 'grid' ? 'grid' : 'list', false, false)
+    setTocView(storeGet(TOC_VIEW_KEY) === 'grid' ? 'grid' : 'list', false)
   }
 
   /* Global A-Z Glossary live filter (notes/glossary.html) */

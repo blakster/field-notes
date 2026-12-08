@@ -255,7 +255,7 @@ body {
   z-index: 55;
   opacity: 0;
   pointer-events: none;
-  transition: opacity .22s var(--ease-out);
+  transition: opacity 160ms var(--ease-out);
 }
 .nav-backdrop {
   background: rgba(255, 255, 255, .14);
@@ -265,44 +265,29 @@ body {
 :root[data-theme="dark"] .nav-backdrop {
   background: rgba(12, 13, 16, .28);
 }
-.toc-backdrop::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to left, rgba(251, 251, 251, .9) 0%, rgba(251, 251, 251, .72) 52%, rgba(251, 251, 251, .14) 84%, rgba(251, 251, 251, 0) 100%);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  -webkit-mask-image: linear-gradient(to left, #000 0%, #000 58%, rgba(0, 0, 0, .45) 82%, transparent 100%);
-  mask-image: linear-gradient(to left, #000 0%, #000 58%, rgba(0, 0, 0, .45) 82%, transparent 100%);
+.toc-backdrop {
+  background: rgba(251, 251, 251, .48);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
 }
-:root[data-theme="dark"] .toc-backdrop::before {
-  background: linear-gradient(to left, rgba(12, 13, 16, .92) 0%, rgba(12, 13, 16, .78) 54%, rgba(12, 13, 16, .2) 84%, rgba(12, 13, 16, 0) 100%);
+:root[data-theme="dark"] .toc-backdrop {
+  background: rgba(12, 13, 16, .56);
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .nav-backdrop { background: rgba(251, 251, 251, .78); }
   :root[data-theme="dark"] .nav-backdrop { background: rgba(12, 13, 16, .78); }
-  .toc-backdrop::before {
-    background: linear-gradient(to left, rgba(251, 251, 251, .96) 0%, rgba(251, 251, 251, .86) 65%, rgba(251, 251, 251, 0) 100%);
-  }
-  :root[data-theme="dark"] .toc-backdrop::before {
-    background: linear-gradient(to left, rgba(12, 13, 16, .96) 0%, rgba(12, 13, 16, .88) 65%, rgba(12, 13, 16, 0) 100%);
-  }
+  .toc-backdrop { background: rgba(251, 251, 251, .84); }
+  :root[data-theme="dark"] .toc-backdrop { background: rgba(12, 13, 16, .84); }
 }
 @media (prefers-reduced-transparency: reduce) {
-  .nav-backdrop {
+  .nav-backdrop,
+  .toc-backdrop {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
     background: rgba(251, 251, 251, .92);
   }
-  :root[data-theme="dark"] .nav-backdrop { background: rgba(12, 13, 16, .92); }
-  .toc-backdrop::before {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    -webkit-mask-image: none;
-    mask-image: none;
-    background: rgba(251, 251, 251, .94);
-  }
-  :root[data-theme="dark"] .toc-backdrop::before { background: rgba(12, 13, 16, .94); }
+  :root[data-theme="dark"] .nav-backdrop,
+  :root[data-theme="dark"] .toc-backdrop { background: rgba(12, 13, 16, .92); }
   :root .topbar { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--taste-ground); }
   :root .lightbox { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(12, 13, 16, .88); }
 }
@@ -310,6 +295,7 @@ body {
 :root[data-toc-open="true"] .toc-backdrop {
   opacity: 1;
   pointer-events: auto;
+  transition: opacity 220ms var(--ease-out);
 }
 .index .brand a {
   display: inline;
@@ -1669,18 +1655,24 @@ hr {
     z-index: 60;
     padding: calc(14px + env(safe-area-inset-top, 0px)) 0 calc(20px + env(safe-area-inset-bottom, 0px)) 0;
     box-sizing: border-box;
+    background: linear-gradient(to left, rgba(251, 251, 251, .94) 0%, rgba(251, 251, 251, .78) 72%, rgba(251, 251, 251, 0) 100%);
     opacity: 0;
     pointer-events: none;
     visibility: hidden;
-    transform: translateX(14px);
-    transition: opacity .22s var(--ease-drawer), transform .22s var(--ease-drawer), visibility 0s linear .22s;
+    transform: translate3d(24px, 0, 0);
+    will-change: transform, opacity;
+    transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out), visibility 0s linear 160ms;
   }
+  :root[data-theme="dark"] .rail {
+    background: linear-gradient(to left, rgba(12, 13, 16, .94) 0%, rgba(12, 13, 16, .8) 72%, rgba(12, 13, 16, 0) 100%);
+  }
+  .rail:focus { outline: none; }
   :root[data-toc-open="true"] .rail {
     opacity: 1;
     pointer-events: auto;
     visibility: visible;
-    transform: translateX(0);
-    transition: opacity .22s var(--ease-drawer), transform .22s var(--ease-drawer), visibility 0s;
+    transform: translate3d(0, 0, 0);
+    transition: opacity 220ms var(--ease-drawer), transform 220ms var(--ease-drawer), visibility 0s;
   }
   .rail-head {
     display: flex;
@@ -1752,6 +1744,7 @@ hr {
     text-decoration: none;
     color: var(--taste-ink);
   }
+  .rail-item:active { opacity: .65; }
   .rail-item::after {
     content: "";
     flex-shrink: 0;
@@ -1810,16 +1803,17 @@ hr {
     opacity: 1;
     pointer-events: none;
     visibility: hidden;
-    transform: translateX(-100%);
-    transition: transform .26s var(--ease-drawer), visibility 0s linear .26s;
+    transform: translate3d(-100%, 0, 0);
+    will-change: transform;
+    transition: transform 200ms var(--ease-out), visibility 0s linear 200ms;
   }
   :root[data-nav-open="true"] .index,
   :root[data-reading-mode="true"][data-nav-open="true"] .index {
     opacity: 1;
     pointer-events: auto;
     visibility: visible;
-    transform: translateX(0);
-    transition: transform .26s var(--ease-drawer), visibility 0s;
+    transform: translate3d(0, 0, 0);
+    transition: transform 260ms var(--ease-drawer), visibility 0s;
   }
   .index-head { margin-bottom: 20px; }
   .index a,
@@ -1831,9 +1825,10 @@ hr {
   }
   .crumb-nav { display: none; }
   .topbar-status { display: none; }
-  .topbar-right { gap: 6px; }
-  .tool-btn { min-width: 32px; height: 32px; }
-  .theme-toggle { min-width: auto; padding: 6px 9px; height: 32px; }
+  .topbar-right { gap: 8px; }
+  .tool-btn { min-width: 34px; height: 34px; }
+  .tool-btn::after { inset: -5px -2px; }
+  .theme-toggle { min-width: auto; padding: 6px 9px; height: 34px; }
   .sheet {
     border: 0;
     padding: 36px calc(20px + env(safe-area-inset-right, 0px)) calc(68px + env(safe-area-inset-bottom, 0px)) calc(20px + env(safe-area-inset-left, 0px));
@@ -1904,13 +1899,13 @@ hr {
 
 @media (max-width: 480px) {
   .topbar {
-    gap: 6px;
+    gap: 8px;
     padding-left: calc(12px + env(safe-area-inset-left, 0px));
     padding-right: calc(12px + env(safe-area-inset-right, 0px));
   }
-  .topbar-right { gap: 4px; }
+  .topbar-right { gap: 6px; }
   .crumb { gap: 6px; }
-  .theme-toggle { width: 32px; padding: 0; }
+  .theme-toggle { width: 34px; padding: 0; }
   .theme-toggle .theme-label { display: none; }
   .sheet {
     padding: 28px calc(16px + env(safe-area-inset-right, 0px)) calc(60px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px));

@@ -504,18 +504,20 @@
     function openTocOverlay(instant) {
       setInstant('toc', instant)
       closeOtherSurfaces('toc')
-      root.setAttribute('data-toc-open', 'true')
-      tocToggle.setAttribute('aria-expanded', 'true')
+      if (trackH <= 1) build()
+      paint()
       rail.setAttribute('role', 'dialog')
       rail.setAttribute('aria-modal', 'true')
       rail.setAttribute('aria-label', 'Article sections')
-      build()
-      paint()
+      rail.setAttribute('tabindex', '-1')
+      tocToggle.setAttribute('aria-expanded', 'true')
       var activeLink = railList.querySelector('.rail-item[aria-current="location"]')
-      if (activeLink && activeLink.scrollIntoView) {
-        activeLink.scrollIntoView({ block: 'nearest', behavior: 'auto' })
+      if (activeLink) {
+        var targetTop = activeLink.offsetTop - Math.max(0, (railList.clientHeight - activeLink.offsetHeight) / 2)
+        railList.scrollTop = Math.max(0, targetTop)
       }
-      focusQuiet(activeLink || railClose)
+      root.setAttribute('data-toc-open', 'true')
+      focusQuiet(instant ? (activeLink || railClose) : rail)
     }
     function closeTocOverlay(restoreFocus, instant) {
       if (root.getAttribute('data-toc-open') !== 'true') return
@@ -524,8 +526,9 @@
       tocToggle.setAttribute('aria-expanded', 'false')
       rail.removeAttribute('role')
       rail.removeAttribute('aria-modal')
+      rail.removeAttribute('tabindex')
       rail.setAttribute('aria-label', 'Reading progress and sections')
-      if (restoreFocus) focusQuiet(tocToggle)
+      if (restoreFocus && instant) focusQuiet(tocToggle)
     }
     surfaceClosers.toc = closeTocOverlay
 
@@ -565,7 +568,7 @@
     var doc = Math.max(docH, 1)
     var fragment = document.createDocumentFragment()
     marks = []
-    var isMobileToc = root.getAttribute('data-toc-open') === 'true'
+    var isCompactViewport = window.matchMedia && window.matchMedia('(max-width: 1024px)').matches
     var i
     for (i = 0; i <= trackH; i += 10) {
       var tick = document.createElement('button')
@@ -573,7 +576,7 @@
       tick.className = 'tick'
       tick.style.top = i + 'px'
       tick.dataset.y = String(i)
-      if (isMobileToc) {
+      if (isCompactViewport) {
         tick.tabIndex = -1
         tick.setAttribute('aria-hidden', 'true')
       } else {
@@ -601,7 +604,7 @@
       a.href = '#' + el.id
       a.style.top = y + 'px'
       a.textContent = cleanHeadingLabel(el)
-      if (isMobileToc) {
+      if (isCompactViewport) {
         a.tabIndex = -1
         a.setAttribute('aria-hidden', 'true')
       }

@@ -64,73 +64,174 @@
     <article class="sheet">
       <p class="meta"><b data-wordcount>Coding · Chapter 03</b> &nbsp;|&nbsp; Trees &amp; Graphs &nbsp;|&nbsp; Recall Due</p>
       <h1>Trees and graphs.</h1>
-      <p class="deck">Why “visited” means two different things in a directed graph, and how three-state DFS separates shared DAG paths from true cycles in linear time.</p>
+      <p class="deck">Start with a rooted tree, see why graph search needs memory, then derive cycle detection, topological ordering, BFS, and Dijkstra.</p>
       <div class="dot-rule" aria-hidden="true"></div>
 
-      <h2 id="why-visited-fails">Why one visited set fails</h2>
-      <p class="drop">In an undirected graph, seeing an already-visited neighbor other than your parent proves a cycle. In a <strong>directed</strong> graph, that rule breaks. Reaching a previously visited node only proves two paths converged on the same vertex—it does not prove you walked back onto an ancestor of your current path.</p>
-      <p>Test the <a class="gloss-ref" href="#g-diamond">diamond DAG<sup>1</sup></a>: <code>A → B → D</code> and <code>A → C → D</code>. If DFS explores <code>A → B → D</code> first and marks <code>D</code> in a single boolean <code>visited</code> set, then when DFS backtracks to <code>A</code> and walks <code>A → C → D</code>, it sees <code>D</code> is already visited and <strong>falsely reports a cycle</strong>. Conversely, resetting <code>D</code> back to unvisited on return avoids the false positive—but causes every shared subgraph downstream of <code>D</code> to be re-explored on every incoming path, blowing up runtime to exponential.</p>
+      <h2 id="start-tree">Start with a rooted tree</h2>
+      <p class="drop"><strong>Problem.</strong> A rooted tree has this child list: <code>0: [1, 2]</code>, <code>1: [3, 4]</code>, <code>2: []</code>, <code>3: []</code>, <code>4: [5]</code>, <code>5: []</code>. Return its maximum depth. The root alone has depth <code>1</code>.</p>
+      <p>Prerequisites: recursion, vectors, and references in <a href="cpp.html">C++ for interviews</a>.</p>
+
+      <div class="card">
+        <div class="in"><span class="k accent">Try</span><span>Before reading further, write or say the recurrence for maximum depth. Do you need a visited array for this rooted tree?</span></div>
+        <div class="out"><span class="k">Check</span><p>The recurrence is one plus the maximum child depth, with an empty child list giving depth one. No visited array is needed because a rooted tree has exactly one path from the root to each node and no cycle.</p></div>
+      </div>
+
+      <h3>The obvious recursion</h3>
+      <p>Each node asks its children for their depths and keeps the largest answer. The recursion ends because every edge moves away from the root.</p>
+      <div class="code-block">
+        <div class="code-head">
+          <span class="code-label">C++ · maximum depth of a rooted tree</span>
+          <button type="button" class="btn btn-sm" data-copy>Copy</button>
+        </div>
+        <pre><code>int maxDepthTree(int u, const vector&lt;vector&lt;int&gt;&gt;&amp; children) {
+    int best = 0;
+    for (int v : children[u]) {
+        best = max(best, maxDepthTree(v, children));
+    }
+    return best + 1;
+}</code></pre>
+      </div>
+      <p>For the opening tree, node <code>4</code> returns <code>2</code>, node <code>1</code> returns <code>3</code>, and the root returns <code>4</code>. The longest path is <code>0, 1, 4, 5</code>.</p>
+
+      <h3>The structural fact</h3>
+      <div class="spec">
+        <div class="spec-row"><span class="spec-k">Rooted tree</span><span class="spec-v">Every non-root node has exactly one parent.</span></div>
+        <div class="spec-row"><span class="spec-k">Path count</span><span class="spec-v">Exactly one simple path connects the root to each node.</span></div>
+        <div class="spec-row"><span class="spec-k">Edge count</span><span class="spec-v">A tree with <code>n</code> nodes has <code>n - 1</code> edges.</span></div>
+        <div class="spec-row"><span class="spec-k">Cycle count</span><span class="spec-v">A tree has no cycle, so recursion cannot return to an active ancestor.</span></div>
+      </div>
+
+      <div class="plate">
+        <span class="cap l">Fig_001</span>
+        <span class="cap r">[ tree versus graph ]</span>
+        <svg viewBox="0 0 560 176" fill="none" stroke="#0d3dff" stroke-width="1.3" role="img" aria-label="Comparison of a rooted tree with one parent per node and a directed cyclic graph where recursion can loop">
+          <text x="24" y="22" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="10">ROOTED TREE · EACH NODE HAS ONE PARENT</text>
+          <line x1="114" y1="54" x2="76" y2="94"/>
+          <line x1="128" y1="54" x2="166" y2="94"/>
+          <line x1="76" y1="112" x2="48" y2="142"/>
+          <line x1="84" y1="112" x2="112" y2="142"/>
+          <circle cx="120" cy="46" r="15" fill="#0d3dff" fill-opacity=".18" stroke-width="1.7"/>
+          <circle cx="72" cy="102" r="15" fill="#e9edfc"/>
+          <circle cx="174" cy="102" r="15" fill="#e9edfc"/>
+          <circle cx="42" cy="150" r="13" fill="#e9edfc"/>
+          <circle cx="118" cy="150" r="13" fill="#e9edfc"/>
+          <text x="116" y="50" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11">0</text>
+          <text x="68" y="106" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11">1</text>
+          <text x="170" y="106" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11">2</text>
+          <text x="38" y="154" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="10">3</text>
+          <text x="114" y="154" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="10">4</text>
+
+          <text x="318" y="22" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="10">DIRECTED GRAPH · A CYCLE CAN REENTER THE STACK</text>
+          <line x1="376" y1="82" x2="438" y2="82"/>
+          <path d="M432 77 L438 82 L432 87"/>
+          <line x1="476" y1="82" x2="528" y2="82"/>
+          <path d="M522 77 L528 82 L522 87"/>
+          <path d="M528 108 C528 146 376 146 376 108" stroke-width="1.8"/>
+          <path d="M370 101 L376 108 L382 101" stroke-width="1.8"/>
+          <line x1="528" y1="104" x2="528" y2="142"/>
+          <path d="M523 136 L528 142 L533 136"/>
+          <circle cx="354" cy="82" r="15" fill="#0d3dff" fill-opacity=".18" stroke-width="1.7"/>
+          <circle cx="452" cy="82" r="15" fill="#0d3dff" fill-opacity=".18" stroke-width="1.7"/>
+          <circle cx="528" cy="82" r="15" fill="#0d3dff" fill-opacity=".18" stroke-width="1.7"/>
+          <circle cx="528" cy="150" r="13" fill="#e9edfc"/>
+          <text x="350" y="86" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11">0</text>
+          <text x="448" y="86" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11">1</text>
+          <text x="524" y="86" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11">2</text>
+          <text x="524" y="154" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="10">3</text>
+        </svg>
+      </div>
+
+      <h2 id="graph-memory">When the same recursion meets a graph</h2>
+      <p><strong>Problem.</strong> In the directed graph <code>0: [1]</code>, <code>1: [2]</code>, <code>2: [0, 3]</code>, <code>3: []</code>, decide whether node <code>3</code> is reachable from node <code>0</code>.</p>
+      <p>The tree depth recursion fails here. It can travel <code>0, 1, 2, 0, 1, 2</code> forever because node <code>2</code> has an edge back to active ancestor <code>0</code>. A general graph does not give each node one parent, so the search must remember where it has already been.</p>
+
+      <h3>Use a visited set for reachability</h3>
+      <div class="code-block">
+        <div class="code-head">
+          <span class="code-label">C++ · DFS reachability with shared visited state</span>
+          <button type="button" class="btn btn-sm" data-copy>Copy</button>
+        </div>
+        <pre><code>bool reaches(int u, int target, const vector&lt;vector&lt;int&gt;&gt;&amp; graph, vector&lt;int&gt;&amp; seen) {
+    if (u == target) return true;
+    seen[u] = 1;
+
+    for (int v : graph[u]) {
+        if (!seen[v] &amp;&amp; reaches(v, target, graph, seen)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool canReach(int n, int source, int target, const vector&lt;vector&lt;int&gt;&gt;&amp; graph) {
+    vector&lt;int&gt; seen(n, 0);
+    return reaches(source, target, graph, seen);
+}</code></pre>
+      </div>
+      <p><code>seen</code> must pass by reference. A copied vector would forget earlier branches and could repeat the same cycle. Once a vertex is marked, it is expanded at most once, so the search costs <code>O(V + E)</code> time and <code>O(V)</code> extra space.</p>
+
+      <div class="card">
+        <div class="in"><span class="k accent">Check</span><span>Why does DFS on a rooted tree not need a visited array, while DFS on a general graph does?</span></div>
+        <div class="out"><span class="k">Answer</span><p>A rooted tree has one parent per node and no cycle, so recursion always moves away from the root and cannot reenter an active ancestor. A general graph can contain cycles and multiple paths to the same node. Without memory, DFS can repeat nodes forever or repeat work exponentially.</p></div>
+      </div>
+
+      <h2 id="directed-cycle">Detect a directed cycle</h2>
+      <p><strong>Problem.</strong> Given <code>n</code> courses and directed prerequisite edges, decide whether the courses contain a cyclic dependency. This is the decision version of Course Schedule.</p>
+      <div class="card">
+        <div class="in"><span class="k accent">Try</span><span>Suppose DFS uses one boolean <code>visited</code> array. When should it report a cycle? Test the rule on a diamond before reading further.</span></div>
+        <div class="out"><span class="k">Check</span><p>Seeing any visited neighbor is not enough. In a diamond DAG, two different paths can reach the same finished node without forming a cycle.</p></div>
+      </div>
+
+      <h3>The obvious rule fails</h3>
+      <p>Test the diamond DAG <code>A</code> points to <code>B</code> and <code>C</code>, while both <code>B</code> and <code>C</code> point to <code>D</code>. If DFS first finishes <code>A, B, D</code>, then later reaches <code>D</code> again through <code>C</code>, a single visited set reports a cycle. The graph is acyclic. The error comes from treating <em>already explored</em> and <em>currently active</em> as the same state.</p>
+      <p>Resetting the node to unvisited on return removes the false positive but destroys the memory of completed work. Shared subgraphs can then be explored once per incoming path, which can grow exponentially.</p>
 
       <div class="plate" data-stepper>
-        <span class="cap l">Fig_001</span>
+        <span class="cap l">Fig_002</span>
         <span class="cap r">[ three-state dfs ]</span>
 
-        <div data-step data-note="Diamond DAG (no cycle): D already returned and is state 2 (FINISHED). When C inspects D, state[D] == 2 → safe cross/forward edge, skip in O(1).">
-          <svg viewBox="0 0 560 184" fill="none" stroke="#0d3dff" stroke-width="1.3" role="img" aria-label="Diamond DAG A to B and C, both to D, showing D as finished state 2 so C to D is not a cycle">
-            <text x="24" y="22" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="10">DIAMOND DAG · NO CYCLE   (C → D HITS FINISHED NODE)</text>
-
-            <!-- edges -->
+        <div data-step data-note="Diamond DAG. D already returned and is finished. When C inspects D, the finished state means the subgraph below D was already proven safe.">
+          <svg viewBox="0 0 560 184" fill="none" stroke="#0d3dff" stroke-width="1.3" role="img" aria-label="Diamond DAG showing D as finished so the edge from C to D is safe">
+            <text x="24" y="22" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="10">DIAMOND DAG · NO CYCLE · EDGE TO FINISHED NODE</text>
             <line x1="112" y1="90" x2="218" y2="54"/>
             <line x1="112" y1="106" x2="218" y2="142"/>
             <line x1="258" y1="54" x2="364" y2="90" stroke-opacity=".45"/>
             <line x1="258" y1="142" x2="364" y2="106" stroke-dasharray="4 3" stroke-width="1.7"/>
-
-            <!-- nodes -->
             <circle cx="92" cy="98" r="22" fill="#0d3dff" fill-opacity=".18" stroke-width="1.8"/>
             <circle cx="238" cy="48" r="22" fill="#e9edfc"/>
             <circle cx="238" cy="148" r="22" fill="#0d3dff" fill-opacity=".18" stroke-width="1.8"/>
             <circle cx="384" cy="98" r="22" fill="#e9edfc"/>
-
             <text x="87" y="102" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="12">A</text>
             <text x="233" y="52" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="12">B</text>
             <text x="233" y="152" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="12">C</text>
             <text x="379" y="102" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="12">D</text>
-
-            <!-- state tags -->
             <text x="58" y="136" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="9">1 · STACK</text>
             <text x="270" y="48" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="9">2 · DONE</text>
             <text x="270" y="156" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="9">1 · STACK</text>
             <text x="416" y="102" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="10">2 · FINISHED</text>
-            <text x="416" y="118" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="10">→ SKIP (SAFE)</text>
+            <text x="416" y="118" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="10">SKIP AS SAFE</text>
           </svg>
         </div>
 
-        <div data-step data-note="Directed cycle (A → B → C → B): B is still on the active recursion stack (state 1). When C inspects B, state[B] == 1 → back-edge proves a cycle!">
-          <svg viewBox="0 0 560 184" fill="none" stroke="#0d3dff" stroke-width="1.3" role="img" aria-label="Directed cycle A to B to C back to B showing B in state 1 in-stack">
-            <text x="24" y="22" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="10">DIRECTED CYCLE · BACK-EDGE   (C → B HITS IN-STACK NODE)</text>
-
-            <!-- edges -->
+        <div data-step data-note="Directed cycle. B is still active on the recursion stack. When C inspects B, the in-stack state proves a back edge and therefore a cycle.">
+          <svg viewBox="0 0 560 184" fill="none" stroke="#0d3dff" stroke-width="1.3" role="img" aria-label="Directed cycle showing B in the active recursion stack">
+            <text x="24" y="22" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="10">DIRECTED CYCLE · EDGE TO ACTIVE ANCESTOR</text>
             <line x1="114" y1="98" x2="216" y2="98"/>
             <path d="M210 93 L216 98 L210 103"/>
             <line x1="260" y1="98" x2="362" y2="98"/>
             <path d="M356 93 L362 98 L356 103"/>
-            <!-- back edge C -> B -->
             <path d="M384 76 C384 36 238 36 238 74" stroke-width="2"/>
             <path d="M233 68 L238 75 L243 68" stroke-width="2"/>
-
-            <!-- nodes -->
             <circle cx="92" cy="98" r="22" fill="#0d3dff" fill-opacity=".18" stroke-width="1.8"/>
             <circle cx="238" cy="98" r="22" fill="#0d3dff" fill-opacity=".28" stroke-width="2"/>
             <circle cx="384" cy="98" r="22" fill="#0d3dff" fill-opacity=".18" stroke-width="1.8"/>
-
             <text x="87" y="102" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="12">A</text>
             <text x="233" y="102" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="12">B</text>
             <text x="379" y="102" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="12">C</text>
-
             <text x="64" y="138" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="9">1 · STACK</text>
             <text x="210" y="138" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="9">1 · STACK</text>
             <text x="356" y="138" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="9">1 · STACK</text>
-            <text x="252" y="42" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="10">STATE[B] == 1 → CYCLE!</text>
+            <text x="252" y="42" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="10">STATE[B] == 1 · CYCLE</text>
           </svg>
         </div>
 
@@ -138,104 +239,40 @@
           <p class="plate-note" data-step-note></p>
           <div class="plate-actions">
             <button type="button" class="btn btn-sm" data-step-jump aria-pressed="true">Diamond DAG</button>
-            <button type="button" class="btn btn-sm" data-step-jump aria-pressed="false">Back-edge cycle</button>
+            <button type="button" class="btn btn-sm" data-step-jump aria-pressed="false">Back edge cycle</button>
           </div>
         </div>
       </div>
 
-      <h2 id="three-states">The three-state machine</h2>
-      <p>Split “visited” into two distinct states (<a class="gloss-ref" href="#g-three-state">three-state DFS<sup>3</sup></a>) so the algorithm knows both <em>whether a node is on the current active path</em> (a <a class="gloss-ref" href="#g-back-edge">back-edge<sup>2</sup></a>) and <em>whether its entire reachable subgraph has already been proven cycle-free</em>.</p>
-
-      <div class="matrix-wrap">
-        <table class="matrix">
-          <thead>
-            <tr>
-              <th>Method</th>
-              <th>Diamond DAG</th>
-              <th>Time</th>
-              <th>Extra output</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th>1-bit visited</th>
-              <td>False positive on <code>C → D</code></td>
-              <td><code>O(V + E)</code></td>
-              <td>Broken on directed graphs</td>
-            </tr>
-            <tr>
-              <th>3-state DFS</th>
-              <td>Safe (<code>state[D] == 2</code>)</td>
-              <td><code>O(V + E)</code></td>
-              <td>Exact cycle node / path</td>
-            </tr>
-            <tr>
-              <th>Kahn’s BFS (indegree)</th>
-              <td>Safe (queue drains all <code>V</code>)</td>
-              <td><code>O(V + E)</code></td>
-              <td>Topological order directly</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <div class="plate-pair">
-        <div class="plate">
-          <span class="cap l">Fig_002a</span>
-          <span class="cap r">[ safe merge ]</span>
-          <svg viewBox="0 0 260 120" fill="none" stroke="#0d3dff" stroke-width="1.3" role="img" aria-label="Safe diamond merge hitting state 2 finished">
-            <line x1="56" y1="60" x2="128" y2="30"/><line x1="56" y1="60" x2="128" y2="90"/>
-            <line x1="128" y1="30" x2="200" y2="60" stroke-opacity=".45"/>
-            <line x1="128" y1="90" x2="200" y2="60" stroke-dasharray="3 3" stroke-width="1.6"/>
-            <circle cx="56" cy="60" r="14" fill="#0d3dff" fill-opacity=".16"/>
-            <circle cx="128" cy="30" r="14" fill="#e9edfc"/>
-            <circle cx="128" cy="90" r="14" fill="#0d3dff" fill-opacity=".16"/>
-            <circle cx="200" cy="60" r="14" fill="#e9edfc"/>
-            <text x="52" y="64" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="10">A</text>
-            <text x="124" y="34" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="10">B</text>
-            <text x="124" y="94" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="10">C</text>
-            <text x="196" y="64" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="10">D</text>
-            <text x="148" y="112" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="9">STATE[D]=2 · SKIP</text>
-          </svg>
-        </div>
-        <div class="plate">
-          <span class="cap l">Fig_002b</span>
-          <span class="cap r">[ back-edge ]</span>
-          <svg viewBox="0 0 260 120" fill="none" stroke="#0d3dff" stroke-width="1.3" role="img" aria-label="Directed cycle hitting state 1 in-stack">
-            <line x1="60" y1="68" x2="130" y2="68"/><line x1="130" y1="68" x2="200" y2="68"/>
-            <path d="M200 54 C200 18 130 18 130 52" stroke-width="1.8"/>
-            <circle cx="60" cy="68" r="14" fill="#0d3dff" fill-opacity=".16"/>
-            <circle cx="130" cy="68" r="14" fill="#0d3dff" fill-opacity=".28" stroke-width="1.8"/>
-            <circle cx="200" cy="68" r="14" fill="#0d3dff" fill-opacity=".16"/>
-            <text x="56" y="72" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="10">A</text>
-            <text x="126" y="72" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="10">B</text>
-            <text x="196" y="72" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="10">C</text>
-            <text x="118" y="112" fill="#0d3dff" stroke="none" font-family="OpenMono, ui-monospace, monospace" font-size="9">STATE[B]=1 · CYCLE</text>
-          </svg>
-        </div>
-      </div>
-
+      <h3>Separate the two meanings of visited</h3>
       <div class="spec">
-        <div class="spec-row"><span class="spec-k">0 · Unvisited</span><span class="spec-v">Never entered yet. Recurse into it.</span></div>
-        <div class="spec-row"><span class="spec-k">1 · In-stack</span><span class="spec-v">Currently an active ancestor on the DFS call stack. Seeing an edge to state <code>1</code> proves a directed cycle.</span></div>
-        <div class="spec-row"><span class="spec-k">2 · Finished</span><span class="spec-v">DFS entered and returned with no cycles reachable from it. Skip immediately—never reset back to <code>0</code>.</span></div>
-        <div class="spec-row"><span class="spec-k">Complexity</span><span class="spec-v"><code>O(V + E)</code> time (every vertex transitions <code>0 → 1 → 2</code> at most once; every edge checked once), <code>O(V)</code> space for <code>state</code> + recursion stack.</span></div>
+        <div class="spec-row"><span class="spec-k">0 · Unvisited</span><span class="spec-v">The search has never entered this vertex.</span></div>
+        <div class="spec-row"><span class="spec-k">1 · In-stack</span><span class="spec-v">The vertex is an active ancestor on the current recursion stack. An edge to state <code>1</code> proves a directed cycle.</span></div>
+        <div class="spec-row"><span class="spec-k">2 · Finished</span><span class="spec-v">The vertex returned after its reachable subgraph was proven safe. Skip it. Never reset it to <code>0</code>.</span></div>
+      </div>
+
+      <h3>Algorithm</h3>
+      <div class="spec">
+        <div class="spec-row"><span class="spec-k">1. Enter</span><span class="spec-v">Mark the current vertex as state <code>1</code>.</span></div>
+        <div class="spec-row"><span class="spec-k">2. Inspect</span><span class="spec-v">For each outgoing edge, return true if the neighbor has state <code>1</code>.</span></div>
+        <div class="spec-row"><span class="spec-k">3. Recurse</span><span class="spec-v">If the neighbor has state <code>0</code>, search it. Propagate a true result upward.</span></div>
+        <div class="spec-row"><span class="spec-k">4. Finish</span><span class="spec-v">After all outgoing edges are safe, mark the vertex as state <code>2</code> and return false.</span></div>
+        <div class="spec-row"><span class="spec-k">5. Cover</span><span class="spec-v">Start the search from every unvisited vertex because the graph may be disconnected.</span></div>
       </div>
 
       <div class="code-block">
         <div class="code-head">
-          <span class="code-label">C++ · Directed cycle detection (3-state DFS)</span>
+          <span class="code-label">C++ · directed cycle detection with three states</span>
           <button type="button" class="btn btn-sm" data-copy>Copy</button>
         </div>
-        <pre><code>// state: 0 = unvisited, 1 = in current recursion stack, 2 = finished
-bool hasCycleFrom(int u, const vector&lt;vector&lt;int&gt;&gt;&amp; graph, vector&lt;int&gt;&amp; state) {
+        <pre><code>bool hasCycleFrom(int u, const vector&lt;vector&lt;int&gt;&gt;&amp; graph, vector&lt;int&gt;&amp; state) {
     state[u] = 1;
 
     for (int v : graph[u]) {
-        if (state[v] == 1) return true;                          // back-edge → cycle
-        if (state[v] == 0 &amp;&amp; hasCycleFrom(v, graph, state))      // unvisited → explore
+        if (state[v] == 1) return true;
+        if (state[v] == 0 &amp;&amp; hasCycleFrom(v, graph, state)) {
             return true;
-        // state[v] == 2 → finished safe subgraph, skip
+        }
     }
 
     state[u] = 2;
@@ -245,31 +282,65 @@ bool hasCycleFrom(int u, const vector&lt;vector&lt;int&gt;&gt;&amp; graph, vecto
 bool hasAnyCycle(int n, const vector&lt;vector&lt;int&gt;&gt;&amp; graph) {
     vector&lt;int&gt; state(n, 0);
     for (int i = 0; i &lt; n; ++i) {
-        if (state[i] == 0 &amp;&amp; hasCycleFrom(i, graph, state))
+        if (state[i] == 0 &amp;&amp; hasCycleFrom(i, graph, state)) {
             return true;
+        }
     }
     return false;
 }</code></pre>
       </div>
 
+      <h3>Why this is correct</h3>
+      <p>The invariant is exact: state <code>1</code> is the set of vertices on the active recursion stack, and state <code>2</code> contains only vertices whose reachable subgraphs have already been checked. An edge to state <code>1</code> reaches an active ancestor, so following the stack downward and this edge back upward forms a directed cycle.</p>
+      <p>If no such edge appears, every vertex eventually leaves state <code>1</code> and becomes state <code>2</code>. Each vertex changes state at most twice and each edge is inspected once, so the time cost is <code>O(V + E)</code>. The state array and recursion stack cost <code>O(V)</code> space.</p>
+
       <h2 id="kahns-bfs">Kahn's BFS for topological order</h2>
-      <p>Kahn's algorithm removes vertices whose prerequisites are already satisfied. <code>indegree[v]</code> counts how many direct incoming edges point to <code>v</code>. A vertex with indegree zero has no unplaced prerequisite, so it can enter the queue immediately. If several vertices have indegree zero at the same time, no remaining ordering constraint separates them, so they can be processed in any order.</p>
+      <p><strong>Problem.</strong> Given the same prerequisite graph, produce an order in which every prerequisite appears before its dependent course, or report that no such order exists.</p>
+      <div class="card">
+        <div class="in"><span class="k accent">Try</span><span>For edges <code>0</code> to <code>2</code>, <code>1</code> to <code>2</code>, and <code>2</code> to <code>3</code>, which vertices can be placed first? Why?</span></div>
+        <div class="out"><span class="k">Check</span><p>Vertices <code>0</code> and <code>1</code> can be placed first because they have no incoming prerequisite. Either order between them is valid.</p></div>
+      </div>
+
+      <h3>The indegree observation</h3>
+      <p><code>indegree[v]</code> counts how many direct incoming edges point to <code>v</code>. A vertex with indegree zero has no unplaced prerequisite. Removing it can only reduce the indegrees of its outgoing neighbors. If several vertices have indegree zero at once, no remaining constraint orders them relative to each other.</p>
+
+      <h3>Worked trace</h3>
+      <div class="matrix-wrap">
+        <table class="matrix">
+          <thead>
+            <tr>
+              <th>Action</th>
+              <th>Queue after action</th>
+              <th>Indegrees</th>
+              <th>Output</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Seed zero-indegree vertices</td><td><code>[0, 1]</code></td><td><code>[0, 0, 2, 1]</code></td><td><code>[]</code></td></tr>
+            <tr><td>Remove <code>0</code></td><td><code>[1]</code></td><td><code>[0, 0, 1, 1]</code></td><td><code>[0]</code></td></tr>
+            <tr><td>Remove <code>1</code></td><td><code>[2]</code></td><td><code>[0, 0, 0, 1]</code></td><td><code>[0, 1]</code></td></tr>
+            <tr><td>Remove <code>2</code></td><td><code>[3]</code></td><td><code>[0, 0, 0, 0]</code></td><td><code>[0, 1, 2]</code></td></tr>
+            <tr><td>Remove <code>3</code></td><td><code>[]</code></td><td><code>[0, 0, 0, 0]</code></td><td><code>[0, 1, 2, 3]</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Algorithm</h3>
       <div class="spec">
-        <div class="spec-row"><span class="spec-k">1. Count</span><span class="spec-v">For every edge <code>u -&gt; v</code>, increment <code>indegree[v]</code>.</span></div>
-        <div class="spec-row"><span class="spec-k">2. Seed</span><span class="spec-v">Push every vertex with <code>indegree[v] == 0</code> into a queue.</span></div>
-        <div class="spec-row"><span class="spec-k">3. Remove</span><span class="spec-v">Pop one vertex, append it to the ordering if needed, and increment <code>processed</code>.</span></div>
-        <div class="spec-row"><span class="spec-k">4. Release</span><span class="spec-v">For each neighbor, decrement its indegree. Push it when the count becomes zero.</span></div>
-        <div class="spec-row"><span class="spec-k">5. Decide</span><span class="spec-v"><code>processed == n</code> means no cycle. <code>processed &lt; n</code> means the unprocessed vertices are trapped in or below a directed cycle.</span></div>
+        <div class="spec-row"><span class="spec-k">1. Count</span><span class="spec-v">For every edge from <code>u</code> to <code>v</code>, increment <code>indegree[v]</code>.</span></div>
+        <div class="spec-row"><span class="spec-k">2. Seed</span><span class="spec-v">Push every vertex with indegree zero into a queue.</span></div>
+        <div class="spec-row"><span class="spec-k">3. Remove</span><span class="spec-v">Pop one vertex, append it to the ordering, and increment <code>processed</code>.</span></div>
+        <div class="spec-row"><span class="spec-k">4. Release</span><span class="spec-v">Decrement each neighbor's indegree. Push a neighbor when its count becomes zero.</span></div>
+        <div class="spec-row"><span class="spec-k">5. Decide</span><span class="spec-v"><code>processed == n</code> means the output is a topological order. <code>processed &lt; n</code> means the remaining vertices are trapped in or below a directed cycle.</span></div>
       </div>
 
       <div class="code-block">
         <div class="code-head">
-          <span class="code-label">C++ · Directed cycle detection with Kahn's BFS</span>
+          <span class="code-label">C++ · topological order and cycle detection with Kahn's BFS</span>
           <button type="button" class="btn btn-sm" data-copy>Copy</button>
         </div>
-        <pre><code>bool hasCycleKahn(int n, const vector&lt;vector&lt;int&gt;&gt;&amp; graph) {
+        <pre><code>vector&lt;int&gt; topoOrderKahn(int n, const vector&lt;vector&lt;int&gt;&gt;&amp; graph) {
     vector&lt;int&gt; indegree(n, 0);
-
     for (int u = 0; u &lt; n; ++u) {
         for (int v : graph[u]) {
             ++indegree[v];
@@ -281,14 +352,11 @@ bool hasAnyCycle(int n, const vector&lt;vector&lt;int&gt;&gt;&amp; graph) {
         if (indegree[v] == 0) q.push(v);
     }
 
-    int processed = 0;
     vector&lt;int&gt; order;
-
     while (!q.empty()) {
         int u = q.front();
         q.pop();
-        ++processed;
-        order.push_back(u);          // omit if only cycle detection is needed
+        order.push_back(u);
 
         for (int v : graph[u]) {
             --indegree[v];
@@ -296,18 +364,48 @@ bool hasAnyCycle(int n, const vector&lt;vector&lt;int&gt;&gt;&amp; graph) {
         }
     }
 
-    return processed &lt; n;
+    if ((int)order.size() != n) return {};
+    return order;
 }</code></pre>
       </div>
-      <p>Kahn's BFS uses <code>O(V + E)</code> time and <code>O(V)</code> extra space. It is the more direct choice when the problem asks for both cycle detection and a topological ordering, because the ordering is produced during the same traversal.</p>
+      <p>Kahn's BFS costs <code>O(V + E)</code> time and <code>O(V)</code> extra space. It is the direct choice when the problem asks for an ordering, because the order is produced during the same traversal.</p>
 
       <h2 id="bfs-shortest">BFS shortest paths in unweighted graphs</h2>
-      <p>In an unweighted graph, BFS discovers vertices in nondecreasing edge count from the source. Distance layer <code>k</code> is fully discovered before layer <code>k + 1</code> is expanded. The first time a vertex is assigned a distance is therefore a shortest-path distance in edges.</p>
+      <p><strong>Problem.</strong> In an unweighted directed graph, return the minimum number of edges from a source to every vertex. Use <code>-1</code> for unreachable vertices.</p>
+      <div class="card">
+        <div class="in"><span class="k accent">Try</span><span>Why can DFS fail to find the shortest path even though it eventually reaches the target?</span></div>
+        <div class="out"><span class="k">Check</span><p>DFS follows one branch deeply before trying alternatives. Its first discovery can use a long path. BFS discovers vertices in nondecreasing edge count, so its first discovery is shortest in an unweighted graph.</p></div>
+      </div>
+
+      <h3>A DFS counterexample</h3>
+      <p>Use source <code>s</code> with adjacency order <code>s: [x, a]</code>, <code>x: [y]</code>, <code>y: [t]</code>, and <code>a: [t]</code>. DFS first follows <code>s, x, y, t</code> and finds a three-edge path. The shorter path is <code>s, a, t</code> with two edges. DFS can repair the distance only with extra relaxation logic. Plain first discovery is not enough.</p>
+
+      <h3>The layer invariant</h3>
       <div class="spec">
-        <div class="spec-row"><span class="spec-k">Invariant</span><span class="spec-v">When a vertex is first discovered, its assigned distance is the minimum number of edges from the source.</span></div>
-        <div class="spec-row"><span class="spec-k">Update</span><span class="spec-v">For edge <code>u -&gt; v</code>, an undiscovered <code>v</code> receives <code>dist[v] = dist[u] + 1</code>.</span></div>
+        <div class="spec-row"><span class="spec-k">Invariant</span><span class="spec-v">When BFS first discovers a vertex, the assigned distance is the minimum number of edges from the source.</span></div>
+        <div class="spec-row"><span class="spec-k">Reason</span><span class="spec-v">All vertices at distance <code>k</code> enter the queue before any vertex at distance <code>k + 1</code>. Queue order therefore stays nondecreasing by distance, and a first discovery cannot be improved by a later path.</span></div>
+        <div class="spec-row"><span class="spec-k">Update</span><span class="spec-v">For an undiscovered neighbor <code>v</code> of <code>u</code>, write <code>dist[v] = dist[u] + 1</code>.</span></div>
         <div class="spec-row"><span class="spec-k">Unreachable</span><span class="spec-v">Keep <code>-1</code> for vertices never discovered.</span></div>
-        <div class="spec-row"><span class="spec-k">Complexity</span><span class="spec-v"><code>O(V + E)</code> time because each vertex is dequeued once and each outgoing edge is scanned once. <code>O(V)</code> extra space for distance and queue state.</span></div>
+      </div>
+
+      <h3>Worked trace</h3>
+      <div class="matrix-wrap">
+        <table class="matrix">
+          <thead>
+            <tr>
+              <th>Pop</th>
+              <th><code>dist[u]</code></th>
+              <th>New discoveries</th>
+              <th>Meaning</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>s</code></td><td><code>0</code></td><td><code>x = 1</code>, <code>a = 1</code></td><td>Layer 1 is complete</td></tr>
+            <tr><td><code>x</code></td><td><code>1</code></td><td><code>y = 2</code></td><td>The long branch reaches layer 2</td></tr>
+            <tr><td><code>a</code></td><td><code>1</code></td><td><code>t = 2</code></td><td>The first discovery of <code>t</code> has distance 2</td></tr>
+            <tr><td><code>y</code></td><td><code>2</code></td><td>None</td><td><code>t</code> already has its shortest distance</td></tr>
+          </tbody>
+        </table>
       </div>
 
       <div class="code-block">
@@ -337,15 +435,22 @@ bool hasAnyCycle(int n, const vector&lt;vector&lt;int&gt;&gt;&amp; graph) {
     return dist;
 }</code></pre>
       </div>
+      <p>Each vertex enters the queue once and each outgoing edge is scanned once. Time is <code>O(V + E)</code>. Extra space is <code>O(V)</code>.</p>
 
       <h2 id="dijkstra">Dijkstra for weighted shortest paths</h2>
-      <p>BFS minimizes edge count. Weighted shortest paths minimize the sum of edge weights. A one-edge path can cost more than a two-edge path, so equal-cost layers no longer exist. Dijkstra replaces the FIFO queue with a min-heap keyed by the best currently known weighted distance.</p>
+      <p><strong>Problem.</strong> In a weighted graph with nonnegative edge weights, return the minimum sum of weights from a source to every vertex.</p>
+      <div class="card">
+        <div class="in"><span class="k accent">Try</span><span>Edge <code>A</code> to <code>D</code> has weight <code>5</code>. Edges <code>A</code> to <code>B</code> and <code>B</code> to <code>D</code> each have weight <code>1</code>. Is the one-edge path or the two-edge path better?</span></div>
+        <div class="out"><span class="k">Check</span><p>The two-edge path is better. It costs <code>2</code>, while the one-edge path costs <code>5</code>. BFS minimizes edge count, not weight sum.</p></div>
+      </div>
+
+      <h3>The priority observation</h3>
+      <p>Equal-cost layers no longer exist when every edge has its own weight. The next vertex to settle should be the one with the smallest currently known weighted distance. A min-heap supplies that vertex efficiently.</p>
       <div class="spec">
         <div class="spec-row"><span class="spec-k">Entry</span><span class="spec-v">The priority queue stores <code>(best-known distance, vertex)</code>.</span></div>
-        <div class="spec-row"><span class="spec-k">Invariant</span><span class="spec-v">With nonnegative weights, when the minimum non-stale entry <code>(d, u)</code> is popped, no shorter path to that same vertex <code>u</code> can appear later.</span></div>
+        <div class="spec-row"><span class="spec-k">Settle invariant</span><span class="spec-v">With nonnegative weights, when the minimum non-stale entry for <code>u</code> is popped, no shorter path to <code>u</code> can appear later.</span></div>
         <div class="spec-row"><span class="spec-k">Stale entry</span><span class="spec-v">If <code>d &gt; dist[u]</code>, a better entry for <code>u</code> was already processed. Skip the old entry.</span></div>
-        <div class="spec-row"><span class="spec-k">Relaxation</span><span class="spec-v">For edge <code>u -&gt; v</code> with weight <code>w</code>, update <code>v</code> when <code>dist[u] + w &lt; dist[v]</code>.</span></div>
-        <div class="spec-row"><span class="spec-k">Complexity</span><span class="spec-v">Usually written as <code>O((V + E) log V)</code> with a binary heap. Heap pushes and pops cost <code>O(log V)</code>.</span></div>
+        <div class="spec-row"><span class="spec-k">Relaxation</span><span class="spec-v">For an edge from <code>u</code> to <code>v</code> with weight <code>w</code>, update <code>v</code> when <code>dist[u] + w &lt; dist[v]</code>.</span></div>
       </div>
 
       <div class="code-block">
@@ -380,79 +485,124 @@ vector&lt;ll&gt; dijkstra(int n, int source, const vector&lt;vector&lt;pair&lt;i
     return dist;
 }</code></pre>
       </div>
-      <p>Dijkstra requires nonnegative edge weights. Its proof assumes that adding another edge cannot reduce the cost of a path. With negative weights, use Bellman-Ford or a problem-specific constraint instead.</p>
+
+      <h3>Why this is correct</h3>
+      <p>When the smallest non-stale entry belongs to <code>u</code>, every alternative path to <code>u</code> must leave the settled region through an edge whose path cost is already at least <code>dist[u]</code>. Nonnegative weights cannot reduce that cost later. Therefore <code>dist[u]</code> is final.</p>
+      <p>The standard lazy binary-heap version costs <code>O((V + E) log V)</code> time and <code>O(V + E)</code> heap space in the worst case. Dijkstra requires nonnegative weights. With negative edges, use Bellman-Ford or a constraint specific to the problem.</p>
+
+      <h2 id="choose-traversal">Choose the right traversal</h2>
+      <div class="matrix-wrap">
+        <table class="matrix">
+          <thead>
+            <tr>
+              <th>Need</th>
+              <th>Use</th>
+              <th>Reason</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Reachability or connected component</td><td>DFS or BFS with a visited set</td><td>Both scan each reachable vertex and edge once</td></tr>
+            <tr><td>Directed cycle detection only</td><td>Three-state DFS or Kahn's BFS</td><td>Three-state DFS finds active back edges. Kahn detects vertices that never release</td></tr>
+            <tr><td>Topological order</td><td>Kahn's BFS</td><td>The removal order is already topological</td></tr>
+            <tr><td>Shortest path by edge count</td><td>BFS</td><td>Distance layers are nondecreasing</td></tr>
+            <tr><td>Shortest path by nonnegative weight</td><td>Dijkstra</td><td>The minimum unsettled weighted distance can be settled</td></tr>
+            <tr><td>Negative edge weights</td><td>Bellman-Ford or constraints</td><td>Dijkstra's settle-once proof no longer holds</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="pitfalls">Common pitfalls</h2>
       <div class="card">
-        <div class="in"><span class="k accent">Fault</span><span>Using one boolean <code>visited[]</code> array for directed cycle detection.</span></div>
-        <div class="out"><span class="k">Rule</span><p>A single set cannot tell whether a visited neighbor is an ancestor on the current path or a finished node from another branch. On a diamond DAG it triggers a false positive.</p></div>
+        <div class="in"><span class="k accent">Fault</span><span>Passing the DFS state vector by value.</span></div>
+        <div class="out"><span class="k">Rule</span><p>A copied vector does not share progress across recursive branches. Pass <code>vector&lt;int&gt;&amp; state</code> or the equivalent visited structure by reference.</p></div>
       </div>
       <div class="card">
-        <div class="in"><span class="k accent">Fault</span><span>Resetting <code>state[u] = 0</code> instead of <code>state[u] = 2</code> when DFS returns.</span></div>
-        <div class="out"><span class="k">Rule</span><p>Marking <code>u</code> unvisited throws away the proof that <code>u</code>’s subgraph is cycle-free, causing exponential repeated traversals on DAGs with shared nodes.</p></div>
+        <div class="in"><span class="k accent">Fault</span><span>Calling recursive DFS but ignoring its boolean result.</span></div>
+        <div class="out"><span class="k">Rule</span><p>If a child finds a cycle or target, that result must propagate upward with <code>if (dfs(...)) return true;</code>.</p></div>
       </div>
       <div class="card">
-        <div class="in"><span class="k accent">Fault</span><span>Running DFS from node <code>0</code> only when checking an entire graph.</span></div>
-        <div class="out"><span class="k">Rule</span><p>Directed graphs may be disconnected or have components unreachable from node <code>0</code>. Loop over every node <code>0 .. n - 1</code> and start DFS whenever <code>state[i] == 0</code>.</p></div>
+        <div class="in"><span class="k accent">Fault</span><span>Using one boolean <code>visited</code> array for directed cycle detection.</span></div>
+        <div class="out"><span class="k">Rule</span><p>A single set cannot separate an active ancestor from a finished node. Use three states for exact directed cycle detection.</p></div>
+      </div>
+      <div class="card">
+        <div class="in"><span class="k accent">Fault</span><span>Resetting <code>state[u] = 0</code> when DFS returns.</span></div>
+        <div class="out"><span class="k">Rule</span><p>Resetting discards the proof that the subgraph is safe. Mark the vertex finished with state <code>2</code>.</p></div>
+      </div>
+      <div class="card">
+        <div class="in"><span class="k accent">Fault</span><span>Starting DFS only from vertex zero for a whole-graph property.</span></div>
+        <div class="out"><span class="k">Rule</span><p>The graph may be disconnected. Loop over all vertices and start again whenever the vertex is unvisited.</p></div>
       </div>
       <div class="card">
         <div class="in"><span class="k accent">Fault</span><span>Using <code>q.top()</code> or <code>q.add()</code> with <code>std::queue</code>.</span></div>
-        <div class="out"><span class="k">Rule</span><p><code>std::queue</code> uses <code>push</code>, <code>front</code>, and <code>pop</code>. <code>top</code> belongs to <code>std::stack</code> and <code>std::priority_queue</code>; <code>add</code> is not the C++ queue API.</p></div>
+        <div class="out"><span class="k">Rule</span><p><code>std::queue</code> uses <code>push</code>, <code>front</code>, and <code>pop</code>. <code>top</code> belongs to <code>std::stack</code> and <code>std::priority_queue</code>.</p></div>
       </div>
       <div class="card">
         <div class="in"><span class="k accent">Fault</span><span>Reversing Kahn's output as if it were DFS finish order.</span></div>
-        <div class="out"><span class="k">Rule</span><p>Kahn's queue order is already a topological ordering because every vertex is emitted only after its incoming prerequisites are gone. Do not reverse it.</p></div>
+        <div class="out"><span class="k">Rule</span><p>Kahn emits a vertex only after its incoming prerequisites are gone. The output is already topological.</p></div>
       </div>
       <div class="card">
-        <div class="in"><span class="k accent">Fault</span><span>Forgetting to compare <code>processed</code> with <code>n</code> in Kahn's algorithm.</span></div>
-        <div class="out"><span class="k">Rule</span><p>An empty queue only means no currently available zero-indegree vertex remains. If <code>processed &lt; n</code>, unprocessed vertices still have unresolved incoming edges, so a directed cycle exists.</p></div>
+        <div class="in"><span class="k accent">Fault</span><span>Assigning BFS distances from a neighbor counter.</span></div>
+        <div class="out"><span class="k">Rule</span><p>Distance depends on the parent layer, not scan position. Write <code>dist[v] = dist[u] + 1</code>.</p></div>
       </div>
       <div class="card">
-        <div class="in"><span class="k accent">Fault</span><span>Treating the adjacency-list loop index as the neighbor in BFS.</span></div>
-        <div class="out"><span class="k">Rule</span><p>In <code>for (int i = 0; i &lt; graph[u].size(); ++i)</code>, <code>i</code> is only the position inside the list. The neighbor is <code>graph[u][i]</code>. A range loop avoids this confusion.</p></div>
-      </div>
-      <div class="card">
-        <div class="in"><span class="k accent">Fault</span><span>Assigning BFS distances from a counter that increments once per neighbor.</span></div>
-        <div class="out"><span class="k">Rule</span><p>Distance depends on the parent layer, not neighbor scan order. Write <code>dist[v] = dist[u] + 1</code>.</p></div>
-      </div>
-      <div class="card">
-        <div class="in"><span class="k accent">Fault</span><span>Using <code>-1</code> as the working infinity value in Dijkstra.</span></div>
-        <div class="out"><span class="k">Rule</span><p>Positive candidate distances are never smaller than <code>-1</code>, so relaxation stops working. Use <code>LLONG_MAX</code> or another large positive sentinel while computing. Convert unreachable values later if the interface requires <code>-1</code>.</p></div>
+        <div class="in"><span class="k accent">Fault</span><span>Using <code>-1</code> as working infinity in Dijkstra.</span></div>
+        <div class="out"><span class="k">Rule</span><p>Positive candidate distances are never smaller than <code>-1</code>. Use <code>LLONG_MAX</code> while computing, then convert unreachable values later if needed.</p></div>
       </div>
       <div class="card">
         <div class="in"><span class="k accent">Fault</span><span>Using Dijkstra on a graph with negative edges.</span></div>
-        <div class="out"><span class="k">Rule</span><p>The settle-once proof fails because a later negative edge can reduce the cost of an already processed vertex. Use Bellman-Ford or reframe the constraints.</p></div>
+        <div class="out"><span class="k">Rule</span><p>A later negative edge can reduce a path that was already settled. The central proof fails.</p></div>
+      </div>
+
+      <h2 id="cold-recall">Cold recall</h2>
+      <div class="card">
+        <div class="in"><span class="k accent">Recall</span><span>Without looking back, explain why tree DFS does not need a visited array and why graph DFS does.</span></div>
+        <div class="out"><span class="k">Check</span><p>A rooted tree has one parent per node, no cycles, and exactly one root-to-node path. A general graph can contain cycles and repeated merges, so memory is required for termination and linear time.</p></div>
+      </div>
+      <div class="card">
+        <div class="in"><span class="k accent">Recall</span><span>Write three-state directed-cycle DFS from memory. Say exactly what each state means and why state <code>2</code> is never reset.</span></div>
+        <div class="out"><span class="k">Check</span><p>State <code>0</code> is unvisited, state <code>1</code> is on the active recursion stack, and state <code>2</code> is finished after its reachable subgraph was checked. Resetting state <code>2</code> discards completed work and can cause repeated exponential exploration.</p></div>
+      </div>
+      <div class="card">
+        <div class="in"><span class="k accent">Recall</span><span>Write Kahn's algorithm from memory. What does <code>processed &lt; n</code> prove?</span></div>
+        <div class="out"><span class="k">Check</span><p>Count indegrees, seed zero-indegree vertices, remove one at a time, decrement outgoing neighbors, and push newly zero vertices. If <code>processed &lt; n</code>, the remaining vertices still have unresolved incoming edges, so a directed cycle exists.</p></div>
+      </div>
+      <div class="card">
+        <div class="in"><span class="k accent">Transfer</span><span>Given a shortest-path problem, state whether you would use BFS, Dijkstra, or neither. What property decides the answer?</span></div>
+        <div class="out"><span class="k">Check</span><p>Use BFS when every edge has equal cost. Use Dijkstra when edge weights are nonnegative and the cost is the weight sum. Use neither plain algorithm when negative edges or another constraint changes the relaxation rule.</p></div>
       </div>
 
       <h2 id="interview-script">Interview explanation</h2>
       <div class="card">
-        <div class="in"><span class="k accent">Say</span><span>Three-state DFS script (under 45 seconds)</span></div>
-        <div class="out"><span class="k">Script</span><p>“A single visited set fails on a directed diamond graph because revisiting a finished node isn’t a cycle. I track three states per vertex: unvisited, in the current recursion stack, and finished. On entry I mark a node in-stack; if any outgoing edge hits an in-stack node, that’s a back-edge and proves a cycle. On exit I mark it finished so future paths skip it in constant time instead of re-exploring it. Total time is <code>O(V + E)</code> and space is <code>O(V)</code>.”</p></div>
+        <div class="in"><span class="k accent">Say</span><span>Three-state DFS script under 45 seconds</span></div>
+        <div class="out"><span class="k">Script</span><p>"A single visited set fails on a directed diamond graph because revisiting a finished node is not a cycle. I track three states per vertex: unvisited, in the current recursion stack, and finished. On entry I mark a node in-stack. If any outgoing edge hits an in-stack node, that edge reaches an active ancestor and proves a cycle. On exit I mark the node finished so future paths skip it in constant time. Total time is <code>O(V + E)</code> and space is <code>O(V)</code>."</p></div>
+      </div>
+      <div class="card">
+        <div class="in"><span class="k accent">Say</span><span>BFS versus Dijkstra script under 45 seconds</span></div>
+        <div class="out"><span class="k">Script</span><p>"BFS is correct when cost means the number of edges because vertices are discovered in nondecreasing edge count. If edges have nonnegative weights, edge count is not enough. I use Dijkstra with a min-heap keyed by the best-known weighted distance. When the minimum non-stale entry is popped, its distance is final. I relax outgoing edges and skip stale heap entries. Dijkstra is not valid with negative weights."</p></div>
       </div>
 
-      <h2 id="open-practice">Active recall &amp; practice ladder</h2>
-      <div class="card">
-        <div class="in"><span class="k accent">Recall</span><span>Open spaced-recall check (current active question)</span></div>
-        <div class="out"><span class="k">Prompt</span><p>Without looking back above, explain why one global <code>visited</code> set produces a false positive in a directed graph. Then write both three-state DFS and Kahn's BFS from memory, including the exact cycle rule for each.</p></div>
-      </div>
+      <h2 id="practice-ladder">Practice ladder</h2>
       <div class="spec">
-        <div class="spec-row"><span class="spec-k">Directed cycles</span><span class="spec-v">207 Course Schedule · 210 Course Schedule II (Kahn’s BFS &amp; 3-state DFS) · 802 Find Eventual Safe States</span></div>
-        <div class="spec-row"><span class="spec-k">Shortest paths</span><span class="spec-v">1091 Shortest Path in Binary Matrix · 994 Rotting Oranges · 743 Network Delay Time · 1631 Path With Minimum Effort</span></div>
-        <div class="spec-row"><span class="spec-k">Trees &amp; traversals</span><span class="spec-v">104 Max Depth · 102 Level Order · 236 Lowest Common Ancestor · 124 Max Path Sum</span></div>
+        <div class="spec-row"><span class="spec-k">Tree recursion</span><span class="spec-v">104 Maximum Depth of Binary Tree · 102 Level Order Traversal · 236 Lowest Common Ancestor · 124 Binary Tree Maximum Path Sum</span></div>
+        <div class="spec-row"><span class="spec-k">Directed cycles and ordering</span><span class="spec-v">207 Course Schedule · 210 Course Schedule II · 802 Find Eventual Safe States</span></div>
+        <div class="spec-row"><span class="spec-k">Unweighted shortest paths</span><span class="spec-v">1091 Shortest Path in Binary Matrix · 994 Rotting Oranges · 127 Word Ladder</span></div>
+        <div class="spec-row"><span class="spec-k">Weighted shortest paths</span><span class="spec-v">743 Network Delay Time · 1631 Path With Minimum Effort · 1514 Path with Maximum Probability</span></div>
       </div>
       <p class="links">
-        <a href="https://leetcode.com/discuss/post/655708/graph-for-beginners-problems-pattern-sam-06fb/">Reference: Graphs</a> ·
-        <a href="https://leetcode.com/discuss/post/937307/iterative-recursive-dfs-bfs-tree-travers-e1f4/">Trees</a>
+        <a href="https://leetcode.com/discuss/post/655708/graph-for-beginners-problems-pattern-sam-06fb/">Reference: graph patterns</a> ·
+        <a href="https://leetcode.com/discuss/post/937307/iterative-recursive-dfs-bfs-tree-travers-e1f4/">Reference: tree traversals</a>
       </p>
 
       <h2 id="glossary">Glossary</h2>
-      <p class="links"><a href="../glossary.html">Open full A–Z glossary &rarr;</a></p>
+      <p class="links"><a href="../glossary.html">Open full A to Z glossary &rarr;</a></p>
       <dl class="gloss">
-        <div id="g-diamond"><dt>1 · Diamond DAG</dt><dd>An acyclic directed graph with two converging paths (<code>A → B → D</code>, <code>A → C → D</code>) that breaks single-visited cycle checks.</dd></div>
-        <div id="g-back-edge"><dt>2 · Back-edge</dt><dd>An outgoing edge into an ancestor currently on the active DFS recursion stack (<code>state == 1</code>), proving a cycle.</dd></div>
-        <div id="g-three-state"><dt>3 · Three-state DFS</dt><dd>Vertex coloring into <code>0</code> unvisited, <code>1</code> in-stack, and <code>2</code> finished for exact <code>O(V + E)</code> directed cycle detection.</dd></div>
-        <div id="g-relaxation"><dt>4 · Relaxation</dt><dd>The update step that lowers a best-known distance when a newly examined edge offers a shorter path.</dd></div>
-        <div id="g-stale-entry"><dt>5 · Stale entry</dt><dd>An old priority-queue entry whose distance is worse than the currently stored best distance for the same vertex.</dd></div>
+        <div id="g-rooted-tree"><dt>1 · Rooted tree</dt><dd>A connected acyclic graph with one chosen root. Every non-root node has exactly one parent.</dd></div>
+        <div id="g-diamond"><dt>2 · Diamond DAG</dt><dd>An acyclic directed graph with two converging paths that breaks single-visited cycle checks.</dd></div>
+        <div id="g-back-edge"><dt>3 · Back edge</dt><dd>An outgoing edge into an ancestor currently on the active DFS recursion stack. It proves a directed cycle.</dd></div>
+        <div id="g-three-state"><dt>4 · Three-state DFS</dt><dd>Vertex coloring into unvisited, in-stack, and finished states for exact directed cycle detection.</dd></div>
+        <div id="g-indegree"><dt>5 · Indegree</dt><dd>The number of direct incoming edges to a vertex. Kahn's algorithm uses zero indegree as permission to place a vertex.</dd></div>
+        <div id="g-relaxation"><dt>6 · Relaxation</dt><dd>The update step that lowers a best-known distance when a newly examined edge offers a shorter path.</dd></div>
+        <div id="g-stale-entry"><dt>7 · Stale entry</dt><dd>An old priority-queue entry whose distance is worse than the currently stored best distance for the same vertex.</dd></div>
       </dl>
 
       <nav class="pager" aria-label="Chapter navigation">

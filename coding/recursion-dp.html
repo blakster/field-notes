@@ -57,94 +57,150 @@
         <b>Recursion and DP</b>
       </p>
       <div class="topbar-right">
-        <p class="topbar-status">Level 3 / 5 · Placed</p>
+        <p class="topbar-status">Level 3 / 5 · Active</p>
         <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false">Dark</button>
       </div>
     </div>
     <article class="sheet">
-      <p class="meta"><b data-wordcount>Coding · Chapter 05</b> &nbsp;|&nbsp; Recursion &amp; DP &nbsp;|&nbsp; Placed 3 / 5</p>
+      <p class="meta"><b data-wordcount>Coding · Chapter 05</b> &nbsp;|&nbsp; Recursion &amp; DP &nbsp;|&nbsp; Level 3 / 5</p>
       <h1>Recursion and DP.</h1>
-      <p class="deck">Separating backtracking from dynamic programming, naming the exact meaning of a state before writing transitions, and collapsing repeated subtrees.</p>
+      <p class="deck">Start with a small recurrence, expose repeated recursion, then build the DP recipe through Climbing Stairs, House Robber, and Coin Change.</p>
       <div class="dot-rule" aria-hidden="true"></div>
 
-      <h2 id="mental-model">When recursion becomes DP</h2>
-      <p class="drop">Having many branches in a recursion tree does not by itself make a problem dynamic programming—that is just backtracking or exhaustive search. Dynamic programming applies when two properties hold together: <strong>optimal / compositional substructure</strong> (the answer for state <code>i</code> can be built from smaller states) and <a class="gloss-ref" href="#g-overlap">overlapping subproblems<sup>1</sup></a> (the exact same state is reached repeatedly along different branches).</p>
-      <p>Before writing a single transition, write a crisp <a class="gloss-ref" href="#g-state-def">state definition<sup>2</sup></a> for <code>dp[i]</code> in one sentence. A vague state produces a vague recurrence and off-by-one base cases.</p>
+      <h2 id="start-stairs">Start with Climbing Stairs</h2>
+      <p class="drop"><strong>Problem.</strong> You can climb either one or two steps at a time. Return the number of distinct ways to reach step <code>n</code>.</p>
+      <div class="card">
+        <div class="in"><span class="k accent">Try</span><span>Before reading further, define the recurrence and base cases. Do not write code yet.</span></div>
+        <div class="out"><span class="k">Check</span><p>Let <code>dp[i]</code> be the number of ways to reach step <code>i</code>. The last move is either a one-step move from <code>i - 1</code> or a two-step move from <code>i - 2</code>, so <code>dp[i] = dp[i - 1] + dp[i - 2]</code>. Use <code>dp[0] = 1</code> and <code>dp[1] = 1</code>.</p></div>
+      </div>
+
+      <h3>The recurrence</h3>
+      <p>The two final moves are disjoint. A path either ends with a one-step move or a two-step move, never both. Therefore the counts add instead of overlapping.</p>
+      <div class="spec">
+        <div class="spec-row"><span class="spec-k">State</span><span class="spec-v"><code>dp[i]</code> is the number of distinct ways to reach step <code>i</code>.</span></div>
+        <div class="spec-row"><span class="spec-k">Transition</span><span class="spec-v"><code>dp[i] = dp[i - 1] + dp[i - 2]</code>.</span></div>
+        <div class="spec-row"><span class="spec-k">Base cases</span><span class="spec-v"><code>dp[0] = 1</code>, one empty path, and <code>dp[1] = 1</code>.</span></div>
+        <div class="spec-row"><span class="spec-k">Extension</span><span class="spec-v">If moves of size 1, 2, or 3 are allowed, use <code>dp[i] = dp[i - 1] + dp[i - 2] + dp[i - 3]</code> for <code>i &gt;= 3</code>, with <code>dp[0] = 1</code>, <code>dp[1] = 1</code>, and <code>dp[2] = 2</code>. Here <code>dp[3] = 4</code> is computed, not a new base case.</span></div>
+      </div>
+
+      <h3>The obvious recursion</h3>
+      <div class="code-block">
+        <div class="code-head">
+          <span class="code-label">C++ · naive recursive recurrence</span>
+          <button type="button" class="btn btn-sm" data-copy>Copy</button>
+        </div>
+        <pre><code>int waysNaive(int n) {
+    if (n &lt;= 1) return 1;
+    return waysNaive(n - 1) + waysNaive(n - 2);
+}</code></pre>
+      </div>
+      <p>This code is a direct recurrence, but it recomputes the same states many times. Inside <code>waysNaive(5)</code>, state <code>3</code> appears through both the path that first subtracts one and the path that first subtracts two.</p>
+      <p>Branching alone is not enough for dynamic programming. DP needs two properties together: the answer can be composed from smaller answers, and the exact same smaller state is reached repeatedly. Without repeated states, a cache has nothing to reuse.</p>
 
       <div class="plate">
         <span class="cap l">Fig_001</span>
         <span class="cap r">[ overlapping subtrees ]</span>
-        <svg viewBox="0 0 560 192" fill="none" stroke="#0d3dff" stroke-width="1.3" role="img" aria-label="Recursion tree for ways(5) showing ways(3) and ways(2) repeated across branches and collapsed by caching">
-          <text x="24" y="20" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="10">WAYS(5) RECURSION TREE · HIGHLIGHTED STATES COMPUTED ONCE WITH CACHE</text>
-
-          <!-- Tree edges -->
+        <svg viewBox="0 0 560 192" fill="none" stroke="#0d3dff" stroke-width="1.3" role="img" aria-label="Recursion tree for ways of five showing repeated states and a dynamic programming cache">
+          <text x="24" y="20" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="10">WAYS(5) RECURSION TREE · HIGHLIGHTED STATES ARE REPEATED</text>
           <line x1="250" y1="48" x2="150" y2="86"/>
           <line x1="250" y1="48" x2="350" y2="86"/>
           <line x1="150" y1="86" x2="96" y2="132"/>
           <line x1="150" y1="86" x2="204" y2="132"/>
           <line x1="350" y1="86" x2="310" y2="132" stroke-dasharray="3 3" stroke-opacity=".55"/>
           <line x1="350" y1="86" x2="394" y2="132" stroke-dasharray="3 3" stroke-opacity=".55"/>
-
-          <!-- Nodes -->
           <rect x="218" y="32" width="64" height="28" fill="#ffffff"/>
           <text x="235" y="50" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11">w(5)</text>
-
           <rect x="118" y="72" width="64" height="28" fill="#ffffff"/>
           <text x="135" y="90" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11">w(4)</text>
-
           <rect x="318" y="72" width="64" height="28" fill="#0d3dff" fill-opacity=".2" stroke-width="1.8"/>
           <text x="335" y="90" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11">w(3)*</text>
-
           <rect x="64" y="120" width="64" height="28" fill="#0d3dff" fill-opacity=".2" stroke-width="1.8"/>
           <text x="81" y="138" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11">w(3)*</text>
-
           <rect x="172" y="120" width="64" height="28" fill="#e9edfc"/>
           <text x="189" y="138" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11">w(2)</text>
-
           <rect x="278" y="120" width="64" height="28" fill="#e9edfc" stroke-dasharray="3 3"/>
           <text x="295" y="138" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11">w(2)</text>
-
           <rect x="362" y="120" width="64" height="28" fill="#ffffff" stroke-dasharray="3 3"/>
           <text x="379" y="138" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="11">w(1)</text>
-
-          <!-- Cache callout -->
           <rect x="444" y="54" width="94" height="94" fill="#ffffff"/>
           <text x="454" y="74" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="10">DP CACHE</text>
           <line x1="454" y1="82" x2="528" y2="82"/>
           <text x="454" y="99" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="10">dp[1] = 1</text>
           <text x="454" y="116" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="10">dp[2] = 2</text>
           <text x="454" y="133" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="10">dp[3] = 3</text>
-
-          <text x="24" y="176" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="10">NAIVE TREE: O(2^N) REPEATED CALLS   →   CACHED DP: O(N) UNIQUE STATES</text>
+          <text x="24" y="176" fill="#0d3dff" stroke="none" font-family="OpenMono, IBM Plex Mono, ui-monospace, monospace" font-size="10">NAIVE TREE: EXPONENTIAL REPEATED CALLS · CACHED DP: O(N) UNIQUE STATES</text>
         </svg>
       </div>
 
-      <h2 id="climbing-stairs">Climbing Stairs (LC 70)</h2>
-      <p>You can climb either one or two steps at a time. Inside <code>ways(5)</code>, <code>ways(3)</code> is computed twice without caching (once from <code>5 → 4 → 3</code>, and again from <code>5 → 3</code>). <a class="gloss-ref" href="#g-memo">Memoization<sup>3</sup></a> stores <code>dp[3]</code> the first time so every later arrival returns in <code>O(1)</code> instead of re-expanding the entire subtree.</p>
+      <h3>Boundary-safe implementation</h3>
+      <p>A vector that stores indices <code>0</code> through <code>n</code> needs <code>n + 1</code> elements. Guard small values before assigning index <code>1</code>.</p>
+      <div class="code-block">
+        <div class="code-head">
+          <span class="code-label">C++ · bottom-up Climbing Stairs table</span>
+          <button type="button" class="btn btn-sm" data-copy>Copy</button>
+        </div>
+        <pre><code>int climbStairsTable(int n) {
+    vector&lt;int&gt; dp(n + 1, 0);
+    dp[0] = 1;
+    if (n == 0) return dp[n];
+    dp[1] = 1;
 
-      <div class="spec">
-        <div class="spec-row"><span class="spec-k">State</span><span class="spec-v"><code>dp[i]</code> = total distinct ways to reach stair <code>i</code>.</span></div>
-        <div class="spec-row"><span class="spec-k">Transition</span><span class="spec-v"><code>dp[i] = dp[i - 1] + dp[i - 2]</code> (arrive by a 1-step from <code>i - 1</code> or a 2-step from <code>i - 2</code>).</span></div>
-        <div class="spec-row"><span class="spec-k">Base cases</span><span class="spec-v"><code>dp[0] = 1</code> (one way to stand at ground), <code>dp[1] = 1</code>.</span></div>
-        <div class="spec-row"><span class="spec-k">Complexity</span><span class="spec-v"><code>O(n)</code> time; <code>O(n)</code> space with table/memo, reducible to <code>O(1)</code> space by keeping only the last two values.</span></div>
+    for (int i = 2; i &lt;= n; ++i) {
+        dp[i] = dp[i - 1] + dp[i - 2];
+    }
+    return dp[n];
+}</code></pre>
       </div>
+
+      <h2 id="memo-vs-table">Memoization versus tabulation</h2>
+      <p>Memoization and tabulation both remove repeated work. They differ in evaluation direction, not in the meaning of the state.</p>
+      <div class="matrix-wrap">
+        <table class="matrix">
+          <thead>
+            <tr>
+              <th>Method</th>
+              <th>Direction</th>
+              <th>Storage</th>
+              <th>Main cost</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Naive recursion</td><td>Large state to small state</td><td>No cache</td><td>Exponential repeated calls</td></tr>
+            <tr><td>Memoization</td><td>Top down</td><td>Memo array plus recursion stack</td><td><code>O(n)</code> time and space here</td></tr>
+            <tr><td>Tabulation</td><td>Bottom up</td><td>Table or rolling variables</td><td><code>O(n)</code> time, table or constant space</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>A constant-space iterative solution is still tabulation. The defining property is bottom-up evaluation order, not the presence of a full array.</p>
 
       <div class="code-block">
         <div class="code-head">
-          <span class="code-label">C++ · Top-down memoization vs. bottom-up O(1) space</span>
+          <span class="code-label">C++ · memoized recursion</span>
           <button type="button" class="btn btn-sm" data-copy>Copy</button>
         </div>
-        <pre><code>// Top-down memoization: O(n) time, O(n) space
-int solve(int i, vector&lt;int&gt;&amp; memo) {
-    if (i &lt;= 1) return 1;
-    if (memo[i] != -1) return memo[i];
-    return memo[i] = solve(i - 1, memo) + solve(i - 2, memo);
+        <pre><code>int climbMemo(int n, vector&lt;int&gt;&amp; memo) {
+    if (n &lt;= 1) return 1;
+    if (memo[n] != -1) return memo[n];
+    return memo[n] = climbMemo(n - 1, memo) + climbMemo(n - 2, memo);
 }
 
-// Bottom-up rolling variables: O(n) time, O(1) space
-int climbStairs(int n) {
+int climbStairsMemo(int n) {
+    vector&lt;int&gt; memo(n + 1, -1);
+    return climbMemo(n, memo);
+}</code></pre>
+      </div>
+      <p>Use <code>-1</code> as the memo sentinel here because every valid answer is positive. Zero cannot be used as a universal sentinel in every DP problem because zero can be a valid answer.</p>
+
+      <div class="code-block">
+        <div class="code-head">
+          <span class="code-label">C++ · constant-space tabulation</span>
+          <button type="button" class="btn btn-sm" data-copy>Copy</button>
+        </div>
+        <pre><code>int climbStairs(int n) {
     if (n &lt;= 1) return 1;
-    int prev2 = 1, prev1 = 1;
+    int prev2 = 1;
+    int prev1 = 1;
+
     for (int i = 2; i &lt;= n; ++i) {
         int curr = prev1 + prev2;
         prev2 = prev1;
@@ -153,41 +209,224 @@ int climbStairs(int n) {
     return prev1;
 }</code></pre>
       </div>
+      <p>Memoized recursion has two <code>O(n)</code> space costs here: the memo array and the recursion stack. The stack depth is linear because only one chain of recursive calls is active at a time. C++ does not specify which operand of <code>+</code> is evaluated first, but both calls still finish before their results are added.</p>
+
+      <h2 id="dp-recipe">The DP recipe</h2>
+      <div class="spec">
+        <div class="spec-row"><span class="spec-k">1. Define</span><span class="spec-v">Write the exact meaning of the state in one sentence.</span></div>
+        <div class="spec-row"><span class="spec-k">2. Base</span><span class="spec-v">Set the smallest states so the first transition can be evaluated.</span></div>
+        <div class="spec-row"><span class="spec-k">3. Transition</span><span class="spec-v">Explain how the answer uses smaller states. Check whether candidates combine by sum, minimum, maximum, or boolean logic.</span></div>
+        <div class="spec-row"><span class="spec-k">4. Order</span><span class="spec-v">Choose an evaluation order where dependencies are already known.</span></div>
+        <div class="spec-row"><span class="spec-k">5. Return</span><span class="spec-v">Name the final state before coding. It is not always the last array slot in a shifted-index formulation.</span></div>
+        <div class="spec-row"><span class="spec-k">6. Compress</span><span class="spec-v">Reduce space only after the table recurrence is correct.</span></div>
+      </div>
+
+      <h2 id="house-robber">House Robber</h2>
+      <p><strong>Problem.</strong> Given money inside each house, choose non-adjacent houses to maximize the total. For <code>nums = [2, 7, 9, 3, 1]</code>, the answer is <code>12</code>.</p>
+      <div class="card">
+        <div class="in"><span class="k accent">Try</span><span>Define the state before reading further. Should it mean the best total when house <code>i</code> must be robbed, or the best total in the prefix through house <code>i</code>?</span></div>
+        <div class="out"><span class="k">Check</span><p>The easier interview state is the prefix optimum. It may rob house <code>i</code> or skip it. That choice leads directly to the recurrence.</p></div>
+      </div>
+
+      <h3>Choose the easier state</h3>
+      <p>A state that requires house <code>i</code> to be robbed is awkward because the previous robbed house can be any earlier non-adjacent house, not necessarily house <code>i - 2</code>. A prefix state avoids that problem.</p>
+      <div class="spec">
+        <div class="spec-row"><span class="spec-k">Shifted state</span><span class="spec-v"><code>dp[i]</code> is the best total using only the first <code>i</code> houses.</span></div>
+        <div class="spec-row"><span class="spec-k">Skip case</span><span class="spec-v">Skip house <code>i</code>, giving <code>dp[i - 1]</code>.</span></div>
+        <div class="spec-row"><span class="spec-k">Rob case</span><span class="spec-v">Rob house <code>i</code>, giving <code>dp[i - 2] + nums[i - 1]</code> under shifted indexing.</span></div>
+        <div class="spec-row"><span class="spec-k">Transition</span><span class="spec-v"><code>dp[i] = max(dp[i - 1], dp[i - 2] + nums[i - 1])</code>.</span></div>
+        <div class="spec-row"><span class="spec-k">Return</span><span class="spec-v"><code>dp[n]</code>, because <code>dp[i]</code> describes the first <code>i</code> houses.</span></div>
+      </div>
+      <p><code>dp[i - 2]</code> already compresses the best valid choice among all houses before the adjacent house. It does not mean the previous robbed house must be exactly house <code>i - 2</code>.</p>
+
+      <h3>Worked trace</h3>
+      <div class="matrix-wrap">
+        <table class="matrix">
+          <thead>
+            <tr><th><code>i</code></th><th>First <code>i</code> houses</th><th><code>dp[i]</code></th><th>Decision</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>0</code></td><td><code>[]</code></td><td><code>0</code></td><td>Base</td></tr>
+            <tr><td><code>1</code></td><td><code>[2]</code></td><td><code>2</code></td><td>Rob 2</td></tr>
+            <tr><td><code>2</code></td><td><code>[2, 7]</code></td><td><code>7</code></td><td>Rob 7</td></tr>
+            <tr><td><code>3</code></td><td><code>[2, 7, 9]</code></td><td><code>11</code></td><td>Rob 2 and 9</td></tr>
+            <tr><td><code>4</code></td><td><code>[2, 7, 9, 3]</code></td><td><code>11</code></td><td>Skip 3</td></tr>
+            <tr><td><code>5</code></td><td><code>[2, 7, 9, 3, 1]</code></td><td><code>12</code></td><td>Rob 1 and use <code>dp[3] = 11</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="code-block">
+        <div class="code-head">
+          <span class="code-label">C++ · House Robber shifted-prefix table</span>
+          <button type="button" class="btn btn-sm" data-copy>Copy</button>
+        </div>
+        <pre><code>int rob(vector&lt;int&gt;&amp; nums) {
+    int n = (int)nums.size();
+    if (n == 0) return 0;
+
+    vector&lt;int&gt; dp(n + 1, 0);
+    dp[1] = nums[0];
+
+    for (int i = 2; i &lt;= n; ++i) {
+        dp[i] = max(dp[i - 1], dp[i - 2] + nums[i - 1]);
+    }
+    return dp[n];
+}</code></pre>
+      </div>
+      <p>The table uses <code>O(n)</code> time and <code>O(n)</code> space. Since each state only needs the previous two values, the space can be reduced to <code>O(1)</code> with rolling variables after the recurrence is correct.</p>
+
+      <h2 id="coin-change">Coin Change</h2>
+      <p><strong>Problem.</strong> Given coin denominations and a target amount, return the fewest coins needed, or <code>-1</code> if the amount cannot be formed. Coins can be reused.</p>
+      <div class="card">
+        <div class="in"><span class="k accent">Try</span><span>Define <code>dp[x]</code> in one sentence. Is the objective a minimum or a maximum?</span></div>
+        <div class="out"><span class="k">Check</span><p><code>dp[x]</code> is the minimum number of coins needed to form amount <code>x</code>. The objective is a minimum because the problem asks for fewest coins.</p></div>
+      </div>
+
+      <h3>State and transition</h3>
+      <div class="spec">
+        <div class="spec-row"><span class="spec-k">State</span><span class="spec-v"><code>dp[x]</code> is the minimum number of coins needed to form amount <code>x</code>.</span></div>
+        <div class="spec-row"><span class="spec-k">Base</span><span class="spec-v"><code>dp[0] = 0</code>. No coins are needed for amount zero.</span></div>
+        <div class="spec-row"><span class="spec-k">Candidate</span><span class="spec-v">For coin <code>c</code> with <code>c &lt;= x</code>, one candidate is <code>dp[x - c] + 1</code>.</span></div>
+        <div class="spec-row"><span class="spec-k">Transition</span><span class="spec-v"><code>dp[x]</code> is the minimum valid candidate across all coins.</span></div>
+        <div class="spec-row"><span class="spec-k">Reuse</span><span class="spec-v">The state does not record which coins were already used. Therefore a best solution for <code>x - c</code> may already contain coin <code>c</code>, and adding one more <code>c</code> remains valid.</span></div>
+      </div>
+
+      <h3>Worked trace</h3>
+      <p>For coins <code>[1, 2, 5]</code> and amount <code>11</code>, the table is:</p>
+      <div class="matrix-wrap">
+        <table class="matrix">
+          <thead>
+            <tr><th>Amount</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th><th>11</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Minimum coins</td><td><code>0</code></td><td><code>1</code></td><td><code>1</code></td><td><code>2</code></td><td><code>2</code></td><td><code>1</code></td><td><code>2</code></td><td><code>2</code></td><td><code>3</code></td><td><code>3</code></td><td><code>2</code></td><td><code>3</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The answer is <code>3</code>, represented by <code>5 + 5 + 1</code>. The increasing order of <code>x</code> is only a dependency order: smaller amounts are known before larger amounts. It does not prevent coin reuse. Reuse is valid because <code>dp[x - c]</code> may already contain coin <code>c</code>, and the transition adds one more copy of <code>c</code> without recording or forbidding earlier copies.</p>
+
+      <h3>Guard unreachable states</h3>
+      <p>Use <code>INT_MAX</code> as the unreachable sentinel. Never compute <code>INT_MAX + 1</code>. Before relaxing through a coin, check that the previous state is reachable. After the loop, convert a still-unreachable target to <code>-1</code>.</p>
+      <div class="code-block">
+        <div class="code-head">
+          <span class="code-label">C++ · Coin Change bottom-up minimum</span>
+          <button type="button" class="btn btn-sm" data-copy>Copy</button>
+        </div>
+        <pre><code>int coinChange(vector&lt;int&gt;&amp; coins, int amount) {
+    vector&lt;int&gt; dp(amount + 1, INT_MAX);
+    dp[0] = 0;
+
+    for (int x = 1; x &lt;= amount; ++x) {
+        for (int c : coins) {
+            if (c &lt;= x &amp;&amp; dp[x - c] != INT_MAX) {
+                dp[x] = min(dp[x], dp[x - c] + 1);
+            }
+        }
+    }
+
+    return dp[amount] == INT_MAX ? -1 : dp[amount];
+}</code></pre>
+      </div>
+      <p>If the amount is <code>A</code> and there are <code>m</code> coins, time is <code>O(A * m)</code> and space is <code>O(A)</code>.</p>
 
       <h2 id="pitfalls">Common pitfalls</h2>
       <div class="card">
-        <div class="in"><span class="k accent">Fault</span><span>Calling any problem with a branching recursion tree “dynamic programming.”</span></div>
-        <div class="out"><span class="k">Rule</span><p>Name the exact repeated state (such as <code>ways(3)</code> inside <code>ways(5)</code>). Without overlapping subproblems, a cache does nothing.</p></div>
+        <div class="in"><span class="k accent">Fault</span><span>Calling every branching recursion dynamic programming.</span></div>
+        <div class="out"><span class="k">Rule</span><p>Branching alone is just recursive search. DP needs compositional substructure plus repeated states that a cache can reuse.</p></div>
       </div>
       <div class="card">
-        <div class="in"><span class="k accent">Fault</span><span>Jumping straight to an array formula without defining what <code>dp[i]</code> represents.</span></div>
-        <div class="out"><span class="k">Rule</span><p>Write the state definition in plain English first, verify base cases against it, then derive the transition and topological evaluation order.</p></div>
+        <div class="in"><span class="k accent">Fault</span><span>Assigning <code>dp[n]</code> inside a loop over <code>i</code>.</span></div>
+        <div class="out"><span class="k">Rule</span><p>The loop computes every state. Write <code>dp[i]</code> inside the loop and return <code>dp[n]</code> after it.</p></div>
+      </div>
+      <div class="card">
+        <div class="in"><span class="k accent">Fault</span><span>Creating <code>vector&lt;int&gt; dp(n)</code> when the answer index is <code>n</code>.</span></div>
+        <div class="out"><span class="k">Rule</span><p>Indices <code>0</code> through <code>n</code> require <code>n + 1</code> elements.</p></div>
+      </div>
+      <div class="card">
+        <div class="in"><span class="k accent">Fault</span><span>Assigning <code>dp[1]</code> before checking <code>n == 0</code>.</span></div>
+        <div class="out"><span class="k">Rule</span><p>Guard small inputs before touching optional indices, or allocate and branch around them explicitly.</p></div>
+      </div>
+      <div class="card">
+        <div class="in"><span class="k accent">Fault</span><span>Using <code>=</code> when the intention is comparison.</span></div>
+        <div class="out"><span class="k">Rule</span><p><code>=</code> assigns. <code>==</code> compares. This mistake is especially damaging inside sentinel checks.</p></div>
+      </div>
+      <div class="card">
+        <div class="in"><span class="k accent">Fault</span><span>Calling constant-space iteration something other than tabulation.</span></div>
+        <div class="out"><span class="k">Rule</span><p>Tabulation means bottom-up evaluation order. A full table is not required.</p></div>
+      </div>
+      <div class="card">
+        <div class="in"><span class="k accent">Fault</span><span>Using zero as a universal memo sentinel.</span></div>
+        <div class="out"><span class="k">Rule</span><p>Zero is safe only when zero cannot be a valid answer. Choose the sentinel after checking the answer range.</p></div>
+      </div>
+      <div class="card">
+        <div class="in"><span class="k accent">Fault</span><span>In House Robber, treating the previous robbed house as exactly <code>i - 2</code>.</span></div>
+        <div class="out"><span class="k">Rule</span><p><code>dp[i - 2]</code> is the best prefix before the adjacent house. It compresses all earlier valid choices.</p></div>
+      </div>
+      <div class="card">
+        <div class="in"><span class="k accent">Fault</span><span>In Coin Change, taking a maximum candidate.</span></div>
+        <div class="out"><span class="k">Rule</span><p>The problem asks for fewest coins. Use the minimum valid candidate.</p></div>
+      </div>
+      <div class="card">
+        <div class="in"><span class="k accent">Fault</span><span>Computing <code>INT_MAX + 1</code> while relaxing an unreachable state.</span></div>
+        <div class="out"><span class="k">Rule</span><p>Guard with <code>dp[x - c] != INT_MAX</code> before adding one.</p></div>
+      </div>
+      <div class="card">
+        <div class="in"><span class="k accent">Fault</span><span>Returning <code>INT_MAX</code> when the target cannot be formed.</span></div>
+        <div class="out"><span class="k">Rule</span><p>Convert the unreachable sentinel to <code>-1</code> before returning.</p></div>
+      </div>
+
+      <h2 id="cold-recall">Cold recall</h2>
+      <p>Open the reader controls in the top bar and turn on the eye-with-slash mask before testing yourself. When the mask is active, click a blurred answer or press Enter or Space on it to reveal it.</p>
+      <div class="card">
+        <div class="in"><span class="k accent">Recall</span><span>Implement bottom-up Climbing Stairs from memory, including the <code>n = 0</code> and vector-size boundaries.</span></div>
+        <div class="out"><span class="k">Check</span><p>Create <code>vector&lt;int&gt; dp(n + 1, 0)</code>, set <code>dp[0] = 1</code>, return immediately for <code>n == 0</code>, set <code>dp[1] = 1</code>, loop from <code>2</code> through <code>n</code> assigning <code>dp[i]</code>, and return <code>dp[n]</code>.</p></div>
+      </div>
+      <div class="card">
+        <div class="in"><span class="k accent">Recall</span><span>State the rolling-variable invariant for Climbing Stairs and the two memory costs of memoized recursion.</span></div>
+        <div class="out"><span class="k">Check</span><p>Before each iteration, <code>prev2</code> is <code>dp[i - 2]</code> and <code>prev1</code> is <code>dp[i - 1]</code>. Memoized recursion uses <code>O(n)</code> space for the memo array and <code>O(n)</code> space for the recursion stack. Constant-space rolling iteration is still tabulation because it evaluates bottom up.</p></div>
+      </div>
+      <div class="card">
+        <div class="in"><span class="k accent">Recall</span><span>In House Robber, explain why <code>dp[i - 2]</code> is allowed even though it may skip house <code>i - 2</code>.</span></div>
+        <div class="out"><span class="k">Check</span><p><code>dp[i - 2]</code> is a prefix optimum, not a commitment to rob house <code>i - 2</code>. It already stores the best valid total among all houses through <code>i - 2</code>. When robbing house <code>i</code>, only house <code>i - 1</code> is forbidden, so the best prefix through <code>i - 2</code> is the correct earlier state.</p></div>
+      </div>
+      <div class="card">
+        <div class="in"><span class="k accent">Recall</span><span>For coins <code>[2]</code>, compute the Coin Change answers for amounts <code>3</code> and <code>4</code>, then explain why reuse is valid.</span></div>
+        <div class="out"><span class="k">Check</span><p>Amount <code>3</code> is unreachable, so return <code>-1</code>. Amount <code>4</code> takes two coins. Reuse is valid because the state does not record prior coin choices. The increasing amount order only ensures <code>x - c</code> is already computed; it does not forbid using the same coin again.</p></div>
       </div>
 
       <h2 id="interview-script">Interview explanation</h2>
       <div class="card">
-        <div class="in"><span class="k accent">Say</span><span>DP framing script (under 45 seconds)</span></div>
-        <div class="out"><span class="k">Script</span><p>“I define <code>dp[i]</code> as the number of ways to reach stair <code>i</code>. To land on <code>i</code>, the last move came either from <code>i - 1</code> or <code>i - 2</code>, so <code>dp[i] = dp[i - 1] + dp[i - 2]</code>. Naive recursion recomputes the same states—like <code>ways(3)</code> inside <code>ways(5)</code>—taking <code>O(2^n)</code> time. Caching each unique state cuts it to <code>O(n)</code> time, and since each state depends only on the previous two, bottom-up uses <code>O(1)</code> space.”</p></div>
+        <div class="in"><span class="k accent">Say</span><span>DP framing script under 45 seconds</span></div>
+        <div class="out"><span class="k">Script</span><p>"I first define the state in one sentence. For example, <code>dp[x]</code> is the minimum number of coins needed for amount <code>x</code>. Then I set the base state, derive the transition from the final choice, and choose an evaluation order where dependencies are already computed. I also check whether unreachable states are possible. Only after that recurrence is correct do I compress space."</p></div>
+      </div>
+      <div class="card">
+        <div class="in"><span class="k accent">Say</span><span>House Robber script under 45 seconds</span></div>
+        <div class="out"><span class="k">Script</span><p>"I use a shifted-prefix state. <code>dp[i]</code> is the best total using the first <code>i</code> houses. For house <code>i</code>, I either skip it and keep <code>dp[i - 1]</code>, or rob it and add its value to <code>dp[i - 2]</code>, the best prefix before the adjacent house. The recurrence is the maximum of those choices. Time is <code>O(n)</code>, and rolling variables reduce space to <code>O(1)</code>."</p></div>
       </div>
 
-      <h2 id="practice-ladder">Next drills in this chapter</h2>
-      <p>Diagnostic placement is <code>3 / 5</code>. Upcoming drills cover 1D choice DP, 2D grids, and subsequence/knapsack states.</p>
+      <h2 id="practice-ladder">Practice ladder</h2>
       <div class="spec">
-        <div class="spec-row"><span class="spec-k">1D states</span><span class="spec-v">70 Climbing Stairs · 198 House Robber · 322 Coin Change · 300 Longest Increasing Subsequence</span></div>
-        <div class="spec-row"><span class="spec-k">2D states</span><span class="spec-v">62 Unique Paths · 1143 Longest Common Subsequence · 416 Partition Equal Subset Sum</span></div>
+        <div class="spec-row"><span class="spec-k">Recurrence foundations</span><span class="spec-v">70 Climbing Stairs · 509 Fibonacci Number · 1137 Tribonacci</span></div>
+        <div class="spec-row"><span class="spec-k">Prefix choice DP</span><span class="spec-v">198 House Robber · 213 House Robber II · 740 Delete and Earn</span></div>
+        <div class="spec-row"><span class="spec-k">Minimum-cost and unreachable states</span><span class="spec-v">322 Coin Change · 279 Perfect Squares · 983 Minimum Cost For Tickets</span></div>
+        <div class="spec-row"><span class="spec-k">Current frontier</span><span class="spec-v">62 Unique Paths · 63 Unique Paths II · 64 Minimum Path Sum</span></div>
+        <div class="spec-row"><span class="spec-k">Later transfer</span><span class="spec-v">300 Longest Increasing Subsequence · 1143 Longest Common Subsequence · 416 Partition Equal Subset Sum</span></div>
       </div>
       <p class="links">
         <a href="https://leetcode.com/discuss/post/458695/dynamic-programming-patterns-by-aatalyk-pmgr/">Reference: DP I</a> ·
-        <a href="https://leetcode.com/discuss/post/1437879/dynamic-programming-patterns-by-badgujja-lh0i/">DP II</a> ·
-        <a href="https://leetcode.com/problems/permutations/solutions/18239/A-general-approach-to-backtracking-questions-in-Java-(Subsets-Permutations-Combination-Sum-Palindrome-Partioning)/">Backtracking</a>
+        <a href="https://leetcode.com/discuss/post/1437879/dynamic-programming-patterns-by-badgujja-lh0i/">Reference: DP II</a>
       </p>
 
       <h2 id="glossary">Glossary</h2>
-      <p class="links"><a href="../glossary.html">Open full A–Z glossary &rarr;</a></p>
+      <p class="links"><a href="../glossary.html">Open full A to Z glossary &rarr;</a></p>
       <dl class="gloss">
-        <div id="g-overlap"><dt>1 · Overlapping subproblems</dt><dd>Identical smaller recursive calls repeated across branches (like <code>ways(3)</code> inside <code>ways(5)</code>), making caching effective.</dd></div>
-        <div id="g-state-def"><dt>2 · State definition</dt><dd>A single plain-English sentence naming what <code>dp[i]</code> represents before deriving transitions or base cases.</dd></div>
+        <div id="g-overlap"><dt>1 · Overlapping subproblems</dt><dd>Identical smaller recursive calls repeated across branches, making caching effective.</dd></div>
+        <div id="g-state-def"><dt>2 · State definition</dt><dd>A single sentence naming what a DP entry represents before deriving transitions or base cases.</dd></div>
         <div id="g-memo"><dt>3 · Memoization</dt><dd>Top-down caching of computed recursive states so each unique state executes at most once.</dd></div>
+        <div id="g-tabulation"><dt>4 · Tabulation</dt><dd>Bottom-up evaluation of states in dependency order, with or without a full table.</dd></div>
+        <div id="g-prefix-state"><dt>5 · Prefix state</dt><dd>A state that describes the best answer using only the first <code>i</code> input elements, without requiring element <code>i</code> to be chosen.</dd></div>
+        <div id="g-unreachable"><dt>6 · Unreachable sentinel</dt><dd>A value such as <code>INT_MAX</code> that marks states with no valid construction. It must be guarded before arithmetic and converted before return.</dd></div>
       </dl>
 
       <nav class="pager" aria-label="Chapter navigation">

@@ -57,7 +57,7 @@
         <b>Glossary</b>
       </p>
       <div class="topbar-right">
-        <p class="topbar-status">A–Z Index</p>
+        <p class="topbar-status">A to Z Index</p>
         <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false">Dark</button>
       </div>
     </div>
@@ -101,7 +101,7 @@
         <span class="gloss-count" id="gloss-count">16 / 16 terms</span>
       </div>
 
-      <p class="gloss-empty" id="gloss-empty" hidden>No matching terms. Clear the filter to show the full A–Z index.</p>
+      <p class="gloss-empty" id="gloss-empty" hidden>No matching terms. Clear the filter to show the full A to Z index.</p>
 
       <section data-letter-group>
         <h2 id="L-A">A</h2>
@@ -113,7 +113,7 @@
       <section data-letter-group>
         <h2 id="L-B">B</h2>
         <dl class="gloss">
-          <div data-gloss-entry><dt>Back-edge</dt><dd>In directed DFS, an edge pointing to an ancestor currently on the active recursion stack (<code>state == 1</code>). Only a back-edge proves a directed cycle.<br><a class="gloss-source" href="coding/trees-graphs.html#three-states">Trees and graphs &rarr;</a></dd></div>
+          <div data-gloss-entry><dt>Back-edge</dt><dd>In directed DFS, an edge pointing to an ancestor currently on the active recursion stack (<code>state == 1</code>). Only a back-edge proves a directed cycle.<br><a class="gloss-source" href="coding/trees-graphs.html#directed-cycle">Trees and graphs &rarr;</a></dd></div>
           <div data-gloss-entry><dt>Boundary contract</dt><dd>A matched triple of loop condition, pointer updates, and return statement (such as <code>left &lt; right</code> + <code>right = mid</code> + <code>return left</code>) guaranteeing safety and termination.<br><a class="gloss-source" href="coding/binary-search.html#contracts">Binary search &rarr;</a></dd></div>
         </dl>
       </section>
@@ -129,7 +129,7 @@
       <section data-letter-group>
         <h2 id="L-D">D</h2>
         <dl class="gloss">
-          <div data-gloss-entry><dt>Diamond DAG</dt><dd>An acyclic directed graph where two branches diverge and reconverge (<code>A → B → D</code> and <code>A → C → D</code>). Classic counterexample proving why one global <code>visited</code> array gives false cycle positives.<br><a class="gloss-source" href="coding/trees-graphs.html#why-visited-fails">Trees and graphs &rarr;</a></dd></div>
+          <div data-gloss-entry><dt>Diamond DAG</dt><dd>An acyclic directed graph where two branches diverge and reconverge, one through <code>A</code> to <code>B</code> to <code>D</code> and one through <code>A</code> to <code>C</code> to <code>D</code>. It is the standard counterexample showing why one global <code>visited</code> array gives false cycle positives.<br><a class="gloss-source" href="coding/trees-graphs.html#directed-cycle">Trees and graphs &rarr;</a></dd></div>
           <div data-gloss-entry><dt>Discard invariant</dt><dd>The proof that eliminating a pointer endpoint or array half cannot lose any valid answer.<br><a class="gloss-source" href="coding/two-pointers-windows.html#mental-model">Two pointers and windows &rarr;</a></dd></div>
         </dl>
       </section>
@@ -144,14 +144,14 @@
       <section data-letter-group>
         <h2 id="L-I">I</h2>
         <dl class="gloss">
-          <div data-gloss-entry><dt>Invariant</dt><dd>A property preserved before and after every loop iteration—such as “if an answer exists, it lies inside <code>[left, right]</code>.”<br><a class="gloss-source" href="index.html#glossary">Overview &rarr;</a></dd></div>
+          <div data-gloss-entry><dt>Invariant</dt><dd>A property preserved before and after every loop iteration, such as "if an answer exists, it lies inside <code>[left, right]</code>."<br><a class="gloss-source" href="index.html#glossary">Overview &rarr;</a></dd></div>
         </dl>
       </section>
 
       <section data-letter-group>
         <h2 id="L-L">L</h2>
         <dl class="gloss">
-          <div data-gloss-entry><dt>Level (0–5)</dt><dd>Mastery score per subskill. Moves only after two independent checks, including cold spaced recall later.<br><a class="gloss-source" href="index.html#progress">Overview &rarr;</a></dd></div>
+          <div data-gloss-entry><dt>Level (0 to 5)</dt><dd>Mastery score per subskill. Moves only after two independent checks, including cold spaced recall later.<br><a class="gloss-source" href="index.html#progress">Overview &rarr;</a></dd></div>
           <div data-gloss-entry><dt>Lower bound</dt><dd>The first index or parameter value where a monotonic predicate flips from <code>false</code> to <code>true</code>.<br><a class="gloss-source" href="coding/binary-search.html#lower-bound">Binary search &rarr;</a></dd></div>
         </dl>
       </section>
@@ -159,7 +159,7 @@
       <section data-letter-group>
         <h2 id="L-M">M</h2>
         <dl class="gloss">
-          <div data-gloss-entry><dt>Memoization</dt><dd>Caching computed recursive subproblem results by state key so each distinct state executes at most once.<br><a class="gloss-source" href="coding/recursion-dp.html#climbing-stairs">Recursion and DP &rarr;</a></dd></div>
+          <div data-gloss-entry><dt>Memoization</dt><dd>Caching computed recursive subproblem results by state key so each distinct state executes at most once.<br><a class="gloss-source" href="coding/recursion-dp.html#memo-vs-table">Recursion and DP &rarr;</a></dd></div>
           <div data-gloss-entry><dt>Monotonic predicate</dt><dd>A boolean test that changes value at most once across an ordered search space (<code>false…false, true…true</code>), enabling binary search.<br><a class="gloss-source" href="coding/binary-search.html#mental-model">Binary search &rarr;</a></dd></div>
         </dl>
       </section>
@@ -168,7 +168,7 @@
         <h2 id="L-O">O</h2>
         <dl class="gloss">
           <div data-gloss-entry><dt>One-pass invariant</dt><dd>At index <code>i</code>, the hash map contains strictly indices <code>0 .. i - 1</code>. Querying before inserting prevents self-pairing and preserves duplicate indices.<br><a class="gloss-source" href="coding/arrays-hashing.html#mental-model">Arrays and hashing &rarr;</a></dd></div>
-          <div data-gloss-entry><dt>Overlapping subproblems</dt><dd>Repeated identical recursive states inside a recursion tree (e.g. <code>ways(3)</code> computed twice inside <code>ways(5)</code>). What separates dynamic programming from backtracking.<br><a class="gloss-source" href="coding/recursion-dp.html#mental-model">Recursion and DP &rarr;</a></dd></div>
+          <div data-gloss-entry><dt>Overlapping subproblems</dt><dd>Repeated identical recursive states inside a recursion tree (e.g. <code>ways(3)</code> computed twice inside <code>ways(5)</code>). What separates dynamic programming from backtracking.<br><a class="gloss-source" href="coding/recursion-dp.html#start-stairs">Recursion and DP &rarr;</a></dd></div>
         </dl>
       </section>
 
@@ -183,14 +183,14 @@
         <h2 id="L-S">S</h2>
         <dl class="gloss">
           <div data-gloss-entry><dt>Search space</dt><dd>The complete ordered set of every valid output candidate. If a valid answer lies outside <code>[left, right]</code>, binary search can never return it.<br><a class="gloss-source" href="coding/binary-search.html#mental-model">Binary search &rarr;</a></dd></div>
-          <div data-gloss-entry><dt>State definition</dt><dd>A one-sentence plain-English specification of what <code>dp[i]</code> represents, written before any recurrence or base case.<br><a class="gloss-source" href="coding/recursion-dp.html#mental-model">Recursion and DP &rarr;</a></dd></div>
+          <div data-gloss-entry><dt>State definition</dt><dd>A one-sentence plain-English specification of what <code>dp[i]</code> represents, written before any recurrence or base case.<br><a class="gloss-source" href="coding/recursion-dp.html#dp-recipe">Recursion and DP &rarr;</a></dd></div>
         </dl>
       </section>
 
       <section data-letter-group>
         <h2 id="L-T">T</h2>
         <dl class="gloss">
-          <div data-gloss-entry><dt>Three-state DFS</dt><dd>Marking each vertex <code>0</code> (unvisited), <code>1</code> (in active stack), or <code>2</code> (finished) so directed cycle detection runs in <code>O(V + E)</code> without false positives.<br><a class="gloss-source" href="coding/trees-graphs.html#three-states">Trees and graphs &rarr;</a></dd></div>
+          <div data-gloss-entry><dt>Three-state DFS</dt><dd>Marking each vertex <code>0</code> (unvisited), <code>1</code> (in active stack), or <code>2</code> (finished) so directed cycle detection runs in <code>O(V + E)</code> without false positives.<br><a class="gloss-source" href="coding/trees-graphs.html#directed-cycle">Trees and graphs &rarr;</a></dd></div>
         </dl>
       </section>
 

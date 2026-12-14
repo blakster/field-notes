@@ -794,7 +794,105 @@ int climbStairsMemo(int n) {
       </div>
       <p>If the amount is <code>A</code> and there are <code>m</code> coins, time is <code>O(A * m)</code> and space is <code>O(A)</code>.</p>
 
+      <h2 id="unique-paths">Unique Paths</h2>
+      <p><strong>Problem.</strong> A robot starts at the top-left cell of an <code>m x n</code> grid and can move only right or down. Count the number of distinct paths to the bottom-right cell.</p>
+      <div class="card">
+        <div class="in"><span class="k accent">Try</span><span>Before reading further, decide whether this is a minimum-step problem or a counting problem. Then define the state.</span></div>
+        <div class="out"><span class="k">Check</span><p>It is a counting problem. Every valid path has exactly <code>(m - 1) + (n - 1)</code> moves, so path length is fixed. Use <code>dp[r][c]</code> for the number of distinct ways to reach cell <code>(r, c)</code>.</p></div>
+      </div>
+
+      <h3>State, recurrence, and boundaries</h3>
+      <p>A cell has at most two immediate predecessors: the cell above it and the cell to its left. Their path counts add because arriving from above and arriving from the left are disjoint final moves.</p>
+      <div class="spec">
+        <div class="spec-row"><span class="spec-k">State</span><span class="spec-v"><code>dp[r][c]</code> is the number of distinct ways to reach cell <code>(r, c)</code>.</span></div>
+        <div class="spec-row"><span class="spec-k">Transition</span><span class="spec-v"><code>dp[r][c] = dp[r - 1][c] + dp[r][c - 1]</code> when both predecessors exist.</span></div>
+        <div class="spec-row"><span class="spec-k">First row</span><span class="spec-v"><code>dp[0][c] = 1</code>. The only way to move across the first row is a sequence of right moves.</span></div>
+        <div class="spec-row"><span class="spec-k">First column</span><span class="spec-v"><code>dp[r][0] = 1</code>. The only way to move down the first column is a sequence of down moves.</span></div>
+        <div class="spec-row"><span class="spec-k">Return</span><span class="spec-v"><code>dp[m - 1][n - 1]</code>.</span></div>
+        <div class="spec-row"><span class="spec-k">Indexing contract</span><span class="spec-v">An <code>m x n</code> grid uses row indices <code>0</code> through <code>m - 1</code> and column indices <code>0</code> through <code>n - 1</code>. An <code>(m + 1) x (n + 1)</code> table is a different shifted contract. Do not mix them.</span></div>
+        <div class="spec-row"><span class="spec-k">Numeric contract</span><span class="spec-v">The LeetCode version guarantees that the answer fits a signed 32-bit integer. Without that guarantee, use <code>long long</code>; an unrestricted <code>18 x 18</code> grid has <code>2,333,606,220</code> paths, which is more than <code>INT_MAX</code>.</span></div>
+      </div>
+
+      <h3>Worked trace</h3>
+      <p>For a <code>3 x 3</code> grid, the filled table is:</p>
+      <div class="matrix-wrap">
+        <table class="matrix">
+          <thead>
+            <tr><th>Row</th><th>Column 0</th><th>Column 1</th><th>Column 2</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>0</code></td><td><code>1</code></td><td><code>1</code></td><td><code>1</code></td></tr>
+            <tr><td><code>1</code></td><td><code>1</code></td><td><code>2</code></td><td><code>3</code></td></tr>
+            <tr><td><code>2</code></td><td><code>1</code></td><td><code>3</code></td><td><code>6</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The answer is <code>6</code>.</p>
+
+      <div class="code-block">
+        <div class="code-head">
+          <span class="code-label">C++ · Unique Paths full table</span>
+          <button type="button" class="btn btn-sm" data-copy>Copy</button>
+        </div>
+        <pre><code>int uniquePathsTable(int m, int n) {
+    if (m &lt;= 0 || n &lt;= 0) return 0;
+
+    vector&lt;vector&lt;int&gt;&gt; dp(m, vector&lt;int&gt;(n, 0));
+    for (int c = 0; c &lt; n; ++c) dp[0][c] = 1;
+    for (int r = 0; r &lt; m; ++r) dp[r][0] = 1;
+
+    for (int r = 1; r &lt; m; ++r) {
+        for (int c = 1; c &lt; n; ++c) {
+            dp[r][c] = dp[r - 1][c] + dp[r][c - 1];
+        }
+    }
+    return dp[m - 1][n - 1];
+}</code></pre>
+      </div>
+      <p>The full table uses <code>O(m * n)</code> time and <code>O(m * n)</code> space.</p>
+
+      <h3>One-row compression</h3>
+      <p>Only the previous row and the current row are needed. Keep one value per column. Space becomes <code>O(n)</code>, not <code>O(1)</code>.</p>
+      <div class="code-block">
+        <div class="code-head">
+          <span class="code-label">C++ · Unique Paths one-row compression</span>
+          <button type="button" class="btn btn-sm" data-copy>Copy</button>
+        </div>
+        <pre><code>int uniquePathsOneRow(int m, int n) {
+    if (m &lt;= 0 || n &lt;= 0) return 0;
+
+    vector&lt;int&gt; dp(n, 1);
+
+    for (int r = 1; r &lt; m; ++r) {
+        for (int c = 1; c &lt; n; ++c) {
+            int above = dp[c];
+            int left = dp[c - 1];
+            dp[c] = above + left;
+        }
+    }
+    return dp[n - 1];
+}</code></pre>
+      </div>
+      <p>At the assignment to <code>dp[c]</code>, the old <code>dp[c]</code> is the value above the cell from the previous row. <code>dp[c - 1]</code> has already been overwritten, so it is the value to the left in the current row. After the assignment, <code>dp[c]</code> belongs to the current row. <code>dp[0]</code> is never overwritten because the first column remains one in every row.</p>
+      <p>For row <code>1</code>, column <code>2</code> of a <code>3 x 3</code> grid, the compressed row changes from <code>[1, 2, 1]</code> to <code>[1, 2, 3]</code>. Above contributes old <code>dp[2] = 1</code>. Left contributes already-updated <code>dp[1] = 2</code>. Left-to-right traversal is required. Right-to-left traversal fails because <code>dp[c - 1]</code> would still hold a previous-row value instead of the current-row left neighbor.</p>
+
       <h2 id="pitfalls">Common pitfalls</h2>
+      <div class="card">
+        <div class="in"><span class="k accent">Fault</span><span>Treating Unique Paths as a minimum-step problem.</span></div>
+        <div class="out"><span class="k">Rule</span><p>With only right and down moves, every valid path has the same length. The objective is to count distinct paths.</p></div>
+      </div>
+      <div class="card">
+        <div class="in"><span class="k accent">Fault</span><span>Mixing an <code>m x n</code> grid contract with an <code>(m + 1) x (n + 1)</code> table.</span></div>
+        <div class="out"><span class="k">Rule</span><p>Choose the coordinate system first. In the direct contract, valid rows end at <code>m - 1</code> and valid columns end at <code>n - 1</code>.</p></div>
+      </div>
+      <div class="card">
+        <div class="in"><span class="k accent">Fault</span><span>Calling one-row Unique Paths compression <code>O(1)</code> space.</span></div>
+        <div class="out"><span class="k">Rule</span><p>One value is needed per column, so space is <code>O(n)</code>.</p></div>
+      </div>
+      <div class="card">
+        <div class="in"><span class="k accent">Fault</span><span>Reversing the one-row invariant.</span></div>
+        <div class="out"><span class="k">Rule</span><p>Before assignment, old <code>dp[c]</code> is above the cell from the previous row. Already-updated <code>dp[c - 1]</code> is the left neighbor in the current row.</p></div>
+      </div>
       <div class="card">
         <div class="in"><span class="k accent">Fault</span><span>Calling every branching recursion dynamic programming.</span></div>
         <div class="out"><span class="k">Rule</span><p>Branching alone is just recursive search. DP needs compositional substructure plus repeated states that a cache can reuse.</p></div>
@@ -859,6 +957,10 @@ int climbStairsMemo(int n) {
         <div class="out"><span class="k">Check</span><p>Amount <code>3</code> is unreachable, so return <code>-1</code>. Amount <code>4</code> takes two coins. Reuse is valid because the state does not record prior coin choices. The increasing amount order only ensures <code>x - c</code> is already computed; it does not forbid using the same coin again.</p></div>
       </div>
 
+      <div class="card">
+        <div class="in"><span class="k accent">Recall</span><span>Implement full-table and one-row Unique Paths from memory, then explain the exact meaning of <code>dp[c]</code> and <code>dp[c - 1]</code> during the compressed update.</span></div>
+        <div class="out"><span class="k">Check</span><p>Use <code>dp[r][c] = dp[r - 1][c] + dp[r][c - 1]</code>, with first row and first column set to one. In the compressed row, old <code>dp[c]</code> is the previous-row value above the cell, while updated <code>dp[c - 1]</code> is the current-row value to the left. Space is <code>O(n)</code>.</p></div>
+      </div>
       <h2 id="interview-script">Interview explanation</h2>
       <div class="card">
         <div class="in"><span class="k accent">Say</span><span>DP framing script under 45 seconds</span></div>
@@ -869,12 +971,17 @@ int climbStairsMemo(int n) {
         <div class="out"><span class="k">Script</span><p>"I use a shifted-prefix state. <code>dp[i]</code> is the best total using the first <code>i</code> houses. For house <code>i</code>, I either skip it and keep <code>dp[i - 1]</code>, or rob it and add its value to <code>dp[i - 2]</code>, the best prefix before the adjacent house. The recurrence is the maximum of those choices. Time is <code>O(n)</code>, and rolling variables reduce space to <code>O(1)</code>."</p></div>
       </div>
 
+      <div class="card">
+        <div class="in"><span class="k accent">Say</span><span>Unique Paths script under 45 seconds</span></div>
+        <div class="out"><span class="k">Script</span><p>"The objective is counting because the problem asks for distinct paths. Minimizing steps would be trivial because every valid path has the same number of moves. I define <code>dp[r][c]</code> as the number of ways to reach the cell. The final move comes either from above or from the left, so the counts add. The first row and first column are all one because there is only one monotone path along each boundary. The full table is <code>O(m * n)</code> time and space, and one row reduces space to <code>O(n)</code> because each column still needs one stored value."</p></div>
+      </div>
       <h2 id="practice-ladder">Practice ladder</h2>
       <div class="spec">
         <div class="spec-row"><span class="spec-k">Recurrence foundations</span><span class="spec-v">70 Climbing Stairs · 509 Fibonacci Number · 1137 Tribonacci</span></div>
         <div class="spec-row"><span class="spec-k">Prefix choice DP</span><span class="spec-v">198 House Robber · 213 House Robber II · 740 Delete and Earn</span></div>
         <div class="spec-row"><span class="spec-k">Minimum-cost and unreachable states</span><span class="spec-v">322 Coin Change · 279 Perfect Squares · 983 Minimum Cost For Tickets</span></div>
-        <div class="spec-row"><span class="spec-k">Current frontier</span><span class="spec-v">62 Unique Paths · 63 Unique Paths II · 64 Minimum Path Sum</span></div>
+        <div class="spec-row"><span class="spec-k">Grid DP foundations</span><span class="spec-v">62 Unique Paths</span></div>
+        <div class="spec-row"><span class="spec-k">Current frontier</span><span class="spec-v">63 Unique Paths II · 64 Minimum Path Sum</span></div>
         <div class="spec-row"><span class="spec-k">Later transfer</span><span class="spec-v">300 Longest Increasing Subsequence · 1143 Longest Common Subsequence · 416 Partition Equal Subset Sum</span></div>
       </div>
       <p class="links">
@@ -891,6 +998,8 @@ int climbStairsMemo(int n) {
         <div id="g-tabulation"><dt>4 · Tabulation</dt><dd>Bottom-up evaluation of states in dependency order, with or without a full table.</dd></div>
         <div id="g-prefix-state"><dt>5 · Prefix state</dt><dd>A state that describes the best answer using only the first <code>i</code> input elements, without requiring element <code>i</code> to be chosen.</dd></div>
         <div id="g-unreachable"><dt>6 · Unreachable sentinel</dt><dd>A value such as <code>INT_MAX</code> that marks states with no valid construction. It must be guarded before arithmetic and converted before return.</dd></div>
+        <div id="g-grid-state"><dt>7 · Grid state</dt><dd>A DP entry keyed by row and column, such as <code>dp[r][c]</code>, with a recurrence over predecessor cells.</dd></div>
+        <div id="g-row-compression"><dt>8 · Row compression</dt><dd>Keeping one value per column when a grid recurrence needs only the previous row and the current row.</dd></div>
       </dl>
 
       <nav class="pager" aria-label="Chapter navigation">

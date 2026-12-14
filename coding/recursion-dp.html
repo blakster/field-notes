@@ -876,6 +876,112 @@ int climbStairsMemo(int n) {
       <p>At the assignment to <code>dp[c]</code>, the old <code>dp[c]</code> is the value above the cell from the previous row. <code>dp[c - 1]</code> has already been overwritten, so it is the value to the left in the current row. After the assignment, <code>dp[c]</code> belongs to the current row. <code>dp[0]</code> is never overwritten because the first column remains one in every row.</p>
       <p>For row <code>1</code>, column <code>2</code> of a <code>3 x 3</code> grid, the compressed row changes from <code>[1, 2, 1]</code> to <code>[1, 2, 3]</code>. Above contributes old <code>dp[2] = 1</code>. Left contributes already-updated <code>dp[1] = 2</code>. Left-to-right traversal is required. Right-to-left traversal fails because <code>dp[c - 1]</code> would still hold a previous-row value instead of the current-row left neighbor.</p>
 
+      <h3>Obstacles: Unique Paths II</h3>
+      <p>Obstacles do not change the meaning of the state. <code>dp[r][c]</code> is still the number of ways to reach the cell. A blocked cell contributes <code>0</code> paths because no valid path can end there or pass through it.</p>
+      <div class="spec">
+        <div class="spec-row"><span class="spec-k">Blocked cell</span><span class="spec-v"><code>dp[r][c] = 0</code>.</span></div>
+        <div class="spec-row"><span class="spec-k">Open cell</span><span class="spec-v">Use the same recurrence, <code>dp[r][c] = dp[r - 1][c] + dp[r][c - 1]</code>, when both predecessors exist.</span></div>
+        <div class="spec-row"><span class="spec-k">Boundary propagation</span><span class="spec-v">A blocked first-row or first-column cell makes every later cell in that line unreachable. Along a boundary there is no alternate monotone direction around the obstacle.</span></div>
+      </div>
+      <p>For <code>[[0, 1, 0], [0, 0, 0]]</code>, the first compressed row is <code>[1, 0, 0]</code> because the obstacle blocks the only first-row route. The second row becomes <code>[1, 1, 1]</code>: the first column remains reachable, and interior cells become reachable again by moving below the obstacle and then right.</p>
+      <div class="code-block">
+        <div class="code-head">
+          <span class="code-label">C++ · Unique Paths II one-row compression</span>
+          <button type="button" class="btn btn-sm" data-copy>Copy</button>
+        </div>
+        <pre><code>int uniquePathsWithObstacles(vector&lt;vector&lt;int&gt;&gt;&amp; grid) {
+    int m = (int)grid.size();
+    int n = (int)grid[0].size();
+
+    vector&lt;long long&gt; dp(n, 0);
+    dp[0] = grid[0][0] == 1 ? 0 : 1;
+
+    for (int c = 1; c &lt; n; ++c) {
+        dp[c] = grid[0][c] == 1 ? 0 : dp[c - 1];
+    }
+
+    for (int r = 1; r &lt; m; ++r) {
+        dp[0] = grid[r][0] == 1 ? 0 : dp[0];
+
+        for (int c = 1; c &lt; n; ++c) {
+            if (grid[r][c] == 1) {
+                dp[c] = 0;
+            } else {
+                long long combined = dp[c] + dp[c - 1];
+                dp[c] = combined &gt; INT_MAX ? (long long)INT_MAX : combined;
+            }
+        }
+    }
+
+    return (int)dp[n - 1];
+}</code></pre>
+      </div>
+      <p>The first-row initialization uses <code>dp[c - 1]</code> directly because every open boundary cell has either one inherited path or zero paths after an obstacle. Inside the row loop, <code>dp[0]</code> must be reset to zero when the current first-column cell is blocked. Writes use <code>dp[c]</code> because the compressed table is one-dimensional.</p>
+      <p>The final-answer integer guarantee does not mean every intermediate count fits an <code>int</code>. Dead-end regions can accumulate more paths than the final answer. This implementation stores wider values and caps them at <code>INT_MAX</code>. Under the guarantee, that cap cannot change a valid final answer: if those paths can still reach the target, the final count would already exceed the guarantee.</p>
+
+      <h2 id="minimum-path-sum">Minimum Path Sum</h2>
+      <p><strong>Problem.</strong> Given a grid of nonnegative cell costs, move only right or down from the top-left cell to the bottom-right cell. Return the minimum sum of cell values along a path.</p>
+      <div class="card">
+        <div class="in"><span class="k accent">Try</span><span>Before reading further, decide how the state differs from Unique Paths. Are you counting paths or minimizing cost?</span></div>
+        <div class="out"><span class="k">Check</span><p>This is a minimum-cost problem. <code>dp[r][c]</code> is the minimum path sum needed to reach cell <code>(r, c)</code>, including the cost of that cell.</p></div>
+      </div>
+
+      <h3>Minimum-cost state</h3>
+      <div class="spec">
+        <div class="spec-row"><span class="spec-k">State</span><span class="spec-v"><code>dp[r][c]</code> is the minimum sum of a path ending at cell <code>(r, c)</code>.</span></div>
+        <div class="spec-row"><span class="spec-k">Base</span><span class="spec-v"><code>dp[0][0] = grid[0][0]</code>, not zero, because the starting cell cost is included.</span></div>
+        <div class="spec-row"><span class="spec-k">Transition</span><span class="spec-v"><code>dp[r][c] = min(dp[r - 1][c], dp[r][c - 1]) + grid[r][c]</code>.</span></div>
+        <div class="spec-row"><span class="spec-k">First row</span><span class="spec-v">Each value is the left prefix sum: <code>dp[0][c] = dp[0][c - 1] + grid[0][c]</code>.</span></div>
+        <div class="spec-row"><span class="spec-k">First column</span><span class="spec-v">Each value is the upper prefix sum: <code>dp[r][0] = dp[r - 1][0] + grid[r][0]</code>.</span></div>
+      </div>
+
+      <h3>Worked trace</h3>
+      <p>For grid <code>[[1, 3, 1], [1, 5, 1], [4, 2, 1]]</code>, the minimum-cost table is:</p>
+      <div class="matrix-wrap">
+        <table class="matrix">
+          <thead>
+            <tr><th>Row</th><th>Column 0</th><th>Column 1</th><th>Column 2</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>0</code></td><td><code>1</code></td><td><code>4</code></td><td><code>5</code></td></tr>
+            <tr><td><code>1</code></td><td><code>2</code></td><td><code>7</code></td><td><code>6</code></td></tr>
+            <tr><td><code>2</code></td><td><code>6</code></td><td><code>8</code></td><td><code>7</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The answer is <code>7</code>, from the path <code>1 + 3 + 1 + 1 + 1</code>.</p>
+
+      <div class="code-block">
+        <div class="code-head">
+          <span class="code-label">C++ · Minimum Path Sum one-row compression</span>
+          <button type="button" class="btn btn-sm" data-copy>Copy</button>
+        </div>
+        <pre><code>int minPathSum(vector&lt;vector&lt;int&gt;&gt;&amp; grid) {
+    int m = (int)grid.size();
+    int n = (int)grid[0].size();
+
+    vector&lt;int&gt; dp(n, 0);
+    dp[0] = grid[0][0];
+
+    for (int c = 1; c &lt; n; ++c) {
+        dp[c] = dp[c - 1] + grid[0][c];
+    }
+
+    for (int r = 1; r &lt; m; ++r) {
+        dp[0] += grid[r][0];
+
+        for (int c = 1; c &lt; n; ++c) {
+            int above = dp[c];
+            int left = dp[c - 1];
+            dp[c] = min(above, left) + grid[r][c];
+        }
+    }
+
+    return dp[n - 1];
+}</code></pre>
+      </div>
+      <p>The compressed invariant is the same as in Unique Paths. Before overwrite, <code>dp[c]</code> is the above value from the previous row. Because columns are processed left to right, <code>dp[c - 1]</code> is already the current-row left value. Time is <code>O(m * n)</code> and space is <code>O(n)</code>.</p>
+
       <h2 id="pitfalls">Common pitfalls</h2>
       <div class="card">
         <div class="in"><span class="k accent">Fault</span><span>Treating Unique Paths as a minimum-step problem.</span></div>
@@ -892,6 +998,30 @@ int climbStairsMemo(int n) {
       <div class="card">
         <div class="in"><span class="k accent">Fault</span><span>Reversing the one-row invariant.</span></div>
         <div class="out"><span class="k">Rule</span><p>Before assignment, old <code>dp[c]</code> is above the cell from the previous row. Already-updated <code>dp[c - 1]</code> is the left neighbor in the current row.</p></div>
+      </div>
+      <div class="card">
+        <div class="in"><span class="k accent">Fault</span><span>Using <code>-1</code> for a blocked cell in Unique Paths II.</span></div>
+        <div class="out"><span class="k">Rule</span><p>A blocked cell contributes zero paths. Write <code>0</code> so open neighbors do not inherit impossible paths.</p></div>
+      </div>
+      <div class="card">
+        <div class="in"><span class="k accent">Fault</span><span>Letting paths continue past a blocked boundary cell.</span></div>
+        <div class="out"><span class="k">Rule</span><p>On the first row or first column, one obstacle makes every later boundary cell unreachable. There is no alternate monotone route along the boundary.</p></div>
+      </div>
+      <div class="card">
+        <div class="in"><span class="k accent">Fault</span><span>Assuming a final-answer integer guarantee also bounds every intermediate count.</span></div>
+        <div class="out"><span class="k">Rule</span><p>Obstacles can leave dead-end regions with more paths than the final answer. Use wider capped counts when the final answer is guaranteed to fit.</p></div>
+      </div>
+      <div class="card">
+        <div class="in"><span class="k accent">Fault</span><span>Writing <code>dp[r][c]</code> after compressing a grid to one row.</span></div>
+        <div class="out"><span class="k">Rule</span><p>A one-dimensional row array has only column slots. Use <code>dp[c]</code>, with the row number carried by the loop invariant rather than the array shape.</p></div>
+      </div>
+      <div class="card">
+        <div class="in"><span class="k accent">Fault</span><span>Forgetting to reset <code>dp[0]</code> when the current first-column cell is blocked.</span></div>
+        <div class="out"><span class="k">Rule</span><p>The first column has no left neighbor. If its cell is blocked, the compressed first value must become zero and remain zero below that point.</p></div>
+      </div>
+      <div class="card">
+        <div class="in"><span class="k accent">Fault</span><span>Initializing Minimum Path Sum with <code>dp[0][0] = 0</code>.</span></div>
+        <div class="out"><span class="k">Rule</span><p>The path sum includes the starting cell. Use <code>dp[0][0] = grid[0][0]</code>.</p></div>
       </div>
       <div class="card">
         <div class="in"><span class="k accent">Fault</span><span>Calling every branching recursion dynamic programming.</span></div>
@@ -961,6 +1091,14 @@ int climbStairsMemo(int n) {
         <div class="in"><span class="k accent">Recall</span><span>Implement full-table and one-row Unique Paths from memory, then explain the exact meaning of <code>dp[c]</code> and <code>dp[c - 1]</code> during the compressed update.</span></div>
         <div class="out"><span class="k">Check</span><p>Use <code>dp[r][c] = dp[r - 1][c] + dp[r][c - 1]</code>, with first row and first column set to one. In the compressed row, old <code>dp[c]</code> is the previous-row value above the cell, while updated <code>dp[c - 1]</code> is the current-row value to the left. Space is <code>O(n)</code>.</p></div>
       </div>
+      <div class="card">
+        <div class="in"><span class="k accent">Recall</span><span>Implement one-row Unique Paths II from memory, including first-row propagation and the first-column reset.</span></div>
+        <div class="out"><span class="k">Check</span><p>Initialize <code>dp[0]</code> from the starting cell, propagate zeros across the first row, reset <code>dp[0]</code> when a first-column cell is blocked, write zero into blocked cells, and otherwise update with the capped sum of the above value and the current-row left value.</p></div>
+      </div>
+      <div class="card">
+        <div class="in"><span class="k accent">Recall</span><span>Implement one-row Minimum Path Sum and explain the exact values used in the inner update.</span></div>
+        <div class="out"><span class="k">Check</span><p>Initialize the first row as prefix sums. For each later row, add the first-column cost into <code>dp[0]</code>, then use old <code>dp[c]</code> as the above value and already-updated <code>dp[c - 1]</code> as the left value. Assign <code>min(above, left) + grid[r][c]</code>.</p></div>
+      </div>
       <h2 id="interview-script">Interview explanation</h2>
       <div class="card">
         <div class="in"><span class="k accent">Say</span><span>DP framing script under 45 seconds</span></div>
@@ -980,8 +1118,8 @@ int climbStairsMemo(int n) {
         <div class="spec-row"><span class="spec-k">Recurrence foundations</span><span class="spec-v">70 Climbing Stairs · 509 Fibonacci Number · 1137 Tribonacci</span></div>
         <div class="spec-row"><span class="spec-k">Prefix choice DP</span><span class="spec-v">198 House Robber · 213 House Robber II · 740 Delete and Earn</span></div>
         <div class="spec-row"><span class="spec-k">Minimum-cost and unreachable states</span><span class="spec-v">322 Coin Change · 279 Perfect Squares · 983 Minimum Cost For Tickets</span></div>
-        <div class="spec-row"><span class="spec-k">Grid DP foundations</span><span class="spec-v">62 Unique Paths</span></div>
-        <div class="spec-row"><span class="spec-k">Current frontier</span><span class="spec-v">63 Unique Paths II · 64 Minimum Path Sum</span></div>
+        <div class="spec-row"><span class="spec-k">Grid DP foundations</span><span class="spec-v">62 Unique Paths · 63 Unique Paths II · 64 Minimum Path Sum</span></div>
+        <div class="spec-row"><span class="spec-k">Current frontier</span><span class="spec-v">Grid DP cold recall · spoken explanation · 120 Triangle</span></div>
         <div class="spec-row"><span class="spec-k">Later transfer</span><span class="spec-v">300 Longest Increasing Subsequence · 1143 Longest Common Subsequence · 416 Partition Equal Subset Sum</span></div>
       </div>
       <p class="links">
@@ -1000,6 +1138,7 @@ int climbStairsMemo(int n) {
         <div id="g-unreachable"><dt>6 · Unreachable sentinel</dt><dd>A value such as <code>INT_MAX</code> that marks states with no valid construction. It must be guarded before arithmetic and converted before return.</dd></div>
         <div id="g-grid-state"><dt>7 · Grid state</dt><dd>A DP entry keyed by row and column, such as <code>dp[r][c]</code>, with a recurrence over predecessor cells.</dd></div>
         <div id="g-row-compression"><dt>8 · Row compression</dt><dd>Keeping one value per column when a grid recurrence needs only the previous row and the current row.</dd></div>
+        <div id="g-boundary-propagation"><dt>9 · Boundary propagation</dt><dd>Carrying reachability or cost along the first row or first column, where each cell has only one possible predecessor.</dd></div>
       </dl>
 
       <nav class="pager" aria-label="Chapter navigation">

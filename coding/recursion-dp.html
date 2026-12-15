@@ -854,7 +854,60 @@ int climbStairsMemo(int n) {
     return *max_element(dp.begin(), dp.end());
 }</code></pre>
       </div>
-      <p>Time is <code>O(n^2)</code> because each index scans its possible predecessors. Space is <code>O(n)</code>. There is an <code>O(n log n)</code> patience-sorting formulation, but treat it as a later optimization rather than the first explanation.</p>
+      <p>Time is <code>O(n^2)</code> because each index scans its possible predecessors. Space is <code>O(n)</code>. The ending-at recurrence is the right first explanation. The next formulation compresses the predecessor scan with binary search.</p>
+
+      <h3>Best ending values by length</h3>
+      <p>Define <code>tails[k]</code> as the smallest possible ending value, among elements processed so far, of an increasing subsequence of length <code>k + 1</code>. The array <code>tails</code> stays sorted. Its length is the best LIS length found so far.</p>
+      <p><code>tails</code> is not necessarily one actual subsequence in original order. For input <code>[2, 3, 1]</code>, the final tails array is <code>[1, 3]</code>. Its length <code>2</code> is correct because <code>[2, 3]</code> exists, but <code>[1, 3]</code> itself is not ordered correctly in the input.</p>
+      <p>Why is replacement valid? Suppose <code>lower_bound</code> chooses index <code>k</code>. If <code>k &gt; 0</code>, then <code>tails[k - 1] &lt; x</code>, so some increasing subsequence of length <code>k</code> can be extended by <code>x</code> to length <code>k + 1</code>. Replacing the old length-<code>k + 1</code> ending value with <code>x</code> preserves that length while making future extensions no harder. This also keeps <code>tails</code> sorted, which is why binary search is valid.</p>
+      <div class="spec">
+        <div class="spec-row"><span class="spec-k">Append</span><span class="spec-v">If <code>x</code> is greater than every tail, it extends the longest subsequence found so far. Append <code>x</code>.</span></div>
+        <div class="spec-row"><span class="spec-k">Replace</span><span class="spec-v">Otherwise replace the first tail greater than or equal to <code>x</code>. This keeps the same length but gives it a smaller or equal ending value, which is never worse for future extensions.</span></div>
+        <div class="spec-row"><span class="spec-k">Strict increase</span><span class="spec-v">Use <code>lower_bound</code>, the first position with value <code>&gt;= x</code>. Equal values replace the existing tail instead of extending after it.</span></div>
+        <div class="spec-row"><span class="spec-k">Return</span><span class="spec-v"><code>tails.size()</code>.</span></div>
+      </div>
+
+      <h3>Tails trace</h3>
+      <p>For <code>[10, 9, 2, 5, 3, 7, 101, 18]</code>, the tails array evolves as follows:</p>
+      <div class="matrix-wrap">
+        <table class="matrix">
+          <thead>
+            <tr><th>Value</th><th>Action</th><th>tails after action</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>10</code></td><td>Append</td><td><code>[10]</code></td></tr>
+            <tr><td><code>9</code></td><td>Replace <code>10</code></td><td><code>[9]</code></td></tr>
+            <tr><td><code>2</code></td><td>Replace <code>9</code></td><td><code>[2]</code></td></tr>
+            <tr><td><code>5</code></td><td>Append</td><td><code>[2, 5]</code></td></tr>
+            <tr><td><code>3</code></td><td>Replace <code>5</code></td><td><code>[2, 3]</code></td></tr>
+            <tr><td><code>7</code></td><td>Append</td><td><code>[2, 3, 7]</code></td></tr>
+            <tr><td><code>101</code></td><td>Append</td><td><code>[2, 3, 7, 101]</code></td></tr>
+            <tr><td><code>18</code></td><td>Replace <code>101</code></td><td><code>[2, 3, 7, 18]</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The final length is <code>4</code>. The final array happens to be a valid subsequence here. In general, do not reconstruct one subsequence directly from <code>tails</code>; the guaranteed meaning is the minimum ending value for each length, plus the maximum length.</p>
+
+      <div class="code-block">
+        <div class="code-head">
+          <span class="code-label">C++ · Longest Increasing Subsequence O(n log n)</span>
+          <button type="button" class="btn btn-sm" data-copy>Copy</button>
+        </div>
+        <pre><code>int lengthOfLISLog(vector&lt;int&gt;&amp; nums) {
+    vector&lt;int&gt; tails;
+
+    for (int x : nums) {
+        auto it = lower_bound(tails.begin(), tails.end(), x);
+        if (it == tails.end()) {
+            tails.push_back(x);
+        } else {
+            *it = x;
+        }
+    }
+    return (int)tails.size();
+}</code></pre>
+      </div>
+      <p>Each element performs one binary search, so time is <code>O(n log n)</code> and space is <code>O(n)</code>. <code>upper_bound</code> would find the first value greater than <code>x</code>, skipping equal values. That could append after an equal tail and incorrectly treat equal values as strictly increasing.</p>
 
       <h2 id="unique-paths">Unique Paths</h2>
       <p><strong>Problem.</strong> A robot starts at the top-left cell of an <code>m x n</code> grid and can move only right or down. Count the number of distinct paths to the bottom-right cell.</p>
@@ -1179,6 +1232,14 @@ int climbStairsMemo(int n) {
         <div class="out"><span class="k">Rule</span><p>The path sum includes the starting cell. Use <code>dp[0][0] = grid[0][0]</code>.</p></div>
       </div>
       <div class="card">
+        <div class="in"><span class="k accent">Fault</span><span>Using <code>upper_bound</code> for strictly increasing LIS tails.</span></div>
+        <div class="out"><span class="k">Rule</span><p><code>upper_bound</code> skips equal values, so an equal value can be placed after an equal tail. Use <code>lower_bound</code> so equality replaces rather than extends.</p></div>
+      </div>
+      <div class="card">
+        <div class="in"><span class="k accent">Fault</span><span>Treating <code>tails</code> as one actual subsequence.</span></div>
+        <div class="out"><span class="k">Rule</span><p><code>tails[k]</code> stores the best ending value for length <code>k + 1</code> across all subsequences seen so far. Its length is meaningful; its entries need not form one ordered input subsequence.</p></div>
+      </div>
+      <div class="card">
         <div class="in"><span class="k accent">Fault</span><span>Returning <code>dp[n - 1]</code> in Longest Increasing Subsequence.</span></div>
         <div class="out"><span class="k">Rule</span><p>The state ends at a particular index, but the best subsequence can end earlier. Return <code>max(dp)</code>.</p></div>
       </div>
@@ -1279,6 +1340,18 @@ int climbStairsMemo(int n) {
         <div class="out"><span class="k">Check</span><p>Initialize the first row as prefix sums. For each later row, add the first-column cost into <code>dp[0]</code>, then use old <code>dp[c]</code> as the above value and already-updated <code>dp[c - 1]</code> as the left value. Assign <code>min(above, left) + grid[r][c]</code>.</p></div>
       </div>
       <div class="card">
+        <div class="in"><span class="k accent">Recall</span><span>Implement tails-based LIS from memory and explain the exact meaning of <code>tails[k]</code>.</span></div>
+        <div class="out"><span class="k">Check</span><p>Keep <code>tails</code> sorted. For each <code>x</code>, use <code>lower_bound</code>. Append when no tail is large enough; otherwise overwrite the found tail. <code>tails[k]</code> is the smallest ending value for an increasing subsequence of length <code>k + 1</code>, and <code>tails.size()</code> is the answer.</p></div>
+      </div>
+      <div class="card">
+        <div class="in"><span class="k accent">Recall</span><span>Explain why strict LIS uses <code>lower_bound</code> rather than <code>upper_bound</code>.</span></div>
+        <div class="out"><span class="k">Check</span><p><code>lower_bound</code> finds the first tail greater than or equal to <code>x</code>, so equal values replace an existing tail. <code>upper_bound</code> skips equal values and can treat equality as if it were a strict increase.</p></div>
+      </div>
+      <div class="card">
+        <div class="in"><span class="k accent">Recall</span><span>For input <code>[2, 2, 2]</code>, what final tails do <code>lower_bound</code> and <code>upper_bound</code> produce?</span></div>
+        <div class="out"><span class="k">Check</span><p><code>lower_bound</code> produces <code>[2]</code> because each equal value replaces the first tail. <code>upper_bound</code> produces <code>[2, 2, 2]</code>, incorrectly treating equal values as strictly increasing.</p></div>
+      </div>
+      <div class="card">
         <div class="in"><span class="k accent">Recall</span><span>Implement the <code>O(n^2)</code> LIS solution from memory and explain why the return is not <code>dp[n - 1]</code>.</span></div>
         <div class="out"><span class="k">Check</span><p>Initialize every state to <code>1</code>. For each <code>i</code>, scan earlier endpoints <code>j</code>, require <code>nums[j] &lt; nums[i]</code>, and update <code>dp[i] = max(dp[i], dp[j] + 1)</code>. Return <code>max(dp)</code> because the longest subsequence can end before the last array index.</p></div>
       </div>
@@ -1314,7 +1387,7 @@ int climbStairsMemo(int n) {
         <div class="spec-row"><span class="spec-k">Prefix choice DP</span><span class="spec-v">198 House Robber · 213 House Robber II · 740 Delete and Earn</span></div>
         <div class="spec-row"><span class="spec-k">Minimum-cost and unreachable states</span><span class="spec-v">322 Coin Change · 279 Perfect Squares · 983 Minimum Cost For Tickets</span></div>
         <div class="spec-row"><span class="spec-k">Grid DP foundations</span><span class="spec-v">62 Unique Paths · 63 Unique Paths II · 64 Minimum Path Sum</span></div>
-        <div class="spec-row"><span class="spec-k">1D sequence states</span><span class="spec-v">300 Longest Increasing Subsequence · 673 Number of LIS · 354 Russian Doll Envelopes</span></div>
+        <div class="spec-row"><span class="spec-k">1D sequence states</span><span class="spec-v">300 Longest Increasing Subsequence in both forms · 673 Number of LIS · 354 Russian Doll Envelopes</span></div>
         <div class="spec-row"><span class="spec-k">Current frontier</span><span class="spec-v">LIS inner-scan meaning · grid DP cold recall · spoken explanation</span></div>
         <div class="spec-row"><span class="spec-k">Knapsack states</span><span class="spec-v">0/1 Knapsack · 416 Partition Equal Subset Sum · 494 Target Sum · 518 Coin Change II</span></div>
         <div class="spec-row"><span class="spec-k">Later transfer</span><span class="spec-v">1143 Longest Common Subsequence · 72 Edit Distance · 376 Wiggle Subsequence</span></div>
@@ -1337,8 +1410,9 @@ int climbStairsMemo(int n) {
         <div id="g-row-compression"><dt>8 · Row compression</dt><dd>Keeping one value per column when a grid recurrence needs only the previous row and the current row.</dd></div>
         <div id="g-boundary-propagation"><dt>9 · Boundary propagation</dt><dd>Carrying reachability or cost along the first row or first column, where each cell has only one possible predecessor.</dd></div>
         <div id="g-ending-state"><dt>10 · Ending-at state</dt><dd>A DP state that fixes where a sequence or path ends, preserving the local information needed to test whether it can be extended.</dd></div>
-        <div id="g-knapsack"><dt>11 · 0/1 Knapsack</dt><dd>A binary-choice DP where each item can be skipped or taken at most once under a capacity constraint.</dd></div>
-        <div id="g-compression-direction"><dt>12 · Compression direction</dt><dd>The iteration order that preserves the meaning of a compressed DP row. In knapsack, decreasing capacity prevents 0/1 item reuse, while increasing capacity permits unbounded reuse.</dd></div>
+        <div id="g-tails"><dt>11 · LIS tails</dt><dd>An array where <code>tails[k]</code> is the smallest ending value in the processed prefix for an increasing subsequence of length <code>k + 1</code>. Its length is the LIS length, but its entries need not form one actual subsequence.</dd></div>
+        <div id="g-knapsack"><dt>12 · 0/1 Knapsack</dt><dd>A binary-choice DP where each item can be skipped or taken at most once under a capacity constraint.</dd></div>
+        <div id="g-compression-direction"><dt>13 · Compression direction</dt><dd>The iteration order that preserves the meaning of a compressed DP row. In knapsack, decreasing capacity prevents 0/1 item reuse, while increasing capacity permits unbounded reuse.</dd></div>
       </dl>
 
       <nav class="pager" aria-label="Chapter navigation">

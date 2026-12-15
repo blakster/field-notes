@@ -982,6 +982,99 @@ int climbStairsMemo(int n) {
       </div>
       <p>The compressed invariant is the same as in Unique Paths. Before overwrite, <code>dp[c]</code> is the above value from the previous row. Because columns are processed left to right, <code>dp[c - 1]</code> is already the current-row left value. Time is <code>O(m * n)</code> and space is <code>O(n)</code>.</p>
 
+      <h2 id="knapsack">0/1 Knapsack</h2>
+      <p><strong>Problem.</strong> Given positive integer item weights <code>wt</code>, nonnegative integer values <code>val</code>, and nonnegative integer capacity <code>W</code>, choose items at most once each to maximize total value without exceeding capacity. Positive weights matter: a zero-weight positive-value item could fit even at capacity zero.</p>
+      <div class="card">
+        <div class="in"><span class="k accent">Try</span><span>Before reading further, define a two-dimensional state. What should the item index mean, and what should the capacity index mean?</span></div>
+        <div class="out"><span class="k">Check</span><p>Use <code>dp[i][j]</code> for the maximum value obtainable using only the first <code>i</code> items with capacity <code>j</code>. The first-<code>i</code> prefix is a shifted contract, so item <code>i</code> is stored at array index <code>i - 1</code>.</p></div>
+      </div>
+
+      <h3>Take or skip</h3>
+      <p>For each item, the decision is binary. Skip it, or take it once when it fits. The word 0/1 means each item count is either zero or one.</p>
+      <div class="spec">
+        <div class="spec-row"><span class="spec-k">State</span><span class="spec-v"><code>dp[i][j]</code> is the maximum value using the first <code>i</code> items with capacity <code>j</code>.</span></div>
+        <div class="spec-row"><span class="spec-k">Base</span><span class="spec-v">Zero items or zero capacity both give value <code>0</code>.</span></div>
+        <div class="spec-row"><span class="spec-k">Skip</span><span class="spec-v"><code>dp[i - 1][j]</code>.</span></div>
+        <div class="spec-row"><span class="spec-k">Take</span><span class="spec-v">If <code>wt[i - 1] &lt;= j</code>, candidate <code>val[i - 1] + dp[i - 1][j - wt[i - 1]]</code>.</span></div>
+        <div class="spec-row"><span class="spec-k">Transition</span><span class="spec-v"><code>dp[i][j] = max(skip, take)</code>.</span></div>
+        <div class="spec-row"><span class="spec-k">Return</span><span class="spec-v"><code>dp[n][W]</code>.</span></div>
+      </div>
+
+      <h3>Worked trace</h3>
+      <p>For <code>wt = [3, 4, 5]</code>, <code>val = [30, 50, 60]</code>, and <code>W = 8</code>, each row below is the best value after introducing one more item:</p>
+      <div class="matrix-wrap">
+        <table class="matrix">
+          <thead>
+            <tr><th>Items available</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>None</td><td><code>0</code></td><td><code>0</code></td><td><code>0</code></td><td><code>0</code></td><td><code>0</code></td><td><code>0</code></td><td><code>0</code></td><td><code>0</code></td><td><code>0</code></td></tr>
+            <tr><td>Weight 3, value 30</td><td><code>0</code></td><td><code>0</code></td><td><code>0</code></td><td><code>30</code></td><td><code>30</code></td><td><code>30</code></td><td><code>30</code></td><td><code>30</code></td><td><code>30</code></td></tr>
+            <tr><td>First two items</td><td><code>0</code></td><td><code>0</code></td><td><code>0</code></td><td><code>30</code></td><td><code>50</code></td><td><code>50</code></td><td><code>50</code></td><td><code>80</code></td><td><code>80</code></td></tr>
+            <tr><td>All three items</td><td><code>0</code></td><td><code>0</code></td><td><code>0</code></td><td><code>30</code></td><td><code>50</code></td><td><code>60</code></td><td><code>60</code></td><td><code>80</code></td><td><code>90</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The answer is <code>90</code>, from weight <code>3 + 5</code> and value <code>30 + 60</code>.</p>
+
+      <div class="code-block">
+        <div class="code-head">
+          <span class="code-label">C++ · 0/1 Knapsack full table</span>
+          <button type="button" class="btn btn-sm" data-copy>Copy</button>
+        </div>
+        <pre><code>int knapsackTable(vector&lt;int&gt;&amp; wt, vector&lt;int&gt;&amp; val, int W) {
+    int n = (int)wt.size();
+    vector&lt;vector&lt;int&gt;&gt; dp(n + 1, vector&lt;int&gt;(W + 1, 0));
+
+    for (int i = 1; i &lt;= n; ++i) {
+        for (int j = 0; j &lt;= W; ++j) {
+            int best = dp[i - 1][j];
+            if (wt[i - 1] &lt;= j) {
+                int take = val[i - 1] + dp[i - 1][j - wt[i - 1]];
+                best = max(best, take);
+            }
+            dp[i][j] = best;
+        }
+    }
+    return dp[n][W];
+}</code></pre>
+      </div>
+      <p>Time is <code>O(n * W)</code>. Full-table space is <code>O(n * W)</code>. This is pseudo-polynomial because <code>W</code> is a numeric input rather than a count of input elements: writing <code>W</code> takes about <code>log W</code> bits, but the algorithm still visits <code>W + 1</code> capacity states per item row.</p>
+
+      <h3>Compress the item dimension</h3>
+      <p>The transition for item <code>i</code> only reads row <code>i - 1</code>. One array of all <code>W + 1</code> capacity slots can replace the table, but iteration direction now carries the correctness invariant.</p>
+      <div class="matrix-wrap">
+        <table class="matrix">
+          <thead>
+            <tr><th>Problem</th><th>Compressed direction</th><th>Reason</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>0/1 Knapsack</td><td>Decreasing capacity</td><td><code>dp[j - wt]</code> still belongs to the previous item row, so the current item cannot be reused in the same pass.</td></tr>
+            <tr><td>Unbounded knapsack</td><td>Increasing capacity</td><td><code>dp[j - wt]</code> may already include the current item, which is correct because reuse is allowed.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>If 0/1 Knapsack iterates increasing capacity, <code>dp[j - wt[i - 1]]</code> may already have been overwritten during the current item pass. The recurrence can then take the same item again, accidentally changing the problem into unbounded knapsack. For one item with weight <code>3</code>, value <code>30</code>, and capacity <code>6</code>, ascending iteration incorrectly produces <code>60</code> because capacity <code>6</code> reuses the value already written at capacity <code>3</code>.</p>
+
+      <div class="code-block">
+        <div class="code-head">
+          <span class="code-label">C++ · 0/1 Knapsack O(W) space</span>
+          <button type="button" class="btn btn-sm" data-copy>Copy</button>
+        </div>
+        <pre><code>int knapsack01(vector&lt;int&gt;&amp; wt, vector&lt;int&gt;&amp; val, int W) {
+    int n = (int)wt.size();
+    vector&lt;int&gt; dp(W + 1, 0);
+
+    for (int i = 1; i &lt;= n; ++i) {
+        for (int j = W; j &gt;= wt[i - 1]; --j) {
+            dp[j] = max(dp[j], val[i - 1] + dp[j - wt[i - 1]]);
+        }
+    }
+    return dp[W];
+}</code></pre>
+      </div>
+      <p>In the compressed 0/1 loop, decreasing <code>j</code> means lower capacities have not yet been overwritten by the current item. They still represent the previous-item row. Time remains <code>O(n * W)</code>, and space becomes <code>O(W)</code>.</p>
+
       <h2 id="pitfalls">Common pitfalls</h2>
       <div class="card">
         <div class="in"><span class="k accent">Fault</span><span>Treating Unique Paths as a minimum-step problem.</span></div>
@@ -1022,6 +1115,18 @@ int climbStairsMemo(int n) {
       <div class="card">
         <div class="in"><span class="k accent">Fault</span><span>Initializing Minimum Path Sum with <code>dp[0][0] = 0</code>.</span></div>
         <div class="out"><span class="k">Rule</span><p>The path sum includes the starting cell. Use <code>dp[0][0] = grid[0][0]</code>.</p></div>
+      </div>
+      <div class="card">
+        <div class="in"><span class="k accent">Fault</span><span>Mixing shifted item indexes in 0/1 Knapsack.</span></div>
+        <div class="out"><span class="k">Rule</span><p>When <code>dp[i][j]</code> means the first <code>i</code> items, the current item is <code>wt[i - 1]</code> and <code>val[i - 1]</code>, not <code>wt[i]</code> and <code>val[i]</code>.</p></div>
+      </div>
+      <div class="card">
+        <div class="in"><span class="k accent">Fault</span><span>Iterating increasing capacity in compressed 0/1 Knapsack.</span></div>
+        <div class="out"><span class="k">Rule</span><p>Increasing capacity lets <code>dp[j - wt]</code> use a value already overwritten by the current item. That can incorrectly reuse the item. Use decreasing capacity.</p></div>
+      </div>
+      <div class="card">
+        <div class="in"><span class="k accent">Fault</span><span>Using decreasing capacity for every knapsack variant.</span></div>
+        <div class="out"><span class="k">Rule</span><p>Direction follows reuse permission. Use decreasing capacity when each item is 0/1, and increasing capacity when items are unbounded.</p></div>
       </div>
       <div class="card">
         <div class="in"><span class="k accent">Fault</span><span>Calling every branching recursion dynamic programming.</span></div>
@@ -1099,6 +1204,14 @@ int climbStairsMemo(int n) {
         <div class="in"><span class="k accent">Recall</span><span>Implement one-row Minimum Path Sum and explain the exact values used in the inner update.</span></div>
         <div class="out"><span class="k">Check</span><p>Initialize the first row as prefix sums. For each later row, add the first-column cost into <code>dp[0]</code>, then use old <code>dp[c]</code> as the above value and already-updated <code>dp[c - 1]</code> as the left value. Assign <code>min(above, left) + grid[r][c]</code>.</p></div>
       </div>
+      <div class="card">
+        <div class="in"><span class="k accent">Recall</span><span>Write compressed 0/1 Knapsack from memory and explain why the capacity loop moves downward.</span></div>
+        <div class="out"><span class="k">Check</span><p>Use <code>vector&lt;int&gt; dp(W + 1, 0)</code>. For each item <code>i</code>, iterate <code>j</code> from <code>W</code> down to <code>wt[i - 1]</code> and update <code>dp[j] = max(dp[j], val[i - 1] + dp[j - wt[i - 1]])</code>. Downward iteration preserves previous-item values at lower capacities, preventing reuse of the current item.</p></div>
+      </div>
+      <div class="card">
+        <div class="in"><span class="k accent">Recall</span><span>Explain why unbounded knapsack uses the opposite compressed direction.</span></div>
+        <div class="out"><span class="k">Check</span><p>Unbounded knapsack allows repeated use of the same item type. Increasing capacity lets <code>dp[j - wt]</code> include the current item already, which is exactly the intended reuse.</p></div>
+      </div>
       <h2 id="interview-script">Interview explanation</h2>
       <div class="card">
         <div class="in"><span class="k accent">Say</span><span>DP framing script under 45 seconds</span></div>
@@ -1119,8 +1232,9 @@ int climbStairsMemo(int n) {
         <div class="spec-row"><span class="spec-k">Prefix choice DP</span><span class="spec-v">198 House Robber · 213 House Robber II · 740 Delete and Earn</span></div>
         <div class="spec-row"><span class="spec-k">Minimum-cost and unreachable states</span><span class="spec-v">322 Coin Change · 279 Perfect Squares · 983 Minimum Cost For Tickets</span></div>
         <div class="spec-row"><span class="spec-k">Grid DP foundations</span><span class="spec-v">62 Unique Paths · 63 Unique Paths II · 64 Minimum Path Sum</span></div>
-        <div class="spec-row"><span class="spec-k">Current frontier</span><span class="spec-v">Grid DP cold recall · spoken explanation · 120 Triangle</span></div>
-        <div class="spec-row"><span class="spec-k">Later transfer</span><span class="spec-v">300 Longest Increasing Subsequence · 1143 Longest Common Subsequence · 416 Partition Equal Subset Sum</span></div>
+        <div class="spec-row"><span class="spec-k">Current frontier</span><span class="spec-v">300 Longest Increasing Subsequence · grid DP cold recall · spoken explanation</span></div>
+        <div class="spec-row"><span class="spec-k">Knapsack states</span><span class="spec-v">0/1 Knapsack · 416 Partition Equal Subset Sum · 494 Target Sum · 518 Coin Change II</span></div>
+        <div class="spec-row"><span class="spec-k">Later transfer</span><span class="spec-v">300 Longest Increasing Subsequence · 1143 Longest Common Subsequence · 72 Edit Distance</span></div>
       </div>
       <p class="links">
         <a href="https://leetcode.com/discuss/post/458695/dynamic-programming-patterns-by-aatalyk-pmgr/">Reference: DP I</a> ·
@@ -1139,6 +1253,8 @@ int climbStairsMemo(int n) {
         <div id="g-grid-state"><dt>7 · Grid state</dt><dd>A DP entry keyed by row and column, such as <code>dp[r][c]</code>, with a recurrence over predecessor cells.</dd></div>
         <div id="g-row-compression"><dt>8 · Row compression</dt><dd>Keeping one value per column when a grid recurrence needs only the previous row and the current row.</dd></div>
         <div id="g-boundary-propagation"><dt>9 · Boundary propagation</dt><dd>Carrying reachability or cost along the first row or first column, where each cell has only one possible predecessor.</dd></div>
+        <div id="g-knapsack"><dt>10 · 0/1 Knapsack</dt><dd>A binary-choice DP where each item can be skipped or taken at most once under a capacity constraint.</dd></div>
+        <div id="g-compression-direction"><dt>11 · Compression direction</dt><dd>The iteration order that preserves the meaning of a compressed DP row. In knapsack, decreasing capacity prevents 0/1 item reuse, while increasing capacity permits unbounded reuse.</dd></div>
       </dl>
 
       <nav class="pager" aria-label="Chapter navigation">

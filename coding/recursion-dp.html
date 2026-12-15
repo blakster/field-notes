@@ -794,6 +794,68 @@ int climbStairsMemo(int n) {
       </div>
       <p>If the amount is <code>A</code> and there are <code>m</code> coins, time is <code>O(A * m)</code> and space is <code>O(A)</code>.</p>
 
+      <h2 id="lis">Longest Increasing Subsequence</h2>
+      <p><strong>Problem.</strong> Given an array <code>nums</code>, find the length of the longest strictly increasing subsequence. A subsequence keeps the original order but may skip elements.</p>
+      <div class="card">
+        <div class="in"><span class="k accent">Try</span><span>Before reading further, decide what <code>dp[i]</code> should mean. Is the best subsequence anywhere in the prefix enough, or must the state say where that subsequence ends?</span></div>
+        <div class="out"><span class="k">Check</span><p>Use an ending-at state: <code>dp[i]</code> is the length of the longest increasing subsequence that ends exactly at index <code>i</code>. The ending position matters because only the subsequence's last value determines whether a new value can extend it.</p></div>
+      </div>
+
+      <h3>Why prefix-best is not enough</h3>
+      <p>A state such as "best LIS length in the prefix before <code>i</code>" loses the end value of that best subsequence. For <code>[1, 5, 2]</code>, the best prefix before index <code>2</code> has length <code>2</code> through <code>[1, 5]</code>, but its end value <code>5</code> cannot be extended by <code>2</code>. The shorter subsequence <code>[1]</code> can be extended. Length alone does not encode extendability.</p>
+      <div class="spec">
+        <div class="spec-row"><span class="spec-k">State</span><span class="spec-v"><code>dp[i]</code> is the LIS length ending exactly at index <code>i</code>.</span></div>
+        <div class="spec-row"><span class="spec-k">Base</span><span class="spec-v">Every element alone is an increasing subsequence, so initialize every <code>dp[i]</code> to <code>1</code>.</span></div>
+        <div class="spec-row"><span class="spec-k">Predecessors</span><span class="spec-v">Indexes <code>j &lt; i</code> with <code>nums[j] &lt; nums[i]</code>.</span></div>
+        <div class="spec-row"><span class="spec-k">Transition</span><span class="spec-v"><code>dp[i] = max(dp[i], dp[j] + 1)</code> for every valid predecessor <code>j</code>.</span></div>
+        <div class="spec-row"><span class="spec-k">Return</span><span class="spec-v"><code>max(dp)</code>, because the longest subsequence can end before the final array index.</span></div>
+      </div>
+      <p>The index in the transition is the predecessor endpoint <code>j</code>, so the lookup is <code>dp[j]</code>. It is not <code>dp[i - j]</code>: <code>i - j</code> is only the distance between positions, not the state of the predecessor.</p>
+
+      <h3>Worked trace</h3>
+      <p>For <code>[10, 9, 2, 5, 3, 7, 101, 18]</code>, the ending-at states are:</p>
+      <div class="matrix-wrap">
+        <table class="matrix">
+          <thead>
+            <tr><th>Index</th><th>Value</th><th>dp</th><th>Reason</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>0</td><td><code>10</code></td><td><code>1</code></td><td>Starts alone.</td></tr>
+            <tr><td>1</td><td><code>9</code></td><td><code>1</code></td><td><code>10</code> cannot precede it.</td></tr>
+            <tr><td>2</td><td><code>2</code></td><td><code>1</code></td><td>No earlier value is smaller.</td></tr>
+            <tr><td>3</td><td><code>5</code></td><td><code>2</code></td><td>Extends <code>[2]</code>.</td></tr>
+            <tr><td>4</td><td><code>3</code></td><td><code>2</code></td><td>Extends <code>[2]</code>.</td></tr>
+            <tr><td>5</td><td><code>7</code></td><td><code>3</code></td><td>Best extension is <code>[2, 5]</code>.</td></tr>
+            <tr><td>6</td><td><code>101</code></td><td><code>4</code></td><td>Best extension is <code>[2, 5, 7]</code>.</td></tr>
+            <tr><td>7</td><td><code>18</code></td><td><code>4</code></td><td>Best extension is <code>[2, 5, 7]</code>.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The answer is <code>max(dp) = 4</code>. Notice that indexes <code>6</code> and <code>7</code> tie. For a direct failure case, <code>[1, 2, 3, 0]</code> has states <code>[1, 2, 3, 1]</code>. Returning the last state gives <code>1</code>, while the correct answer is <code>3</code>.</p>
+
+      <div class="code-block">
+        <div class="code-head">
+          <span class="code-label">C++ · Longest Increasing Subsequence O(n^2)</span>
+          <button type="button" class="btn btn-sm" data-copy>Copy</button>
+        </div>
+        <pre><code>int lengthOfLIS(vector&lt;int&gt;&amp; nums) {
+    if (nums.empty()) return 0;
+
+    int n = (int)nums.size();
+    vector&lt;int&gt; dp(n, 1);
+
+    for (int i = 0; i &lt; n; ++i) {
+        for (int j = 0; j &lt; i; ++j) {
+            if (nums[j] &lt; nums[i]) {
+                dp[i] = max(dp[i], dp[j] + 1);
+            }
+        }
+    }
+    return *max_element(dp.begin(), dp.end());
+}</code></pre>
+      </div>
+      <p>Time is <code>O(n^2)</code> because each index scans its possible predecessors. Space is <code>O(n)</code>. There is an <code>O(n log n)</code> patience-sorting formulation, but treat it as a later optimization rather than the first explanation.</p>
+
       <h2 id="unique-paths">Unique Paths</h2>
       <p><strong>Problem.</strong> A robot starts at the top-left cell of an <code>m x n</code> grid and can move only right or down. Count the number of distinct paths to the bottom-right cell.</p>
       <div class="card">
@@ -1117,6 +1179,18 @@ int climbStairsMemo(int n) {
         <div class="out"><span class="k">Rule</span><p>The path sum includes the starting cell. Use <code>dp[0][0] = grid[0][0]</code>.</p></div>
       </div>
       <div class="card">
+        <div class="in"><span class="k accent">Fault</span><span>Returning <code>dp[n - 1]</code> in Longest Increasing Subsequence.</span></div>
+        <div class="out"><span class="k">Rule</span><p>The state ends at a particular index, but the best subsequence can end earlier. Return <code>max(dp)</code>.</p></div>
+      </div>
+      <div class="card">
+        <div class="in"><span class="k accent">Fault</span><span>Using <code>dp[i - j]</code> as the predecessor state in LIS.</span></div>
+        <div class="out"><span class="k">Rule</span><p><code>i - j</code> is a distance between indexes. The predecessor endpoint is <code>j</code>, so the transition reads <code>dp[j]</code>.</p></div>
+      </div>
+      <div class="card">
+        <div class="in"><span class="k accent">Fault</span><span>Using only the best LIS length in a prefix.</span></div>
+        <div class="out"><span class="k">Rule</span><p>Length alone does not say which value the subsequence ends with. Extendability depends on that ending value, so the state must include the ending position.</p></div>
+      </div>
+      <div class="card">
         <div class="in"><span class="k accent">Fault</span><span>Mixing shifted item indexes in 0/1 Knapsack.</span></div>
         <div class="out"><span class="k">Rule</span><p>When <code>dp[i][j]</code> means the first <code>i</code> items, the current item is <code>wt[i - 1]</code> and <code>val[i - 1]</code>, not <code>wt[i]</code> and <code>val[i]</code>.</p></div>
       </div>
@@ -1205,6 +1279,14 @@ int climbStairsMemo(int n) {
         <div class="out"><span class="k">Check</span><p>Initialize the first row as prefix sums. For each later row, add the first-column cost into <code>dp[0]</code>, then use old <code>dp[c]</code> as the above value and already-updated <code>dp[c - 1]</code> as the left value. Assign <code>min(above, left) + grid[r][c]</code>.</p></div>
       </div>
       <div class="card">
+        <div class="in"><span class="k accent">Recall</span><span>Implement the <code>O(n^2)</code> LIS solution from memory and explain why the return is not <code>dp[n - 1]</code>.</span></div>
+        <div class="out"><span class="k">Check</span><p>Initialize every state to <code>1</code>. For each <code>i</code>, scan earlier endpoints <code>j</code>, require <code>nums[j] &lt; nums[i]</code>, and update <code>dp[i] = max(dp[i], dp[j] + 1)</code>. Return <code>max(dp)</code> because the longest subsequence can end before the last array index.</p></div>
+      </div>
+      <div class="card">
+        <div class="in"><span class="k accent">Recall</span><span>Explain why prefix-best length alone loses extension information in the ending-at LIS recurrence.</span></div>
+        <div class="out"><span class="k">Check</span><p>A single best length does not record the subsequence's final value. Whether <code>nums[i]</code> can extend a subsequence depends on that final value. The ending-at recurrence preserves it by keying states to ending positions; other formulations can preserve extension information differently.</p></div>
+      </div>
+      <div class="card">
         <div class="in"><span class="k accent">Recall</span><span>Write compressed 0/1 Knapsack from memory and explain why the capacity loop moves downward.</span></div>
         <div class="out"><span class="k">Check</span><p>Use <code>vector&lt;int&gt; dp(W + 1, 0)</code>. For each item <code>i</code>, iterate <code>j</code> from <code>W</code> down to <code>wt[i - 1]</code> and update <code>dp[j] = max(dp[j], val[i - 1] + dp[j - wt[i - 1]])</code>. Downward iteration preserves previous-item values at lower capacities, preventing reuse of the current item.</p></div>
       </div>
@@ -1232,9 +1314,10 @@ int climbStairsMemo(int n) {
         <div class="spec-row"><span class="spec-k">Prefix choice DP</span><span class="spec-v">198 House Robber · 213 House Robber II · 740 Delete and Earn</span></div>
         <div class="spec-row"><span class="spec-k">Minimum-cost and unreachable states</span><span class="spec-v">322 Coin Change · 279 Perfect Squares · 983 Minimum Cost For Tickets</span></div>
         <div class="spec-row"><span class="spec-k">Grid DP foundations</span><span class="spec-v">62 Unique Paths · 63 Unique Paths II · 64 Minimum Path Sum</span></div>
-        <div class="spec-row"><span class="spec-k">Current frontier</span><span class="spec-v">300 Longest Increasing Subsequence · grid DP cold recall · spoken explanation</span></div>
+        <div class="spec-row"><span class="spec-k">1D sequence states</span><span class="spec-v">300 Longest Increasing Subsequence · 673 Number of LIS · 354 Russian Doll Envelopes</span></div>
+        <div class="spec-row"><span class="spec-k">Current frontier</span><span class="spec-v">LIS inner-scan meaning · grid DP cold recall · spoken explanation</span></div>
         <div class="spec-row"><span class="spec-k">Knapsack states</span><span class="spec-v">0/1 Knapsack · 416 Partition Equal Subset Sum · 494 Target Sum · 518 Coin Change II</span></div>
-        <div class="spec-row"><span class="spec-k">Later transfer</span><span class="spec-v">300 Longest Increasing Subsequence · 1143 Longest Common Subsequence · 72 Edit Distance</span></div>
+        <div class="spec-row"><span class="spec-k">Later transfer</span><span class="spec-v">1143 Longest Common Subsequence · 72 Edit Distance · 376 Wiggle Subsequence</span></div>
       </div>
       <p class="links">
         <a href="https://leetcode.com/discuss/post/458695/dynamic-programming-patterns-by-aatalyk-pmgr/">Reference: DP I</a> ·
@@ -1253,8 +1336,9 @@ int climbStairsMemo(int n) {
         <div id="g-grid-state"><dt>7 · Grid state</dt><dd>A DP entry keyed by row and column, such as <code>dp[r][c]</code>, with a recurrence over predecessor cells.</dd></div>
         <div id="g-row-compression"><dt>8 · Row compression</dt><dd>Keeping one value per column when a grid recurrence needs only the previous row and the current row.</dd></div>
         <div id="g-boundary-propagation"><dt>9 · Boundary propagation</dt><dd>Carrying reachability or cost along the first row or first column, where each cell has only one possible predecessor.</dd></div>
-        <div id="g-knapsack"><dt>10 · 0/1 Knapsack</dt><dd>A binary-choice DP where each item can be skipped or taken at most once under a capacity constraint.</dd></div>
-        <div id="g-compression-direction"><dt>11 · Compression direction</dt><dd>The iteration order that preserves the meaning of a compressed DP row. In knapsack, decreasing capacity prevents 0/1 item reuse, while increasing capacity permits unbounded reuse.</dd></div>
+        <div id="g-ending-state"><dt>10 · Ending-at state</dt><dd>A DP state that fixes where a sequence or path ends, preserving the local information needed to test whether it can be extended.</dd></div>
+        <div id="g-knapsack"><dt>11 · 0/1 Knapsack</dt><dd>A binary-choice DP where each item can be skipped or taken at most once under a capacity constraint.</dd></div>
+        <div id="g-compression-direction"><dt>12 · Compression direction</dt><dd>The iteration order that preserves the meaning of a compressed DP row. In knapsack, decreasing capacity prevents 0/1 item reuse, while increasing capacity permits unbounded reuse.</dd></div>
       </dl>
 
       <nav class="pager" aria-label="Chapter navigation">
